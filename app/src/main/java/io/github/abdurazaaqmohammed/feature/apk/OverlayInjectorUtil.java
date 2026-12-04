@@ -8,8 +8,6 @@ import io.github.abdurazaaqmohammed.feature.apk.FastDexPatch;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 
 import android.content.Context;
-import android.util.Base64;
-
 import com.android.tools.smali.baksmali.BaksmaliOptions;
 import com.android.tools.smali.dexlib2.Opcodes;
 import com.android.tools.smali.dexlib2.VersionMap;
@@ -78,7 +76,7 @@ public class OverlayInjectorUtil {
         public String font = "";
         public String fontPath = "";
         public String imageB64 = "";
-        public String btnAction = "Dismiss";
+        public String btnAction = "dismiss";
         public String url = "";
         public int btnBg;
         public int btnBg2;
@@ -128,6 +126,7 @@ public class OverlayInjectorUtil {
         public int titleColor;
         public int msgColor;
         public int btnColor;
+        public String stylePreset = "android";
         public boolean advanced;
         public String dlgFont = "";
         public String dlgFontPath = "";
@@ -166,8 +165,73 @@ public class OverlayInjectorUtil {
         return c;
     }
 
+    static void applyDialogStylePreset(DialogOptions options, String preset) {
+        if (options == null) throw new IllegalArgumentException("Dialog options are required");
+        String id = preset == null ? "" : preset;
+        options.stylePreset = id;
+        options.bgGradient = false;
+        options.bgColor2 = 0;
+        options.borderWidthDp = 0f;
+        options.borderColor = 0;
+        switch (id) {
+            case "android" -> {
+                options.bgEnabled = false;
+                options.bgColor1 = -1;
+                options.cornerRadiusDp = 16f;
+                options.titleColor = 0;
+                options.msgColor = 0;
+                options.btnColor = 0;
+            }
+            case "ios_inspired" -> {
+                options.bgEnabled = true;
+                options.bgColor1 = 0xFFF9F9FB;
+                options.cornerRadiusDp = 14f;
+                options.titleColor = 0xFF111111;
+                options.msgColor = 0xFF36363A;
+                options.btnColor = 0xFF007AFF;
+            }
+            case "material" -> {
+                options.bgEnabled = true;
+                options.bgColor1 = 0xFFF7F2FA;
+                options.cornerRadiusDp = 24f;
+                options.titleColor = 0xFF1D1B20;
+                options.msgColor = 0xFF49454F;
+                options.btnColor = 0xFF6750A4;
+            }
+            case "minimal" -> {
+                options.bgEnabled = true;
+                options.bgColor1 = 0xFFFFFFFF;
+                options.cornerRadiusDp = 8f;
+                options.titleColor = 0xFF202124;
+                options.msgColor = 0xFF5F6368;
+                options.btnColor = 0xFF202124;
+            }
+            case "rounded" -> {
+                options.bgEnabled = true;
+                options.bgColor1 = 0xFFFFFFFF;
+                options.cornerRadiusDp = 28f;
+                options.titleColor = 0xFF202124;
+                options.msgColor = 0xFF5F6368;
+                options.btnColor = 0xFF1A73E8;
+            }
+            case "custom" -> {
+                // Custom keeps the current appearance; selecting it never resets user values.
+            }
+            default -> throw new IllegalArgumentException("Unsupported dialog style preset: " + id);
+        }
+    }
+
     static String normalizeActionTarget(String action, String value) {
-        String target = value == null ? "" : value.trim();
+        String target = value == null ? "" : value;
+        if ("copy_text".equals(action) || "share_text".equals(action)) {
+            if (target.trim().isEmpty() || target.length() > 2000
+                    || target.matches(".*[\\p{Cntrl}].*")) {
+                throw new IllegalArgumentException("Enter text up to 2000 characters");
+            }
+            String scheme = "copy_text".equals(action) ? "mpmanager-copy:" : "mpmanager-share:";
+            return scheme + b64(target);
+        }
+        target = target.trim();
         if (target.isEmpty() || target.matches(".*[\\s\\p{Cntrl}].*")) {
             throw new IllegalArgumentException("Enter a valid URL, address, or phone number");
         }
@@ -230,6 +294,8 @@ public class OverlayInjectorUtil {
             case "mailto" -> "email";
             case "tel" -> "call";
             case "sms", "smsto" -> "sms";
+            case "mpmanager-copy" -> "copy_text";
+            case "mpmanager-share" -> "share_text";
             default -> "open_url";
         };
     }
@@ -1148,7 +1214,9 @@ public class OverlayInjectorUtil {
                 + "    invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n"
                 + "    move-result-object v1\n"
                 + uriIntentSmali()
+                + "    if-eqz v2, :mp_url_done\n"
                 + "    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V\n"
+                + "    :mp_url_done\n"
                 + "    return-void\n"
                 + ".end method\n";
     }
@@ -1156,6 +1224,56 @@ public class OverlayInjectorUtil {
     private static String uriIntentSmali() {
         return "    invoke-virtual {v1}, Landroid/net/Uri;->getScheme()Ljava/lang/String;\n"
                 + "    move-result-object v4\n"
+                + "    const-string v3, \"mpmanager-copy\"\n"
+                + "    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z\n"
+                + "    move-result v2\n"
+                + "    if-eqz v2, :mp_url_share_check\n"
+                + "    invoke-virtual {v1}, Landroid/net/Uri;->getSchemeSpecificPart()Ljava/lang/String;\n"
+                + "    move-result-object v1\n"
+                + "    const/4 v2, 0x0\n"
+                + "    invoke-static {v1, v2}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B\n"
+                + "    move-result-object v1\n"
+                + "    new-instance v2, Ljava/lang/String;\n"
+                + "    const-string v3, \"UTF-8\"\n"
+                + "    invoke-direct {v2, v1, v3}, Ljava/lang/String;-><init>([BLjava/lang/String;)V\n"
+                + "    const-string v3, \"clipboard\"\n"
+                + "    invoke-virtual {v0, v3}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;\n"
+                + "    move-result-object v4\n"
+                + "    check-cast v4, Landroid/content/ClipboardManager;\n"
+                + "    const/4 v3, 0x0\n"
+                + "    invoke-static {v3, v2}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;\n"
+                + "    move-result-object v2\n"
+                + "    invoke-virtual {v4, v2}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V\n"
+                + "    const/4 v2, 0x0\n"
+                + "    goto :mp_url_done\n"
+                + "    :mp_url_share_check\n"
+                + "    const-string v3, \"mpmanager-share\"\n"
+                + "    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z\n"
+                + "    move-result v2\n"
+                + "    if-eqz v2, :mp_url_intent_check\n"
+                + "    invoke-virtual {v1}, Landroid/net/Uri;->getSchemeSpecificPart()Ljava/lang/String;\n"
+                + "    move-result-object v1\n"
+                + "    const/4 v2, 0x0\n"
+                + "    invoke-static {v1, v2}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B\n"
+                + "    move-result-object v1\n"
+                + "    new-instance v2, Ljava/lang/String;\n"
+                + "    const-string v3, \"UTF-8\"\n"
+                + "    invoke-direct {v2, v1, v3}, Ljava/lang/String;-><init>([BLjava/lang/String;)V\n"
+                + "    move-object v1, v2\n"
+                + "    new-instance v2, Landroid/content/Intent;\n"
+                + "    const-string v3, \"android.intent.action.SEND\"\n"
+                + "    invoke-direct {v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V\n"
+                + "    const-string v3, \"text/plain\"\n"
+                + "    invoke-virtual {v2, v3}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;\n"
+                + "    move-result-object v2\n"
+                + "    const-string v3, \"android.intent.extra.TEXT\"\n"
+                + "    invoke-virtual {v2, v3, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;\n"
+                + "    move-result-object v2\n"
+                + "    const/4 v3, 0x0\n"
+                + "    invoke-static {v2, v3}, Landroid/content/Intent;->createChooser(Landroid/content/Intent;Ljava/lang/CharSequence;)Landroid/content/Intent;\n"
+                + "    move-result-object v2\n"
+                + "    goto :mp_url_ready\n"
+                + "    :mp_url_intent_check\n"
                 + "    const-string v3, \"tel\"\n"
                 + "    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z\n"
                 + "    move-result v2\n"
@@ -1187,7 +1305,8 @@ public class OverlayInjectorUtil {
                 + "    const-string v3, \"android.intent.action.VIEW\"\n"
                 + "    :mp_url_intent\n"
                 + "    new-instance v2, Landroid/content/Intent;\n"
-                + "    invoke-direct {v2, v3, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V\n";
+                + "    invoke-direct {v2, v3, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V\n"
+                + "    :mp_url_ready\n";
     }
 
     static String urlViewListenerSmali(String listenerType) {
@@ -1218,7 +1337,9 @@ public class OverlayInjectorUtil {
                 + "    invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n"
                 + "    move-result-object v1\n"
                 + uriIntentSmali()
+                + "    if-eqz v2, :mp_url_done\n"
                 + "    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V\n"
+                + "    :mp_url_done\n"
                 + "    return-void\n"
                 + ".end method\n";
     }

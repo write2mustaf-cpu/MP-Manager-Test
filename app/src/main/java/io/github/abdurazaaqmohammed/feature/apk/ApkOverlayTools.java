@@ -67,6 +67,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -304,6 +305,11 @@ public class ApkOverlayTools {
         TextView toastPreview;
         TextView dlgPreviewTitle;
         TextView dlgPreviewMsg;
+        TextView dlgPreviewButton;
+        TextView dlgPreviewNegativeButton;
+        TextView dlgPreviewNeutralButton;
+        TextView dlgPreviewActionResult;
+        LinearLayout dlgPreviewButtons;
         ImageView dlgPreviewImage;
         TextView dlgPreviewVideoTv;
         LinearLayout dlgPreviewBox;
@@ -318,6 +324,9 @@ public class ApkOverlayTools {
         Runnable renderAnimChips;
         MaterialButton titleColorBtn;
         TextInputEditText titleColorHex;
+        MaterialAutoCompleteTextView stylePresetTv;
+        TextInputEditText msgColorHex;
+        TextInputEditText btnColorHex;
         MaterialSwitch rainbowSwitch;
         View animBox;
         MaterialButton dlgFontBtn;
@@ -342,6 +351,9 @@ public class ApkOverlayTools {
         boolean animOn;
         int animMs = 500;
         int titleC;
+        int msgC;
+        int btnC;
+        String stylePreset = "android";
         MaterialAutoCompleteTextView hookMethodTv;
         MaterialSwitch protectCodeSwitch;
     }
@@ -393,6 +405,11 @@ public class ApkOverlayTools {
         f.toastPreview = view.findViewById(R.id.overlayToastPreview);
         f.dlgPreviewTitle = view.findViewById(R.id.overlayDlgPreviewTitle);
         f.dlgPreviewMsg = view.findViewById(R.id.overlayDlgPreviewMsg);
+        f.dlgPreviewButton = view.findViewById(R.id.overlayDlgPreviewButton);
+        f.dlgPreviewNegativeButton = view.findViewById(R.id.overlayDlgPreviewNegativeButton);
+        f.dlgPreviewNeutralButton = view.findViewById(R.id.overlayDlgPreviewNeutralButton);
+        f.dlgPreviewActionResult = view.findViewById(R.id.overlayDlgPreviewActionResult);
+        f.dlgPreviewButtons = view.findViewById(R.id.overlayDlgPreviewButtons);
         f.dlgPreviewImage = view.findViewById(R.id.overlayDlgPreviewImage);
         f.dlgPreviewVideoTv = view.findViewById(R.id.overlayDlgPreviewVideoTv);
         f.dlgPreviewBox = view.findViewById(R.id.overlayDlgPreviewBox);
@@ -404,6 +421,9 @@ public class ApkOverlayTools {
         f.animColorsRow = view.findViewById(R.id.overlayAnimColorsRow);
         f.titleColorBtn = view.findViewById(R.id.overlayTitleColorBtn);
         f.titleColorHex = view.findViewById(R.id.overlayTitleColorHex);
+        f.stylePresetTv = view.findViewById(R.id.overlayDialogStylePreset);
+        f.msgColorHex = view.findViewById(R.id.overlayMessageColorHex);
+        f.btnColorHex = view.findViewById(R.id.overlayButtonColorHex);
         f.rainbowSwitch = view.findViewById(R.id.overlayRainbowSwitch);
         f.animBox = view.findViewById(R.id.overlayAnimBox);
         f.dlgFontBtn = view.findViewById(R.id.overlayDlgFontBtn);
@@ -533,7 +553,8 @@ public class ApkOverlayTools {
                     try {
                         copy.url = OverlayInjectorUtil.normalizeActionTarget(action, copy.url);
                     } catch (IllegalArgumentException e) {
-                        Extensions.showMessage(context, R.string.overlay_invalid_target);
+                        Extensions.showMessage(context, "copy_text".equals(action) || "share_text".equals(action)
+                                ? R.string.overlay_invalid_action_text : R.string.overlay_invalid_target);
                         return null;
                     }
                 }
@@ -586,6 +607,9 @@ public class ApkOverlayTools {
         }
         dlg.rainbowAnim = f.rainbowSwitch != null && f.rainbowSwitch.isChecked();
         dlg.animSpeedMs = Math.max(100, parseIntSafe(textOf(f.speedInput), 2500));
+        dlg.stylePreset = f.stylePreset;
+        dlg.msgColor = f.msgC;
+        dlg.btnColor = f.btnC;
     }
 
     private void applyAdvanced(OverlayForm f, List<OverlayInjectorUtil.AdvWidget> widgets,
@@ -671,6 +695,12 @@ public class ApkOverlayTools {
         if (f.titleColorHex != null) {
             f.titleColorHex.setText(o.titleColor == 0 ? "" : String.format("#%08X", o.titleColor));
         }
+        f.stylePreset = o.stylePreset == null ? "android" : o.stylePreset;
+        if (f.stylePresetTv != null) f.stylePresetTv.setText(dialogStylePresetLabel(f.stylePreset), false);
+        f.msgC = o.msgColor;
+        f.btnC = o.btnColor;
+        if (f.msgColorHex != null) f.msgColorHex.setText(o.msgColor == 0 ? "" : String.format("#%08X", o.msgColor));
+        if (f.btnColorHex != null) f.btnColorHex.setText(o.btnColor == 0 ? "" : String.format("#%08X", o.btnColor));
         f.dlgFont = o.dlgFont == null ? "" : o.dlgFont;
         f.dlgFontPath = o.dlgFontPath == null ? "" : o.dlgFontPath;
         f.radiusDp = o.cornerRadiusDp;
@@ -713,15 +743,22 @@ public class ApkOverlayTools {
             case "call" -> context.rss.getString(R.string.overlay_action_call);
             case "sms" -> context.rss.getString(R.string.overlay_action_sms);
             case "open_url" -> context.rss.getString(R.string.open_url);
+            case "copy_text" -> context.rss.getString(R.string.overlay_action_copy_text);
+            case "share_text" -> context.rss.getString(R.string.overlay_action_share_text);
             default -> context.rss.getString(R.string.dismiss);
         };
     }
 
     private String actionId(String label) {
+        if ("dismiss".equals(label) || "open_url".equals(label) || "email".equals(label)
+                || "call".equals(label) || "sms".equals(label)
+                || "copy_text".equals(label) || "share_text".equals(label)) return label;
         if (context.rss.getString(R.string.overlay_action_email).equals(label)) return "email";
         if (context.rss.getString(R.string.overlay_action_call).equals(label)) return "call";
         if (context.rss.getString(R.string.overlay_action_sms).equals(label)) return "sms";
         if (context.rss.getString(R.string.open_url).equals(label)) return "open_url";
+        if (context.rss.getString(R.string.overlay_action_copy_text).equals(label)) return "copy_text";
+        if (context.rss.getString(R.string.overlay_action_share_text).equals(label)) return "share_text";
         return "dismiss";
     }
 
@@ -927,6 +964,17 @@ public class ApkOverlayTools {
             boolean show = styleBox.getVisibility() != View.VISIBLE;
             styleBox.setVisibility(show ? View.VISIBLE : View.GONE);
         });
+        String[] presetIds = {"android", "ios_inspired", "material", "minimal", "rounded", "custom"};
+        String[] presetLabels = new String[presetIds.length];
+        for (int i = 0; i < presetIds.length; i++) presetLabels[i] = dialogStylePresetLabel(presetIds[i]);
+        f.stylePresetTv.setAdapter(new ArrayAdapter<>(context,
+                android.R.layout.simple_dropdown_item_1line, presetLabels));
+        f.stylePresetTv.setText(dialogStylePresetLabel(f.stylePreset), false);
+        f.stylePresetTv.setOnItemClickListener((parent, item, position, id) -> {
+            if (position < 0 || position >= presetIds.length) return;
+            applyStylePresetToForm(f, presetIds[position]);
+            updatePreview.run();
+        });
         String[] orients = {"Top to bottom", "Left to right", "Top-left to bottom-right", "Bottom-left to top-right"};
         f.orientTv.setAdapter(new ArrayAdapter<>(context,
                 android.R.layout.simple_dropdown_item_1line, orients));
@@ -1036,6 +1084,12 @@ public class ApkOverlayTools {
                 }
             });
         }
+        TextWatcher messageColorWatcher = colorFieldWatcher(
+                color -> f.msgC = color, updatePreview);
+        if (f.msgColorHex != null) f.msgColorHex.addTextChangedListener(messageColorWatcher);
+        TextWatcher buttonColorWatcher = colorFieldWatcher(
+                color -> f.btnC = color, updatePreview);
+        if (f.btnColorHex != null) f.btnColorHex.addTextChangedListener(buttonColorWatcher);
         f.bgSwitch.setOnCheckedChangeListener((b, c) -> updatePreview.run());
         f.animSwitch.setOnCheckedChangeListener((b, c) -> {
             f.animOn = c;
@@ -1059,6 +1113,66 @@ public class ApkOverlayTools {
         f.radiusInput.addTextChangedListener(styleWatcher);
         f.borderWidthInput.addTextChangedListener(styleWatcher);
         f.speedInput.addTextChangedListener(styleWatcher);
+        refreshStyleLabels(f);
+    }
+
+    private interface ColorValueChanged {
+        void onChanged(int color);
+    }
+
+    private TextWatcher colorFieldWatcher(ColorValueChanged changed, Runnable updatePreview) {
+        return new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String value = s.toString().trim();
+                int parsed = parseHexColor(value, Integer.MIN_VALUE);
+                if (value.isEmpty()) {
+                    changed.onChanged(0);
+                    updatePreview.run();
+                } else if (parsed != Integer.MIN_VALUE) {
+                    changed.onChanged(parsed);
+                    updatePreview.run();
+                }
+            }
+
+            public void afterTextChanged(Editable s) {
+            }
+        };
+    }
+
+    private String dialogStylePresetLabel(String preset) {
+        return switch (preset == null ? "android" : preset) {
+            case "ios_inspired" -> context.getString(R.string.dialog_style_ios_inspired);
+            case "material" -> context.getString(R.string.dialog_style_material);
+            case "minimal" -> context.getString(R.string.dialog_style_minimal);
+            case "rounded" -> context.getString(R.string.dialog_style_rounded);
+            case "custom" -> context.getString(R.string.dialog_style_custom);
+            default -> context.getString(R.string.dialog_style_android);
+        };
+    }
+
+    private void applyStylePresetToForm(OverlayForm f, String preset) {
+        OverlayInjectorUtil.DialogOptions style = new OverlayInjectorUtil.DialogOptions();
+        OverlayInjectorUtil.applyDialogStylePreset(style, preset);
+        f.stylePreset = style.stylePreset;
+        f.bgSwitch.setChecked(style.bgEnabled);
+        f.bgC1 = style.bgColor1;
+        f.bgC2 = style.bgColor2;
+        f.bgC2set = style.bgGradient;
+        f.radiusDp = style.cornerRadiusDp;
+        f.borderDp = style.borderWidthDp;
+        f.borderC = style.borderColor;
+        f.titleC = style.titleColor;
+        f.msgC = style.msgColor;
+        f.btnC = style.btnColor;
+        setText(f.radiusInput, String.valueOf(style.cornerRadiusDp));
+        setText(f.borderWidthInput, String.valueOf(style.borderWidthDp));
+        setText(f.titleColorHex, style.titleColor == 0 ? "" : String.format("#%08X", style.titleColor));
+        setText(f.msgColorHex, style.msgColor == 0 ? "" : String.format("#%08X", style.msgColor));
+        setText(f.btnColorHex, style.btnColor == 0 ? "" : String.format("#%08X", style.btnColor));
+        f.stylePresetTv.setText(dialogStylePresetLabel(preset), false);
         refreshStyleLabels(f);
     }
 
@@ -1129,8 +1243,42 @@ public class ApkOverlayTools {
                     com.google.android.material.R.attr.colorOnSurface, 0xFF000000);
             if (f.titleC != 0) f.dlgPreviewTitle.setTextColor(f.titleC);
             else f.dlgPreviewTitle.setTextColor(onSurface);
-            f.dlgPreviewMsg.setTextColor(onSurface);
-            boolean styled = f.bgSwitch.isChecked() || f.borderDp > 0;
+            f.dlgPreviewMsg.setTextColor(f.msgC == 0 ? onSurface : f.msgC);
+            f.dlgPreviewButton.setTextColor(f.btnC == 0 ? onSurface : f.btnC);
+            f.dlgPreviewNegativeButton.setTextColor(f.btnC == 0 ? onSurface : f.btnC);
+            f.dlgPreviewNeutralButton.setTextColor(f.btnC == 0 ? onSurface : f.btnC);
+            String positive = f.posInput == null ? "" : textOf(f.posInput).trim();
+            String negative = f.negInput == null ? "" : textOf(f.negInput).trim();
+            String neutral = f.neuInput == null ? "" : textOf(f.neuInput).trim();
+            f.dlgPreviewButton.setText(positive.isEmpty() ? context.getString(android.R.string.ok) : positive);
+            f.dlgPreviewNegativeButton.setText(negative);
+            f.dlgPreviewNeutralButton.setText(neutral);
+            f.dlgPreviewNegativeButton.setVisibility(negative.isEmpty() ? View.GONE : View.VISIBLE);
+            f.dlgPreviewNeutralButton.setVisibility(neutral.isEmpty() ? View.GONE : View.VISIBLE);
+            boolean verticalButtons = "ios_inspired".equals(f.stylePreset);
+            f.dlgPreviewButtons.setOrientation(verticalButtons
+                    ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+            int visibleButtons = 1 + (negative.isEmpty() ? 0 : 1) + (neutral.isEmpty() ? 0 : 1);
+            f.dlgPreviewButtons.setGravity(verticalButtons || visibleButtons > 1
+                    ? Gravity.CENTER : Gravity.END | Gravity.CENTER_VERTICAL);
+            for (int i = 0; i < f.dlgPreviewButtons.getChildCount(); i++) {
+                View button = f.dlgPreviewButtons.getChildAt(i);
+                boolean visible = button.getVisibility() == View.VISIBLE;
+                LinearLayout.LayoutParams params;
+                if (verticalButtons && visible) {
+                    params = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    if (i > 0) params.topMargin = dp(2);
+                } else if (!verticalButtons && visibleButtons > 1 && visible) {
+                    params = new LinearLayout.LayoutParams(0,
+                            ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                } else {
+                    params = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                }
+                button.setLayoutParams(params);
+            }
+            boolean styled = f.bgSwitch.isChecked() || f.borderDp > 0 || f.radiusDp > 0;
             if (!styled) {
                 f.dlgPreviewBox.setBackground(null);
                 return;
@@ -1492,6 +1640,7 @@ public class ApkOverlayTools {
         modeTv.setText(modes[0], false);
 
         LinearLayout advancedSection = view.findViewById(R.id.overlayAdvancedSection);
+        View dialogProfileIoRow = view.findViewById(R.id.overlayDialogProfileIoRow);
         FrameLayout advCanvas = view.findViewById(R.id.overlayCanvas);
         LinearLayout advProps = view.findViewById(R.id.overlayPropsBox);
         final List<OverlayInjectorUtil.AdvWidget> advWidgets = new ArrayList<>();
@@ -1903,13 +2052,16 @@ public class ApkOverlayTools {
                 UiFields.ensureInputPadding(actionTv);
                 String dismiss = context.rss.getString(R.string.dismiss);
                 String openUrl = context.rss.getString(R.string.open_url);
+                String copyText = context.rss.getString(R.string.overlay_action_copy_text);
+                String shareText = context.rss.getString(R.string.overlay_action_share_text);
                 actionTv.setAdapter(new ArrayAdapter<>(context,
                         android.R.layout.simple_dropdown_item_1line,
                         new String[]{dismiss, openUrl,
                                 context.rss.getString(R.string.overlay_action_email),
                                 context.rss.getString(R.string.overlay_action_call),
-                                context.rss.getString(R.string.overlay_action_sms)}));
-                String savedAction = w.btnAction == null ? dismiss : w.btnAction;
+                                context.rss.getString(R.string.overlay_action_sms),
+                                copyText, shareText}));
+                String savedAction = w.btnAction == null ? dismiss : actionLabel(actionId(w.btnAction));
                 if (!TextUtils.isEmpty(w.url) && actionId(savedAction).equals("dismiss")) {
                     savedAction = actionLabel(OverlayInjectorUtil.actionForTarget(w.url));
                 }
@@ -1923,16 +2075,25 @@ public class ApkOverlayTools {
                 urlInput.setText(w.url == null ? "" : w.url);
                 View urlBox = UiFields.wrap(context, urlInput, context.rss.getString(R.string.overlay_action_target), 0);
                 advProps.addView(urlBox);
-                Runnable syncUrlBox = () -> urlBox.setVisibility(
-                        actionTv.getText() != null && !actionId(actionTv.getText().toString()).equals("dismiss")
-                                ? View.VISIBLE : View.GONE);
+                Runnable syncUrlBox = () -> {
+                    String action = actionTv.getText() == null ? "dismiss" : actionId(actionTv.getText().toString());
+                    urlBox.setVisibility("dismiss".equals(action) ? View.GONE : View.VISIBLE);
+                    if (urlBox instanceof TextInputLayout) {
+                        ((TextInputLayout) urlBox).setHint(
+                                "copy_text".equals(action) || "share_text".equals(action)
+                                        ? context.getString(R.string.overlay_action_text)
+                                        : context.getString(R.string.overlay_action_target));
+                    }
+                };
                 actionTv.setOnItemClickListener((p, vv, pos, id) -> {
                     String selected = pos == 1 ? openUrl
                             : pos == 2 ? context.rss.getString(R.string.overlay_action_email)
                             : pos == 3 ? context.rss.getString(R.string.overlay_action_call)
                             : pos == 4 ? context.rss.getString(R.string.overlay_action_sms)
+                            : pos == 5 ? copyText
+                            : pos == 6 ? shareText
                             : dismiss;
-                    w.btnAction = selected;
+                    w.btnAction = actionId(selected);
                     syncUrlBox.run();
                 });
                 syncUrlBox.run();
@@ -2116,7 +2277,7 @@ public class ApkOverlayTools {
             w.kind = "button";
             w.text = "Button";
             w.textSizeSp = 14f;
-            w.btnAction = "Dismiss";
+            w.btnAction = "dismiss";
             w.leftDp = 16;
             w.topDp = 16 * advWidgets.size();
             advWidgets.add(w);
@@ -2165,7 +2326,9 @@ public class ApkOverlayTools {
                 context.rss.getString(R.string.open_url),
                 context.rss.getString(R.string.overlay_action_email),
                 context.rss.getString(R.string.overlay_action_call),
-                context.rss.getString(R.string.overlay_action_sms)
+                context.rss.getString(R.string.overlay_action_sms),
+                context.rss.getString(R.string.overlay_action_copy_text),
+                context.rss.getString(R.string.overlay_action_share_text)
         };
         ArrayAdapter<String> actionAdapter = new ArrayAdapter<>(context,
                 android.R.layout.simple_dropdown_item_1line, buttonActions);
@@ -2241,9 +2404,34 @@ public class ApkOverlayTools {
             public void afterTextChanged(Editable s) {
             }
         };
+        View.OnClickListener previewActionListener = clicked -> {
+            String button;
+            MaterialAutoCompleteTextView actionView;
+            if (clicked == form.dlgPreviewNegativeButton) {
+                button = textOf(form.negInput);
+                actionView = form.negAction;
+            } else if (clicked == form.dlgPreviewNeutralButton) {
+                button = textOf(form.neuInput);
+                actionView = form.neuAction;
+            } else {
+                button = textOf(form.posInput);
+                actionView = form.posAction;
+            }
+            String action = actionView == null ? "dismiss" : actionId(textOf(actionView));
+            form.dlgPreviewActionResult.setText(context.getString(
+                    R.string.dialog_preview_action_simulated,
+                    button.isEmpty() ? context.getString(android.R.string.ok) : button,
+                    actionLabel(action)));
+        };
+        form.dlgPreviewButton.setOnClickListener(previewActionListener);
+        form.dlgPreviewNegativeButton.setOnClickListener(previewActionListener);
+        form.dlgPreviewNeutralButton.setOnClickListener(previewActionListener);
         messageInput.addTextChangedListener(previewWatcher);
         dlgTitleInput.addTextChangedListener(previewWatcher);
         dlgMsgInput.addTextChangedListener(previewWatcher);
+        form.posInput.addTextChangedListener(previewWatcher);
+        form.negInput.addTextChangedListener(previewWatcher);
+        form.neuInput.addTextChangedListener(previewWatcher);
         toastHtmlSwitch.setOnCheckedChangeListener((b, c) -> updatePreview.run());
         form.countdownSecInput.addTextChangedListener(previewWatcher);
         form.countdownSwitch.setOnCheckedChangeListener((b, c) -> {
@@ -2269,6 +2457,7 @@ public class ApkOverlayTools {
             if (dialogSection2 != null) dialogSection2.setVisibility(isDialog ? View.VISIBLE : View.GONE);
             if (styleSection != null) styleSection.setVisibility(isToast ? View.GONE : View.VISIBLE);
             advancedSection.setVisibility(isAdvanced ? View.VISIBLE : View.GONE);
+            if (dialogProfileIoRow != null) dialogProfileIoRow.setVisibility(isToast ? View.GONE : View.VISIBLE);
         };
         modeTv.setOnItemClickListener((p, v, pos, id) -> {
             profileTv.setText("", false);
@@ -2279,7 +2468,7 @@ public class ApkOverlayTools {
         syncModeSections.run();
         setupStyleControls(view, form, updatePreview);
         activeAdvRender = renderAdv[0];
-        bindUrlVisibility(form);
+        bindUrlVisibility(form, updatePreview);
         refreshFontLabels(form);
         refreshAdvFontLabels(form);
         if (form.dlgFontBtn != null) {
@@ -2379,6 +2568,17 @@ public class ApkOverlayTools {
             profileTv.setText("", false);
             refreshProfiles(form, isToast);
         });
+        view.findViewById(R.id.overlayDialogProfileExport).setOnClickListener(v -> {
+            OverlayInjectorUtil.DialogOptions options = advancedSection.getVisibility() == View.VISIBLE
+                    ? collectAdvanced(form, advWidgets) : collectDialog(form);
+            if (options == null) return;
+            String profileName = profileTv.getText() == null ? "" : profileTv.getText().toString().trim();
+            if (profileName.isEmpty()) profileName = "dialog-profile";
+            showDialogProfileExportPicker(profileName, options);
+        });
+        view.findViewById(R.id.overlayDialogProfileImport).setOnClickListener(v ->
+                showDialogProfileImportPicker(form, advWidgets, advSelected, renderAdv[0],
+                        showAdvProps[0], updatePreview, modeTv, dialog, adv, profileTv));
 
         overlayImageBase64 = null;
         overlayVideoPath = null;
@@ -2513,11 +2713,174 @@ public class ApkOverlayTools {
         overlayDialog.show();
     }
 
+    private void showDialogProfileExportPicker(String profileName, OverlayInjectorUtil.DialogOptions options) {
+        try {
+            FilePickerDialog.Properties props = new FilePickerDialog.Properties();
+            props.selection_mode = FilePickerDialog.SINGLE_MODE;
+            props.selection_type = FilePickerDialog.FILE_SELECT;
+            props.extensions = new String[]{"json"};
+            props.preferenceKey = "dialog_profile_export";
+            props.allowFileNameInput = true;
+            props.requiredExtension = "mpdialog.json";
+            props.defaultFileName = profileName.replaceAll("[^A-Za-z0-9._-]", "_") + ".mpdialog.json";
+            props.fileNameHint = context.getString(R.string.file_name);
+            FilePickerDialog picker = new FilePickerDialog(context, props);
+            picker.setTitle(context.getString(R.string.export_dialog_profile));
+            picker.setDialogSelectionListener(paths -> {
+                if (paths == null || paths.length == 0 || paths[0] == null) return;
+                File destination = new File(paths[0]);
+                Runnable write = () -> writeDialogProfile(destination, profileName, options);
+                if (destination.exists()) {
+                    dialogUtil.getDialogBuilder()
+                            .setTitle(R.string.export_dialog_profile)
+                            .setMessage(R.string.dialog_profile_overwrite)
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(R.string.replace, (d, w) -> write.run())
+                            .show();
+                } else {
+                    write.run();
+                }
+            });
+            picker.show();
+        } catch (RuntimeException e) {
+            Extensions.showMessage(context, context.getString(R.string.dialog_profile_export_failed, e.getMessage()));
+        }
+    }
+
+    private void writeDialogProfile(File destination, String name, OverlayInjectorUtil.DialogOptions options) {
+        try {
+            String json = OverlayProfiles.exportDialogProfile(name, options);
+            File parent = destination.getParentFile();
+            if (parent == null || !parent.isDirectory()) throw new IOException("Destination folder is unavailable");
+            try (FileOutputStream output = new FileOutputStream(destination, false)) {
+                output.write(json.getBytes(StandardCharsets.UTF_8));
+                output.flush();
+                output.getFD().sync();
+            }
+            Extensions.showMessage(context, R.string.dialog_profile_exported);
+        } catch (IOException | IllegalArgumentException e) {
+            Extensions.showMessage(context, context.getString(R.string.dialog_profile_export_failed, e.getMessage()));
+        }
+    }
+
+    private void showDialogProfileImportPicker(OverlayForm form,
+                                               List<OverlayInjectorUtil.AdvWidget> widgets,
+                                               OverlayInjectorUtil.AdvWidget[] selected,
+                                               Runnable renderAdv,
+                                               Runnable showAdvProps,
+                                               Runnable updatePreview,
+                                               MaterialAutoCompleteTextView modeTv,
+                                               String dialogMode,
+                                               String advancedMode,
+                                               MaterialAutoCompleteTextView profileTv) {
+        try {
+            FilePickerDialog.Properties props = new FilePickerDialog.Properties();
+            props.selection_mode = FilePickerDialog.SINGLE_MODE;
+            props.selection_type = FilePickerDialog.FILE_SELECT;
+            props.extensions = new String[]{"json"};
+            props.preferenceKey = "dialog_profile_import";
+            FilePickerDialog picker = new FilePickerDialog(context, props);
+            picker.setTitle(context.getString(R.string.import_dialog_profile));
+            picker.setDialogSelectionListener(paths -> {
+                if (paths == null || paths.length == 0 || paths[0] == null) return;
+                try {
+                    OverlayProfiles.DialogProfileDocument document =
+                            OverlayProfiles.importDialogProfile(readDialogProfile(new File(paths[0])));
+                    confirmDialogProfileImport(document, form, widgets, selected, renderAdv,
+                            showAdvProps, updatePreview, modeTv, dialogMode, advancedMode, profileTv);
+                } catch (IOException | IllegalArgumentException e) {
+                    Extensions.showMessage(context, R.string.dialog_profile_invalid);
+                }
+            });
+            picker.show();
+        } catch (RuntimeException e) {
+            Extensions.showMessage(context, context.getString(R.string.dialog_profile_import_failed, e.getMessage()));
+        }
+    }
+
+    private String readDialogProfile(File source) throws IOException {
+        if (!source.isFile() || source.length() <= 0 || source.length() > 1_000_000) {
+            throw new IOException("Unsupported dialog profile file size");
+        }
+        try (FileInputStream input = new FileInputStream(source);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int total = 0;
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                total += read;
+                if (total > 1_000_000) throw new IOException("Dialog profile exceeds the 1 MB limit");
+                output.write(buffer, 0, read);
+            }
+            return output.toString(StandardCharsets.UTF_8.name());
+        }
+    }
+
+    private void confirmDialogProfileImport(OverlayProfiles.DialogProfileDocument document,
+                                            OverlayForm form,
+                                            List<OverlayInjectorUtil.AdvWidget> widgets,
+                                            OverlayInjectorUtil.AdvWidget[] selected,
+                                            Runnable renderAdv,
+                                            Runnable showAdvProps,
+                                            Runnable updatePreview,
+                                            MaterialAutoCompleteTextView modeTv,
+                                            String dialogMode,
+                                            String advancedMode,
+                                            MaterialAutoCompleteTextView profileTv) {
+        EditText nameInput = new EditText(context);
+        nameInput.setSingleLine(true);
+        nameInput.setText(document.name);
+        dialogUtil.getDialogBuilder()
+                .setTitle(R.string.import_dialog_profile)
+                .setView(UiFields.wrap(context, nameInput, context.getString(R.string.profile_name), 16))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.import_dialog_profile, (dialog, which) -> {
+                    String requestedName = nameInput.getText() == null ? "" : nameInput.getText().toString().trim();
+                    if (requestedName.isEmpty() || requestedName.length() > 80) {
+                        Extensions.showMessage(context, R.string.enter_a_name);
+                        return;
+                    }
+                    String safeName = uniqueDialogProfileName(requestedName);
+                    OverlayProfiles.putDialog(context, safeName, document.options);
+                    refreshProfiles(form, false);
+                    profileTv.setText(safeName, false);
+                    if (document.options.advanced) {
+                        modeTv.setText(advancedMode, false);
+                        applyAdvanced(form, widgets, selected, document.options);
+                        renderAdv.run();
+                        showAdvProps.run();
+                    } else {
+                        modeTv.setText(dialogMode, false);
+                        applyDialog(form, document.options);
+                    }
+                    updatePreview.run();
+                    Extensions.showMessage(context, context.getString(R.string.dialog_profile_imported_as, safeName));
+                }).show();
+    }
+
+    private String uniqueDialogProfileName(String requestedName) {
+        List<String> existing = OverlayProfiles.dialogNames(context);
+        if (!existing.contains(requestedName)) return requestedName;
+        for (int suffix = 2; suffix < 10_000; suffix++) {
+            String ending = " (" + suffix + ")";
+            String candidate = requestedName.substring(0, Math.min(requestedName.length(), 80 - ending.length())) + ending;
+            if (!existing.contains(candidate)) return candidate;
+        }
+        throw new IllegalStateException("Could not allocate a unique dialog profile name");
+    }
+
     private void syncUrlBox(MaterialAutoCompleteTextView actionTv, TextInputEditText urlInput) {
         if (actionTv == null || urlInput == null || !(urlInput.getParent() instanceof View)) return;
-        boolean needsTarget = actionTv.getText() != null
-                && !"dismiss".equals(actionId(actionTv.getText().toString()));
-        ((View) urlInput.getParent()).setVisibility(needsTarget ? View.VISIBLE : View.GONE);
+        String action = actionTv.getText() == null ? "dismiss" : actionId(actionTv.getText().toString());
+        boolean needsTarget = !"dismiss".equals(action);
+        View targetBox = (View) urlInput.getParent();
+        targetBox.setVisibility(needsTarget ? View.VISIBLE : View.GONE);
+        if (targetBox instanceof TextInputLayout) {
+            ((TextInputLayout) targetBox).setHint(
+                    "copy_text".equals(action) || "share_text".equals(action)
+                            ? context.getString(R.string.overlay_action_text)
+                            : context.getString(R.string.overlay_action_target));
+        }
     }
 
     private void syncUrlBoxes(OverlayForm f) {
@@ -2527,11 +2890,14 @@ public class ApkOverlayTools {
         syncUrlBox(f.neuAction, f.neuUrl);
     }
 
-    private void bindUrlVisibility(OverlayForm f) {
+    private void bindUrlVisibility(OverlayForm f, Runnable updatePreview) {
         MaterialAutoCompleteTextView[] actions = {f.posAction, f.negAction, f.neuAction};
         for (MaterialAutoCompleteTextView actionTv : actions) {
             if (actionTv == null) continue;
-            actionTv.setOnItemClickListener((p, v, pos, id) -> syncUrlBoxes(f));
+            actionTv.setOnItemClickListener((p, v, pos, id) -> {
+                syncUrlBoxes(f);
+                updatePreview.run();
+            });
         }
         syncUrlBoxes(f);
     }
@@ -2543,7 +2909,8 @@ public class ApkOverlayTools {
         try {
             return OverlayInjectorUtil.normalizeActionTarget(action, textOf(urlInput));
         } catch (IllegalArgumentException e) {
-            Extensions.showMessage(context, R.string.overlay_invalid_target);
+            Extensions.showMessage(context, "copy_text".equals(action) || "share_text".equals(action)
+                    ? R.string.overlay_invalid_action_text : R.string.overlay_invalid_target);
             badUrl[0] = true;
             return null;
         }

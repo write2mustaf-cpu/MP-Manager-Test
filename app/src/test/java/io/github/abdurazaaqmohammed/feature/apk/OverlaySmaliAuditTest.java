@@ -385,6 +385,76 @@ public class OverlaySmaliAuditTest {
     }
 
     @Test
+    public void dialogButtonsCanCopyAndShareTextInternally() {
+        String copy = OverlayInjectorUtil.normalizeActionTarget("copy_text", "hello world");
+        String share = OverlayInjectorUtil.normalizeActionTarget("share_text", "hello world");
+        assertEquals("mpmanager-copy:aGVsbG8gd29ybGQ=", copy);
+        assertEquals("mpmanager-share:aGVsbG8gd29ybGQ=", share);
+        assertEquals("copy_text", OverlayInjectorUtil.actionForTarget(copy));
+        assertEquals("share_text", OverlayInjectorUtil.actionForTarget(share));
+
+        try {
+            OverlayInjectorUtil.normalizeActionTarget("copy_text", " \t ");
+            fail("Empty copy text must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("2000 characters"));
+        }
+        try {
+            OverlayInjectorUtil.normalizeActionTarget("share_text", "line1\nline2");
+            fail("Control characters must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("2000 characters"));
+        }
+        try {
+            OverlayInjectorUtil.normalizeActionTarget("copy_text", new String(new char[2001]).replace('\0', 'x'));
+            fail("Oversized copy text must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("2000 characters"));
+        }
+
+        String dialogListener = OverlayInjectorUtil.urlListenerSmali(URL);
+        String viewListener = OverlayInjectorUtil.urlViewListenerSmali(URLVIEW);
+        assertTrue(dialogListener.contains("Landroid/content/ClipboardManager;->setPrimaryClip"));
+        assertTrue(dialogListener.contains("android.intent.action.SEND"));
+        assertTrue(viewListener.contains("Landroid/content/ClipboardManager;->setPrimaryClip"));
+        assertTrue(viewListener.contains("android.intent.action.SEND"));
+        auditMethod(dialogListener, "dialogButtonInternalActions");
+        auditMethod(viewListener, "advancedButtonInternalActions");
+    }
+
+    @Test
+    public void dialogStylePresetsApplyRealRenderableDefaults() {
+        OverlayInjectorUtil.DialogOptions options = new OverlayInjectorUtil.DialogOptions();
+        OverlayInjectorUtil.applyDialogStylePreset(options, "ios_inspired");
+        assertEquals("ios_inspired", options.stylePreset);
+        assertTrue(options.bgEnabled);
+        assertEquals(0xFFF9F9FB, options.bgColor1);
+        assertEquals(14f, options.cornerRadiusDp, 0f);
+        assertEquals(0xFF111111, options.titleColor);
+        assertEquals(0xFF36363A, options.msgColor);
+        assertEquals(0xFF007AFF, options.btnColor);
+
+        options.title = "Title";
+        options.message = "Message";
+        options.positive = "Continue";
+        String smali = OverlayInjectorUtil.dialogHelperSmali(
+                CLS, options, null, null, null, null, null, new HashMap<>(), null);
+        assertTrue(smali.contains("0xfff9f9fb"));
+        assertTrue(smali.contains("setCornerRadius(F)V"));
+        assertTrue(smali.contains("setColor(I)V"));
+
+        OverlayInjectorUtil.applyDialogStylePreset(options, "custom");
+        assertEquals("custom", options.stylePreset);
+        assertEquals(0xFFF9F9FB, options.bgColor1);
+        try {
+            OverlayInjectorUtil.applyDialogStylePreset(options, "unsupported");
+            fail("Unknown presets must not silently produce a style");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("Unsupported"));
+        }
+    }
+
+    @Test
     public void regularDialogShowOnceDraggableAndVideo() {
         OverlayInjectorUtil.DialogOptions o = new OverlayInjectorUtil.DialogOptions();
         o.title = "T";
