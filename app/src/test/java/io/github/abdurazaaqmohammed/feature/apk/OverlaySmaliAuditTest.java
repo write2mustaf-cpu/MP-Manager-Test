@@ -346,6 +346,45 @@ public class OverlaySmaliAuditTest {
     }
 
     @Test
+    public void dialogButtonTargetsValidateAndUseNativeIntentActions() {
+        assertEquals("https://example.com/path",
+                OverlayInjectorUtil.normalizeActionTarget("open_url", "example.com/path"));
+        assertEquals("mailto:user@example.com?subject=Hello&body=See%20you",
+                OverlayInjectorUtil.normalizeActionTarget("email",
+                        "user@example.com?subject=Hello&body=See%20you"));
+        assertEquals("tel:+15551234567",
+                OverlayInjectorUtil.normalizeActionTarget("call", "+15551234567"));
+        assertEquals("smsto:+15551234567?body=Hello",
+                OverlayInjectorUtil.normalizeActionTarget("sms", "+15551234567?body=Hello"));
+        assertEquals("sms", OverlayInjectorUtil.actionForTarget("smsto:+15551234567"));
+        assertEquals("mpmanager://item/42",
+                OverlayInjectorUtil.normalizeActionTarget("open_url", "mpmanager://item/42"));
+        assertEquals("open_url", OverlayInjectorUtil.actionForTarget("mpmanager://item/42"));
+
+        try {
+            OverlayInjectorUtil.normalizeActionTarget("open_url", "https://");
+            fail("Invalid web URL must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("valid URL"));
+        }
+        try {
+            OverlayInjectorUtil.normalizeActionTarget("email", "https://example.com");
+            fail("Email action must reject a web URL");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("valid URL"));
+        }
+
+        String dialogListener = OverlayInjectorUtil.urlListenerSmali(URL);
+        String viewListener = OverlayInjectorUtil.urlViewListenerSmali(URLVIEW);
+        assertTrue(dialogListener.contains("android.intent.action.DIAL"));
+        assertTrue(dialogListener.contains("android.intent.action.SENDTO"));
+        assertTrue(viewListener.contains("android.intent.action.DIAL"));
+        assertTrue(viewListener.contains("android.intent.action.SENDTO"));
+        auditMethod(dialogListener, "urlListenerActions");
+        auditMethod(viewListener, "urlViewListenerActions");
+    }
+
+    @Test
     public void regularDialogShowOnceDraggableAndVideo() {
         OverlayInjectorUtil.DialogOptions o = new OverlayInjectorUtil.DialogOptions();
         o.title = "T";

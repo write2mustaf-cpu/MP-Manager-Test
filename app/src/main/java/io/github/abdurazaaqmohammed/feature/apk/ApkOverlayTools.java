@@ -521,7 +521,24 @@ public class ApkOverlayTools {
         dlg.widgets = new ArrayList<>();
         for (OverlayInjectorUtil.AdvWidget w : widgets) {
             OverlayInjectorUtil.AdvWidget copy = OverlayInjectorUtil.copyWidget(w);
-            if (copy != null) dlg.widgets.add(copy);
+            if (copy == null) continue;
+            if ("button".equals(copy.kind)) {
+                String action = actionId(copy.btnAction);
+                if ("dismiss".equals(action) && copy.url != null && !copy.url.trim().isEmpty()) {
+                    action = OverlayInjectorUtil.actionForTarget(copy.url);
+                }
+                if ("dismiss".equals(action)) {
+                    copy.url = "";
+                } else {
+                    try {
+                        copy.url = OverlayInjectorUtil.normalizeActionTarget(action, copy.url);
+                    } catch (IllegalArgumentException e) {
+                        Extensions.showMessage(context, R.string.overlay_invalid_target);
+                        return null;
+                    }
+                }
+            }
+            dlg.widgets.add(copy);
         }
         if (dlg.widgets.isEmpty()) {
             Extensions.showMessage(context, "Add at least one widget");
@@ -683,8 +700,29 @@ public class ApkOverlayTools {
         box.setVisibility(show ? View.VISIBLE : View.GONE);
         if (addBtn != null) addBtn.setVisibility(show ? View.GONE : View.VISIBLE);
         setText(textInput, text);
-        if (actionTv != null) actionTv.setText(url != null && !url.isEmpty() ? "Open URL" : "Dismiss", false);
+        if (actionTv != null) {
+            String action = OverlayInjectorUtil.actionForTarget(url);
+            actionTv.setText(actionLabel(action), false);
+        }
         setText(urlInput, url);
+    }
+
+    private String actionLabel(String action) {
+        return switch (action) {
+            case "email" -> context.rss.getString(R.string.overlay_action_email);
+            case "call" -> context.rss.getString(R.string.overlay_action_call);
+            case "sms" -> context.rss.getString(R.string.overlay_action_sms);
+            case "open_url" -> context.rss.getString(R.string.open_url);
+            default -> context.rss.getString(R.string.dismiss);
+        };
+    }
+
+    private String actionId(String label) {
+        if (context.rss.getString(R.string.overlay_action_email).equals(label)) return "email";
+        if (context.rss.getString(R.string.overlay_action_call).equals(label)) return "call";
+        if (context.rss.getString(R.string.overlay_action_sms).equals(label)) return "sms";
+        if (context.rss.getString(R.string.open_url).equals(label)) return "open_url";
+        return "dismiss";
     }
 
     private void refreshProfiles(OverlayForm f, boolean isToast) {
@@ -1866,8 +1904,16 @@ public class ApkOverlayTools {
                 String dismiss = context.rss.getString(R.string.dismiss);
                 String openUrl = context.rss.getString(R.string.open_url);
                 actionTv.setAdapter(new ArrayAdapter<>(context,
-                        android.R.layout.simple_dropdown_item_1line, new String[]{dismiss, openUrl}));
-                actionTv.setText(w.btnAction == null ? dismiss : w.btnAction, false);
+                        android.R.layout.simple_dropdown_item_1line,
+                        new String[]{dismiss, openUrl,
+                                context.rss.getString(R.string.overlay_action_email),
+                                context.rss.getString(R.string.overlay_action_call),
+                                context.rss.getString(R.string.overlay_action_sms)}));
+                String savedAction = w.btnAction == null ? dismiss : w.btnAction;
+                if (!TextUtils.isEmpty(w.url) && actionId(savedAction).equals("dismiss")) {
+                    savedAction = actionLabel(OverlayInjectorUtil.actionForTarget(w.url));
+                }
+                actionTv.setText(savedAction, false);
                 actionTv.setInputType(InputType.TYPE_NULL);
                 actionTv.setCursorVisible(false);
                 actionTv.setOnClickListener(vv -> actionTv.showDropDown());
@@ -1875,13 +1921,18 @@ public class ApkOverlayTools {
                 advProps.addView(actionBox);
                 EditText urlInput = new EditText(context);
                 urlInput.setText(w.url == null ? "" : w.url);
-                View urlBox = UiFields.wrap(context, urlInput, context.rss.getString(R.string.url_for_open_url), 0);
+                View urlBox = UiFields.wrap(context, urlInput, context.rss.getString(R.string.overlay_action_target), 0);
                 advProps.addView(urlBox);
                 Runnable syncUrlBox = () -> urlBox.setVisibility(
-                        actionTv.getText() != null && actionTv.getText().toString().equals(openUrl)
+                        actionTv.getText() != null && !actionId(actionTv.getText().toString()).equals("dismiss")
                                 ? View.VISIBLE : View.GONE);
                 actionTv.setOnItemClickListener((p, vv, pos, id) -> {
-                    w.btnAction = pos == 1 ? openUrl : dismiss;
+                    String selected = pos == 1 ? openUrl
+                            : pos == 2 ? context.rss.getString(R.string.overlay_action_email)
+                            : pos == 3 ? context.rss.getString(R.string.overlay_action_call)
+                            : pos == 4 ? context.rss.getString(R.string.overlay_action_sms)
+                            : dismiss;
+                    w.btnAction = selected;
                     syncUrlBox.run();
                 });
                 syncUrlBox.run();
@@ -2109,7 +2160,13 @@ public class ApkOverlayTools {
         MaterialSwitch dlgB64Switch = view.findViewById(R.id.overlayDlgB64);
         TextView dlgPreviewTitle = view.findViewById(R.id.overlayDlgPreviewTitle);
         TextView dlgPreviewMsg = view.findViewById(R.id.overlayDlgPreviewMsg);
-        String[] buttonActions = {context.rss.getString(R.string.dismiss), context.rss.getString(R.string.open_url)};
+        String[] buttonActions = {
+                context.rss.getString(R.string.dismiss),
+                context.rss.getString(R.string.open_url),
+                context.rss.getString(R.string.overlay_action_email),
+                context.rss.getString(R.string.overlay_action_call),
+                context.rss.getString(R.string.overlay_action_sms)
+        };
         ArrayAdapter<String> actionAdapter = new ArrayAdapter<>(context,
                 android.R.layout.simple_dropdown_item_1line, buttonActions);
         dlgPosAction.setAdapter(actionAdapter);
@@ -2458,8 +2515,9 @@ public class ApkOverlayTools {
 
     private void syncUrlBox(MaterialAutoCompleteTextView actionTv, TextInputEditText urlInput) {
         if (actionTv == null || urlInput == null || !(urlInput.getParent() instanceof View)) return;
-        boolean open = actionTv.getText() != null && actionTv.getText().toString().equals(context.rss.getString(R.string.open_url));
-        ((View) urlInput.getParent()).setVisibility(open ? View.VISIBLE : View.GONE);
+        boolean needsTarget = actionTv.getText() != null
+                && !"dismiss".equals(actionId(actionTv.getText().toString()));
+        ((View) urlInput.getParent()).setVisibility(needsTarget ? View.VISIBLE : View.GONE);
     }
 
     private void syncUrlBoxes(OverlayForm f) {
@@ -2479,19 +2537,16 @@ public class ApkOverlayTools {
     }
 
     private String actionUrl(MaterialAutoCompleteTextView actionTv, TextInputEditText urlInput, boolean[] badUrl) {
+        if (badUrl[0]) return null;
+        String action = actionId(actionTv.getText() == null ? "" : actionTv.getText().toString());
+        if ("dismiss".equals(action)) return null;
         try {
-            if (actionTv.getText() != null && actionTv.getText().toString().equals(context.rss.getString(R.string.open_url))) {
-                String url = urlInput.getText() == null ? "" : urlInput.getText().toString().trim();
-                if (url.isEmpty() || url.equals("https://") || url.equals("http://")) {
-                    Extensions.showMessage(context, R.string.enter_a_url_or_set_the_button_to_dismiss);
-                    badUrl[0] = true;
-                    return null;
-                }
-                return url;
-            }
-        } catch (Exception ignored) {
+            return OverlayInjectorUtil.normalizeActionTarget(action, textOf(urlInput));
+        } catch (IllegalArgumentException e) {
+            Extensions.showMessage(context, R.string.overlay_invalid_target);
+            badUrl[0] = true;
+            return null;
         }
-        return null;
     }
 
     private void addFormatRow(LinearLayout row, EditText target) {

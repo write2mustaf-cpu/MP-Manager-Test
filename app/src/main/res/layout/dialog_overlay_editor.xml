@@ -296,7 +296,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="@string/url">
+                android:hint="@string/overlay_action_target">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/overlayDlgPosUrl"
@@ -375,7 +375,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="@string/url">
+                android:hint="@string/overlay_action_target">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/overlayDlgNegUrl"
@@ -454,7 +454,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="@string/url">
+                android:hint="@string/overlay_action_target">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/overlayDlgNeuUrl"

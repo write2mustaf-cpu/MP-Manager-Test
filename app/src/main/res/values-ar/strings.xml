@@ -1498,6 +1498,11 @@
     <string name="signature_health">صحة التوقيع</string>
     <string name="manifest_toggles">مفاتيح تبديل Manifest</string>
     <string name="open_url">فتح الرابط (URL)</string>
+    <string name="overlay_action_email">إرسال بريد إلكتروني</string>
+    <string name="overlay_action_call">الاتصال برقم</string>
+    <string name="overlay_action_sms">إرسال رسالة SMS</string>
+    <string name="overlay_action_target">رابط أو عنوان بريد أو رقم هاتف</string>
+    <string name="overlay_invalid_target">أدخل رابطاً أو عنواناً أو رقم هاتف صالحاً.</string>
     <string name="url_for_open_url">الرابط (لفتح الرابط)</string>
     <string name="tap_action">إجراء النقر</string>
     <string name="text_html_allowed">النص (يسمح بـ HTML)</string>

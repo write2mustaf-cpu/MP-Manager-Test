@@ -33,11 +33,14 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -161,6 +164,82 @@ public class OverlayInjectorUtil {
         c.leftDp = w.leftDp;
         c.topDp = w.topDp;
         return c;
+    }
+
+    static String normalizeActionTarget(String action, String value) {
+        String target = value == null ? "" : value.trim();
+        if (target.isEmpty() || target.matches(".*[\\s\\p{Cntrl}].*")) {
+            throw new IllegalArgumentException("Enter a valid URL, address, or phone number");
+        }
+
+        if (("email".equals(action) && hasUriScheme(target)
+                && !target.regionMatches(true, 0, "mailto:", 0, 7))
+                || ("call".equals(action) && hasUriScheme(target)
+                && !target.regionMatches(true, 0, "tel:", 0, 4))
+                || ("sms".equals(action) && hasUriScheme(target)
+                && !target.regionMatches(true, 0, "sms:", 0, 4)
+                && !target.regionMatches(true, 0, "smsto:", 0, 6))) {
+            throw new IllegalArgumentException("Enter a valid URL, address, or phone number");
+        }
+
+        if ("email".equals(action) && !target.regionMatches(true, 0, "mailto:", 0, 7)) {
+            target = "mailto:" + target;
+        } else if ("call".equals(action) && !target.regionMatches(true, 0, "tel:", 0, 4)) {
+            target = "tel:" + target;
+        } else if ("sms".equals(action)
+                && !target.regionMatches(true, 0, "sms:", 0, 4)
+                && !target.regionMatches(true, 0, "smsto:", 0, 6)) {
+            target = "smsto:" + target;
+        } else if ("open_url".equals(action) && !hasUriScheme(target)) {
+            target = "https://" + target;
+        }
+
+        try {
+            URI uri = new URI(target);
+            String scheme = uri.getScheme();
+            if (scheme == null || scheme.isEmpty()) throw new IllegalArgumentException();
+            if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                    && (uri.getHost() == null || uri.getHost().isEmpty())) {
+                throw new IllegalArgumentException();
+            }
+            String schemeSpecificPart = uri.getSchemeSpecificPart();
+            String recipientOrNumber = schemeSpecificPart.split("[?#]", 2)[0];
+            if (recipientOrNumber.isEmpty()
+                    || "email".equals(action) && !"mailto".equalsIgnoreCase(scheme)
+                    || "call".equals(action) && !"tel".equalsIgnoreCase(scheme)
+                    || "sms".equals(action) && !"sms".equalsIgnoreCase(scheme)
+                    && !"smsto".equalsIgnoreCase(scheme)) {
+                throw new IllegalArgumentException();
+            }
+            return target;
+        } catch (URISyntaxException | IllegalArgumentException e) {
+            throw new IllegalArgumentException("Enter a valid URL, address, or phone number", e);
+        }
+    }
+
+    static String actionForTarget(String target) {
+        if (target == null || target.trim().isEmpty()) return "dismiss";
+        String scheme;
+        try {
+            scheme = new URI(target.trim()).getScheme();
+        } catch (URISyntaxException e) {
+            return "open_url";
+        }
+        if (scheme == null) return "open_url";
+        return switch (scheme.toLowerCase(Locale.ROOT)) {
+            case "mailto" -> "email";
+            case "tel" -> "call";
+            case "sms", "smsto" -> "sms";
+            default -> "open_url";
+        };
+    }
+
+    private static boolean hasUriScheme(String value) {
+        int colon = value.indexOf(':');
+        if (colon <= 0) return false;
+        int slash = value.indexOf('/');
+        if (slash >= 0 && slash < colon) return false;
+        return value.substring(0, colon).matches("[A-Za-z][A-Za-z0-9+.-]*");
     }
 
     public static File addOverlayToActivities(Context context, File inputApk,
@@ -1063,17 +1142,52 @@ public class OverlayInjectorUtil {
                 + ".end method\n"
                 + "\n"
                 + ".method public onClick(Landroid/content/DialogInterface;I)V\n"
-                + "    .locals 4\n"
+                + "    .locals 5\n"
                 + "    iget-object v0, p0, " + listenerType + "->ctx:Landroid/content/Context;\n"
                 + "    iget-object v1, p0, " + listenerType + "->url:Ljava/lang/String;\n"
                 + "    invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n"
                 + "    move-result-object v1\n"
-                + loadStringSmali(ps, "android.intent.action.VIEW", 3, 2)
-                + "    new-instance v2, Landroid/content/Intent;\n"
-                + "    invoke-direct {v2, v3, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V\n"
+                + uriIntentSmali()
                 + "    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V\n"
                 + "    return-void\n"
                 + ".end method\n";
+    }
+
+    private static String uriIntentSmali() {
+        return "    invoke-virtual {v1}, Landroid/net/Uri;->getScheme()Ljava/lang/String;\n"
+                + "    move-result-object v4\n"
+                + "    const-string v3, \"tel\"\n"
+                + "    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z\n"
+                + "    move-result v2\n"
+                + "    if-eqz v2, :mp_url_email\n"
+                + "    const-string v3, \"android.intent.action.DIAL\"\n"
+                + "    goto :mp_url_intent\n"
+                + "    :mp_url_email\n"
+                + "    const-string v3, \"mailto\"\n"
+                + "    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z\n"
+                + "    move-result v2\n"
+                + "    if-eqz v2, :mp_url_sms\n"
+                + "    const-string v3, \"android.intent.action.SENDTO\"\n"
+                + "    goto :mp_url_intent\n"
+                + "    :mp_url_sms\n"
+                + "    const-string v3, \"sms\"\n"
+                + "    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z\n"
+                + "    move-result v2\n"
+                + "    if-eqz v2, :mp_url_smsto\n"
+                + "    const-string v3, \"android.intent.action.SENDTO\"\n"
+                + "    goto :mp_url_intent\n"
+                + "    :mp_url_smsto\n"
+                + "    const-string v3, \"smsto\"\n"
+                + "    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z\n"
+                + "    move-result v2\n"
+                + "    if-eqz v2, :mp_url_view\n"
+                + "    const-string v3, \"android.intent.action.SENDTO\"\n"
+                + "    goto :mp_url_intent\n"
+                + "    :mp_url_view\n"
+                + "    const-string v3, \"android.intent.action.VIEW\"\n"
+                + "    :mp_url_intent\n"
+                + "    new-instance v2, Landroid/content/Intent;\n"
+                + "    invoke-direct {v2, v3, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V\n";
     }
 
     static String urlViewListenerSmali(String listenerType) {
@@ -1098,14 +1212,12 @@ public class OverlayInjectorUtil {
                 + ".end method\n"
                 + "\n"
                 + ".method public onClick(Landroid/view/View;)V\n"
-                + "    .locals 4\n"
+                + "    .locals 5\n"
                 + "    iget-object v0, p0, " + listenerType + "->ctx:Landroid/content/Context;\n"
                 + "    iget-object v1, p0, " + listenerType + "->url:Ljava/lang/String;\n"
                 + "    invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n"
                 + "    move-result-object v1\n"
-                + loadStringSmali(ps, "android.intent.action.VIEW", 3, 2)
-                + "    new-instance v2, Landroid/content/Intent;\n"
-                + "    invoke-direct {v2, v3, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V\n"
+                + uriIntentSmali()
                 + "    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V\n"
                 + "    return-void\n"
                 + ".end method\n";

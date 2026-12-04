@@ -1780,6 +1780,11 @@ Strings are sent to the external service you configured.</string>
     <string name="signature_health">Signature health</string>
     <string name="manifest_toggles">Manifest toggles</string>
     <string name="open_url">Open URL</string>
+    <string name="overlay_action_email">Send email</string>
+    <string name="overlay_action_call">Call number</string>
+    <string name="overlay_action_sms">Send SMS</string>
+    <string name="overlay_action_target">URL, address, or phone number</string>
+    <string name="overlay_invalid_target">Enter a valid URL, address, or phone number.</string>
     <string name="url_for_open_url">URL (for Open URL)</string>
     <string name="tap_action">Tap action</string>
     <string name="text_html_allowed">Text (HTML allowed)</string>
