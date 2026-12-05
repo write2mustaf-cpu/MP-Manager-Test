@@ -3025,4 +3025,5 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="clone_studio_delete_title">Delete project?</string>
     <string name="clone_studio_delete_message">Delete “%1$s” and all its snapshots and builds?</string>
     <string name="clone_studio_delete_done">Project deleted</string>
+    <string name="clone_studio_elements_title">Layout elements — %1$s</string>
 </resources>

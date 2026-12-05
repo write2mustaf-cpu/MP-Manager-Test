@@ -45,6 +45,14 @@ public class CloneStudioTest {
     }
 
     @Test
+    public void elementInterestingOnlyForUsefulViews() {
+        assertTrue(new CloneUiScanner.Element("Button", "@id/ok", null, null).isInteresting());
+        assertTrue(new CloneUiScanner.Element("TextView", null, "Hello", null).isInteresting());
+        assertTrue(new CloneUiScanner.Element("item", null, null, "onClick").isInteresting());
+        assertFalse(new CloneUiScanner.Element("LinearLayout", null, null, null).isInteresting());
+    }
+
+    @Test
     public void formatsSizesForHumans() {
         assertEquals("512 B", CloneStudioEngine.formatSize(512));
         assertEquals("1.0 KB", CloneStudioEngine.formatSize(1024));

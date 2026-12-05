@@ -506,7 +506,7 @@ public class CloneStudioActivity extends BaseActivity {
                     }
                     new MaterialAlertDialogBuilder(this)
                             .setTitle(R.string.clone_studio_scan_title)
-                            .setItems(items, (d, which) -> openXmlEntry(summaries.get(which).entry))
+                            .setItems(items, (d, which) -> showElements(summaries.get(which)))
                             .setNegativeButton(android.R.string.cancel, null)
                             .show();
                 });
@@ -517,6 +517,27 @@ public class CloneStudioActivity extends BaseActivity {
                 });
             }
         });
+    }
+
+    private void showElements(CloneUiScanner.LayoutSummary summary) {
+        if (summary.elements.isEmpty()) {
+            openXmlEntry(summary.entry);
+            return;
+        }
+        String[] items = new String[summary.elements.size()];
+        for (int i = 0; i < summary.elements.size(); i++) {
+            CloneUiScanner.Element e = summary.elements.get(i);
+            StringBuilder sb = new StringBuilder(e.tag);
+            if (e.id != null) sb.append(" · ").append(e.id);
+            if (e.text != null) sb.append("\n").append(e.text);
+            if (e.onClick != null) sb.append(" · onClick=").append(e.onClick);
+            items[i] = sb.toString();
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.clone_studio_elements_title, summary.entry))
+                .setItems(items, (d, which) -> openXmlEntry(summary.entry))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void openXmlEntry(String entry) {

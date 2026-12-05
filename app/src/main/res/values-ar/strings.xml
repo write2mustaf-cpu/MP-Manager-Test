@@ -2952,4 +2952,5 @@
     <string name="clone_studio_delete_title">حذف المشروع؟</string>
     <string name="clone_studio_delete_message">حذف «%1$s» وكل لقطاته وبنياته؟</string>
     <string name="clone_studio_delete_done">تم حذف المشروع</string>
+    <string name="clone_studio_elements_title">عناصر التخطيط — %1$s</string>
 </resources>
