@@ -2128,6 +2128,19 @@ public final class ContentController {
             if (required && text.isEmpty()) {
                 return message.isEmpty() ? localized("Required", "مطلوب") : message;
             }
+            int minSelections = (int) MpJson.num(cfg, "minSelections", 0);
+            int maxSelections = (int) MpJson.num(cfg, "maxSelections", 0);
+            if (minSelections > 0 || maxSelections > 0) {
+                int count = splitOptions(text).size();
+                if (count < minSelections) {
+                    return message.isEmpty()
+                            ? localized("Too few selections", "اختيارات قليلة جداً") : message;
+                }
+                if (maxSelections > 0 && count > maxSelections) {
+                    return message.isEmpty()
+                            ? localized("Too many selections", "اختيارات كثيرة جداً") : message;
+                }
+            }
             if (text.isEmpty()) return null;
             String input = MpJson.str(cfg, "input", type);
             if ("number".equals(input) || "decimal".equals(input) || "range".equals(type)

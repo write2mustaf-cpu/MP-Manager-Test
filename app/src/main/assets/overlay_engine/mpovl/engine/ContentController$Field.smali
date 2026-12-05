@@ -692,7 +692,7 @@
 .end method
 
 .method validate()Ljava/lang/String;
-    .registers 14
+    .registers 16
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
@@ -818,22 +818,116 @@
     return-object v4
 
     :cond_6d
+    iget-object v2, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+
+    const-string v5, "minSelections"
+
+    const-wide/16 v6, 0x0
+
+    invoke-static {v2, v5, v6, v7}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
+
+    move-result-wide v8
+
+    long-to-int v2, v8
+
+    iget-object v5, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+
+    const-string v8, "maxSelections"
+
+    invoke-static {v5, v8, v6, v7}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
+
+    move-result-wide v8
+
+    long-to-int v5, v8
+
+    if-gtz v2, :cond_85
+
+    if-lez v5, :cond_b9
+
+    :cond_85
+    # invokes: Lmpovl/engine/ContentController;->splitOptions(Ljava/lang/String;)Ljava/util/List;
+    invoke-static {v0}, Lmpovl/engine/ContentController;->access$1200(Ljava/lang/String;)Ljava/util/List;
+
+    move-result-object v8
+
+    invoke-interface {v8}, Ljava/util/List;->size()I
+
+    move-result v8
+
+    if-ge v8, v2, :cond_a2
+
+    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_a0
+
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
+
+    const-string v1, "Too few selections"
+
+    const-string v2, "\u0627\u062e\u062a\u064a\u0627\u0631\u0627\u062a \u0642\u0644\u064a\u0644\u0629 \u062c\u062f\u0627\u064b"
+
+    # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    goto :goto_a1
+
+    :cond_a0
+    nop
+
+    :goto_a1
+    return-object v4
+
+    :cond_a2
+    if-lez v5, :cond_b9
+
+    if-le v8, v5, :cond_b9
+
+    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_b7
+
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
+
+    const-string v1, "Too many selections"
+
+    const-string v2, "\u0627\u062e\u062a\u064a\u0627\u0631\u0627\u062a \u0643\u062b\u064a\u0631\u0629 \u062c\u062f\u0627\u064b"
+
+    # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    goto :goto_b8
+
+    :cond_b7
+    nop
+
+    :goto_b8
+    return-object v4
+
+    :cond_b9
     invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
 
     move-result v2
 
-    if-eqz v2, :cond_74
+    if-eqz v2, :cond_c0
 
     return-object v1
 
-    :cond_74
+    :cond_c0
     iget-object v2, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
     const-string v5, "input"
 
-    iget-object v6, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
+    iget-object v8, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
 
-    invoke-static {v2, v5, v6}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v2, v5, v8}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
@@ -843,7 +937,7 @@
 
     move-result v5
 
-    if-nez v5, :cond_ae
+    if-nez v5, :cond_fa
 
     const-string v5, "decimal"
 
@@ -851,117 +945,115 @@
 
     move-result v5
 
-    if-nez v5, :cond_ae
+    if-nez v5, :cond_fa
 
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
 
-    const-string v6, "range"
+    const-string v8, "range"
 
-    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v8, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-nez v5, :cond_ae
+    if-nez v5, :cond_fa
 
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
 
-    const-string v7, "stepper"
+    const-string v9, "stepper"
 
-    invoke-virtual {v7, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-nez v5, :cond_ae
-
-    invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v9, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-nez v5, :cond_ae
+    if-nez v5, :cond_fa
 
-    invoke-virtual {v7, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v8, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_d1
+    if-nez v5, :cond_fa
 
-    :cond_ae
-    :try_start_ae
+    invoke-virtual {v9, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_11d
+
+    :cond_fa
+    :try_start_fa
     invoke-static {v0}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
 
-    move-result-wide v5
+    move-result-wide v8
 
-    iget-object v7, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
-
-    const-string v8, "min"
-
-    const-wide/high16 v9, -0x10000000000000L    # Double.NEGATIVE_INFINITY
-
-    invoke-static {v7, v8, v9, v10}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
-
-    move-result-wide v7
-
-    iget-object v9, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
-
-    const-string v10, "max"
-
-    const-wide/high16 v11, 0x7ff0000000000000L    # Double.POSITIVE_INFINITY
-
-    invoke-static {v9, v10, v11, v12}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
-
-    move-result-wide v9
-    :try_end_c6
-    .catch Ljava/lang/Exception; {:try_start_ae .. :try_end_c6} :catch_331
-
-    cmpg-double v7, v5, v7
-
-    if-ltz v7, :cond_31f
-
-    cmpl-double v5, v5, v9
-
-    if-lez v5, :cond_d0
-
-    goto/16 :goto_31f
-
-    :cond_d0
-    nop
-
-    :cond_d1
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
-    const-string v6, "minLength"
+    const-string v10, "min"
 
-    const-wide/16 v7, 0x0
+    const-wide/high16 v11, -0x10000000000000L    # Double.NEGATIVE_INFINITY
 
-    invoke-static {v5, v6, v7, v8}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
+    invoke-static {v5, v10, v11, v12}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
 
-    move-result-wide v5
+    move-result-wide v10
 
-    long-to-int v5, v5
+    iget-object v5, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
-    iget-object v6, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+    const-string v12, "max"
+
+    const-wide/high16 v13, 0x7ff0000000000000L    # Double.POSITIVE_INFINITY
+
+    invoke-static {v5, v12, v13, v14}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
+
+    move-result-wide v12
+    :try_end_112
+    .catch Ljava/lang/Exception; {:try_start_fa .. :try_end_112} :catch_37b
+
+    cmpg-double v5, v8, v10
+
+    if-ltz v5, :cond_369
+
+    cmpl-double v5, v8, v12
+
+    if-lez v5, :cond_11c
+
+    goto/16 :goto_369
+
+    :cond_11c
+    nop
+
+    :cond_11d
+    iget-object v5, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+
+    const-string v8, "minLength"
+
+    invoke-static {v5, v8, v6, v7}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
+
+    move-result-wide v8
+
+    long-to-int v5, v8
+
+    iget-object v8, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
     const-string v9, "maxLength"
 
-    invoke-static {v6, v9, v7, v8}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
+    invoke-static {v8, v9, v6, v7}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
 
     move-result-wide v6
 
     long-to-int v6, v6
 
-    if-lez v5, :cond_100
+    if-lez v5, :cond_14a
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v7
 
-    if-ge v7, v5, :cond_100
+    if-ge v7, v5, :cond_14a
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_fe
+    if-eqz v0, :cond_148
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -974,28 +1066,28 @@
 
     move-result-object v4
 
-    goto :goto_ff
+    goto :goto_149
 
-    :cond_fe
+    :cond_148
     nop
 
-    :goto_ff
+    :goto_149
     return-object v4
 
-    :cond_100
-    if-lez v6, :cond_11b
+    :cond_14a
+    if-lez v6, :cond_165
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v5
 
-    if-le v5, v6, :cond_11b
+    if-le v5, v6, :cond_165
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_119
+    if-eqz v0, :cond_163
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1008,15 +1100,15 @@
 
     move-result-object v4
 
-    goto :goto_11a
+    goto :goto_164
 
-    :cond_119
+    :cond_163
     nop
 
-    :goto_11a
+    :goto_164
     return-object v4
 
-    :cond_11b
+    :cond_165
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
     const-string v6, "pattern"
@@ -1029,20 +1121,20 @@
 
     move-result v6
 
-    if-lez v6, :cond_143
+    if-lez v6, :cond_18d
 
-    :try_start_129
+    :try_start_173
     invoke-virtual {v0, v5}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
 
     move-result v5
 
-    if-nez v5, :cond_141
+    if-nez v5, :cond_18b
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v5
 
-    if-eqz v5, :cond_13f
+    if-eqz v5, :cond_189
 
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1054,29 +1146,29 @@
     invoke-static {v5, v6, v7}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
-    :try_end_13f
-    .catch Ljava/lang/Exception; {:try_start_129 .. :try_end_13f} :catch_142
+    :try_end_189
+    .catch Ljava/lang/Exception; {:try_start_173 .. :try_end_189} :catch_18c
 
-    :cond_13f
+    :cond_189
     nop
 
     return-object v4
 
-    :cond_141
-    goto :goto_143
+    :cond_18b
+    goto :goto_18d
 
-    :catch_142
+    :catch_18c
     move-exception v5
 
-    :cond_143
-    :goto_143
+    :cond_18d
+    :goto_18d
     const-string v5, "email"
 
     invoke-virtual {v5, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_16a
+    if-eqz v5, :cond_1b4
 
     sget-object v5, Landroid/util/Patterns;->EMAIL_ADDRESS:Ljava/util/regex/Pattern;
 
@@ -1088,13 +1180,13 @@
 
     move-result v5
 
-    if-nez v5, :cond_16a
+    if-nez v5, :cond_1b4
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_168
+    if-eqz v0, :cond_1b2
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1107,22 +1199,22 @@
 
     move-result-object v4
 
-    goto :goto_169
+    goto :goto_1b3
 
-    :cond_168
+    :cond_1b2
     nop
 
-    :goto_169
+    :goto_1b3
     return-object v4
 
-    :cond_16a
+    :cond_1b4
     const-string v5, "url"
 
     invoke-virtual {v5, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_191
+    if-eqz v5, :cond_1db
 
     sget-object v5, Landroid/util/Patterns;->WEB_URL:Ljava/util/regex/Pattern;
 
@@ -1134,13 +1226,13 @@
 
     move-result v5
 
-    if-nez v5, :cond_191
+    if-nez v5, :cond_1db
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_18f
+    if-eqz v0, :cond_1d9
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1153,22 +1245,22 @@
 
     move-result-object v4
 
-    goto :goto_190
+    goto :goto_1da
 
-    :cond_18f
+    :cond_1d9
     nop
 
-    :goto_190
+    :goto_1da
     return-object v4
 
-    :cond_191
+    :cond_1db
     const-string v5, "phone"
 
     invoke-virtual {v5, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_1b8
+    if-eqz v5, :cond_202
 
     sget-object v5, Landroid/util/Patterns;->PHONE:Ljava/util/regex/Pattern;
 
@@ -1180,13 +1272,13 @@
 
     move-result v5
 
-    if-nez v5, :cond_1b8
+    if-nez v5, :cond_202
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_1b6
+    if-eqz v0, :cond_200
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1199,15 +1291,15 @@
 
     move-result-object v4
 
-    goto :goto_1b7
+    goto :goto_201
 
-    :cond_1b6
+    :cond_200
     nop
 
-    :goto_1b7
+    :goto_201
     return-object v4
 
-    :cond_1b8
+    :cond_202
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
 
     const-string v6, "color"
@@ -1216,28 +1308,28 @@
 
     move-result v5
 
-    if-nez v5, :cond_1c8
+    if-nez v5, :cond_212
 
     invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_1e3
+    if-eqz v5, :cond_22d
 
-    :cond_1c8
+    :cond_212
     const-string v5, "#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"
 
     invoke-virtual {v0, v5}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
 
     move-result v5
 
-    if-nez v5, :cond_1e3
+    if-nez v5, :cond_22d
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_1e1
+    if-eqz v0, :cond_22b
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1250,15 +1342,15 @@
 
     move-result-object v4
 
-    goto :goto_1e2
+    goto :goto_22c
 
-    :cond_1e1
+    :cond_22b
     nop
 
-    :goto_1e2
+    :goto_22c
     return-object v4
 
-    :cond_1e3
+    :cond_22d
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
 
     const-string v6, "date"
@@ -1267,28 +1359,28 @@
 
     move-result v5
 
-    if-nez v5, :cond_1f3
+    if-nez v5, :cond_23d
 
     invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_20e
+    if-eqz v5, :cond_258
 
-    :cond_1f3
+    :cond_23d
     const-string v5, "\\d{4}-\\d{2}-\\d{2}"
 
     invoke-virtual {v0, v5}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
 
     move-result v5
 
-    if-nez v5, :cond_20e
+    if-nez v5, :cond_258
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_20c
+    if-eqz v0, :cond_256
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1301,30 +1393,30 @@
 
     move-result-object v4
 
-    goto :goto_20d
+    goto :goto_257
 
-    :cond_20c
+    :cond_256
     nop
 
-    :goto_20d
+    :goto_257
     return-object v4
 
-    :cond_20e
+    :cond_258
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
 
     invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-nez v5, :cond_21c
+    if-nez v5, :cond_266
 
     invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_26a
+    if-eqz v5, :cond_2b4
 
-    :cond_21c
+    :cond_266
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
     const-string v6, "minDate"
@@ -1345,102 +1437,13 @@
 
     move-result v7
 
-    if-lez v7, :cond_24b
+    if-lez v7, :cond_295
 
     invoke-virtual {v0, v5}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
 
     move-result v5
 
-    if-gez v5, :cond_24b
-
-    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_249
-
-    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
-
-    const-string v1, "Date is before minimum"
-
-    const-string v2, "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0642\u0628\u0644 \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u062f\u0646\u0649"
-
-    # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    goto :goto_24a
-
-    :cond_249
-    nop
-
-    :goto_24a
-    return-object v4
-
-    :cond_24b
-    invoke-virtual {v6}, Ljava/lang/String;->length()I
-
-    move-result v5
-
-    if-lez v5, :cond_26a
-
-    invoke-virtual {v0, v6}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
-
-    move-result v5
-
-    if-lez v5, :cond_26a
-
-    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_268
-
-    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
-
-    const-string v1, "Date is after maximum"
-
-    const-string v2, "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0628\u0639\u062f \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649"
-
-    # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    goto :goto_269
-
-    :cond_268
-    nop
-
-    :goto_269
-    return-object v4
-
-    :cond_26a
-    iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
-
-    const-string v6, "time"
-
-    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-nez v5, :cond_27a
-
-    invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_295
-
-    :cond_27a
-    const-string v5, "\\d{2}:\\d{2}"
-
-    invoke-virtual {v0, v5}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
-
-    move-result v5
-
-    if-nez v5, :cond_295
+    if-gez v5, :cond_295
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
@@ -1450,9 +1453,9 @@
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
-    const-string v1, "Use HH:MM"
+    const-string v1, "Date is before minimum"
 
-    const-string v2, "\u0627\u0633\u062a\u062e\u062f\u0645 HH:MM"
+    const-string v2, "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0642\u0628\u0644 \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u062f\u0646\u0649"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -1468,21 +1471,110 @@
     return-object v4
 
     :cond_295
+    invoke-virtual {v6}, Ljava/lang/String;->length()I
+
+    move-result v5
+
+    if-lez v5, :cond_2b4
+
+    invoke-virtual {v0, v6}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
+
+    move-result v5
+
+    if-lez v5, :cond_2b4
+
+    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_2b2
+
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
+
+    const-string v1, "Date is after maximum"
+
+    const-string v2, "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0628\u0639\u062f \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649"
+
+    # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    goto :goto_2b3
+
+    :cond_2b2
+    nop
+
+    :goto_2b3
+    return-object v4
+
+    :cond_2b4
+    iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
+
+    const-string v6, "time"
+
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_2c4
+
+    invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_2df
+
+    :cond_2c4
+    const-string v5, "\\d{2}:\\d{2}"
+
+    invoke-virtual {v0, v5}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_2df
+
+    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_2dd
+
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
+
+    const-string v1, "Use HH:MM"
+
+    const-string v2, "\u0627\u0633\u062a\u062e\u062f\u0645 HH:MM"
+
+    # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    goto :goto_2de
+
+    :cond_2dd
+    nop
+
+    :goto_2de
+    return-object v4
+
+    :cond_2df
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->type:Ljava/lang/String;
 
     invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-nez v5, :cond_2a3
+    if-nez v5, :cond_2ed
 
     invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v2
 
-    if-eqz v2, :cond_2f1
+    if-eqz v2, :cond_33b
 
-    :cond_2a3
+    :cond_2ed
     iget-object v2, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
     const-string v5, "minTime"
@@ -1503,19 +1595,19 @@
 
     move-result v6
 
-    if-lez v6, :cond_2d2
+    if-lez v6, :cond_31c
 
     invoke-virtual {v0, v2}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
 
     move-result v2
 
-    if-gez v2, :cond_2d2
+    if-gez v2, :cond_31c
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_2d0
+    if-eqz v0, :cond_31a
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1528,32 +1620,32 @@
 
     move-result-object v4
 
-    goto :goto_2d1
+    goto :goto_31b
 
-    :cond_2d0
+    :cond_31a
     nop
 
-    :goto_2d1
+    :goto_31b
     return-object v4
 
-    :cond_2d2
+    :cond_31c
     invoke-virtual {v5}, Ljava/lang/String;->length()I
 
     move-result v2
 
-    if-lez v2, :cond_2f1
+    if-lez v2, :cond_33b
 
     invoke-virtual {v0, v5}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
 
     move-result v0
 
-    if-lez v0, :cond_2f1
+    if-lez v0, :cond_33b
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_2ef
+    if-eqz v0, :cond_339
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1566,15 +1658,15 @@
 
     move-result-object v4
 
-    goto :goto_2f0
+    goto :goto_33a
 
-    :cond_2ef
+    :cond_339
     nop
 
-    :goto_2f0
+    :goto_33a
     return-object v4
 
-    :cond_2f1
+    :cond_33b
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
     const-string v2, "validIf"
@@ -1587,7 +1679,7 @@
 
     move-result v2
 
-    if-lez v2, :cond_31e
+    if-lez v2, :cond_368
 
     iget-object v2, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1600,13 +1692,13 @@
 
     move-result v0
 
-    if-nez v0, :cond_31e
+    if-nez v0, :cond_368
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_31c
+    if-eqz v0, :cond_366
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1619,25 +1711,25 @@
 
     move-result-object v4
 
-    goto :goto_31d
+    goto :goto_367
 
-    :cond_31c
+    :cond_366
     nop
 
-    :goto_31d
+    :goto_367
     return-object v4
 
-    :cond_31e
+    :cond_368
     return-object v1
 
-    :cond_31f
-    :goto_31f
-    :try_start_31f
+    :cond_369
+    :goto_369
+    :try_start_369
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_32f
+    if-eqz v0, :cond_379
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1649,22 +1741,22 @@
     invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
-    :try_end_32f
-    .catch Ljava/lang/Exception; {:try_start_31f .. :try_end_32f} :catch_331
+    :try_end_379
+    .catch Ljava/lang/Exception; {:try_start_369 .. :try_end_379} :catch_37b
 
-    :cond_32f
+    :cond_379
     nop
 
     return-object v4
 
-    :catch_331
+    :catch_37b
     move-exception v0
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_343
+    if-eqz v0, :cond_38d
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
@@ -1677,11 +1769,11 @@
 
     move-result-object v4
 
-    goto :goto_344
+    goto :goto_38e
 
-    :cond_343
+    :cond_38d
     nop
 
-    :goto_344
+    :goto_38e
     return-object v4
 .end method

@@ -71,6 +71,10 @@ final class DialogText {
         AR.put("Default", "الافتراضي");
         AR.put("Enabled if (expression)", "مفعّل إذا (تعبير)");
         AR.put("Required", "إلزامي");
+        AR.put("Min selections", "الحد الأدنى للاختيارات");
+        AR.put("Max selections", "الحد الأقصى للاختيارات");
+        AR.put("Too few selections", "اختيارات قليلة جداً");
+        AR.put("Too many selections", "اختيارات كثيرة جداً");
         AR.put("Select all buttons", "أزرار تحديد الكل");
         AR.put("Select all", "تحديد الكل");
         AR.put("Clear all", "مسح الكل");

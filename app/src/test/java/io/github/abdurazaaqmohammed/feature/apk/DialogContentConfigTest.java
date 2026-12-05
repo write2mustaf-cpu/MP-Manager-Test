@@ -37,6 +37,7 @@ public class DialogContentConfigTest {
                 + "{\"type\":\"field\",\"id\":\"x\",\"requiredIf\":\"y\","
                 + "\"searchable\":true,\"clearable\":true,\"resetable\":true,"
                 + "\"copyable\":true,\"counter\":true,\"selectAll\":true,"
+                + "\"minSelections\":1,\"maxSelections\":3,"
                 + "\"prefix\":\"$\","
                 + "\"minDate\":\"2026-01-01\"},"
                 + "{\"type\":\"text\",\"textExpr\":\"x\"},"
@@ -60,6 +61,8 @@ public class DialogContentConfigTest {
         assertTrue(emitted.contains("copyable"));
         assertTrue(emitted.contains("counter"));
         assertTrue(emitted.contains("selectAll"));
+        assertTrue(emitted.contains("minSelections"));
+        assertTrue(emitted.contains("maxSelections"));
         assertTrue(emitted.contains("resetAll"));
         assertTrue(emitted.contains("hideLabels"));
         assertTrue(emitted.contains("format"));
