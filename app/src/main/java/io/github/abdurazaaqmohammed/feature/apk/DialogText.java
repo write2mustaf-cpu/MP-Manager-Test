@@ -71,6 +71,18 @@ final class DialogText {
         AR.put("Default", "الافتراضي");
         AR.put("Enabled if (expression)", "مفعّل إذا (تعبير)");
         AR.put("Required", "إلزامي");
+        AR.put("Prefix", "بادئة");
+        AR.put("Suffix", "لاحقة");
+        AR.put("Searchable", "قابل للبحث");
+        AR.put("Min date (YYYY-MM-DD)", "أدنى تاريخ (YYYY-MM-DD)");
+        AR.put("Max date (YYYY-MM-DD)", "أقصى تاريخ (YYYY-MM-DD)");
+        AR.put("Min time (HH:MM)", "أدنى وقت (HH:MM)");
+        AR.put("Max time (HH:MM)", "أقصى وقت (HH:MM)");
+        AR.put("Summary", "ملخص");
+        AR.put("Exclude field ids (comma separated)", "استبعاد معرفات الحقول (مفصولة بفواصل)");
+        AR.put("Separator", "الفاصل");
+        AR.put("Include empty values", "تضمين القيم الفارغة");
+        AR.put("Search", "بحث");
         AR.put("Required if (expression)", "إلزامي إذا (تعبير)");
         AR.put("Text expression", "تعبير النص");
         AR.put("Rows expression", "تعبير الصفوف");

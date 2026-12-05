@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
+.implements Landroid/app/TimePickerDialog$OnTimeSetListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->updateMulti(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
+    value = Lmpovl/engine/ContentController;->showTime(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -53,29 +53,38 @@
 
 
 # virtual methods
-.method public onCheckedChanged(Landroid/widget/CompoundButton;Z)V
-    .registers 4
+.method public onTimeSet(Landroid/widget/TimePicker;II)V
+    .registers 6
 
     iget-object p1, p0, Lmpovl/engine/ContentController$17;->val$field:Lmpovl/engine/ContentController$Field;
 
-    iget-boolean p1, p1, Lmpovl/engine/ContentController$Field;->updating:Z
-
-    if-eqz p1, :cond_7
-
-    return-void
-
-    :cond_7
-    iget-object p1, p0, Lmpovl/engine/ContentController$17;->val$field:Lmpovl/engine/ContentController$Field;
-
-    iget-object p2, p0, Lmpovl/engine/ContentController$17;->val$field:Lmpovl/engine/ContentController$Field;
-
-    invoke-virtual {p2}, Lmpovl/engine/ContentController$Field;->checkedCsv()Ljava/lang/String;
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p2
 
-    const/4 v0, 0x0
+    invoke-static {p3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    invoke-virtual {p1, p2, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
+    move-result-object p3
+
+    const/4 v0, 0x2
+
+    new-array v0, v0, [Ljava/lang/Object;
+
+    const/4 v1, 0x0
+
+    aput-object p2, v0, v1
+
+    const/4 p2, 0x1
+
+    aput-object p3, v0, p2
+
+    const-string p2, "%02d:%02d"
+
+    invoke-static {p2, v0}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-virtual {p1, p2}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
 
     iget-object p1, p0, Lmpovl/engine/ContentController$17;->this$0:Lmpovl/engine/ContentController;
 

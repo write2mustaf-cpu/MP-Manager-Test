@@ -32,7 +32,8 @@ final class DialogContentEditor {
     private static final String[] ELEMENT_TYPES = {
             "text", "field", "select", "switch", "range", "stepper", "radio", "multiselect",
             "date", "time", "color", "file", "masked", "readonly", "image", "card", "section",
-            "tabs", "table", "progress", "result", "button", "spacer", "divider", "component"
+            "tabs", "table", "summary", "progress", "result", "button", "spacer", "divider",
+            "component"
     };
 
     private final Context context;
@@ -296,6 +297,8 @@ final class DialogContentEditor {
         DialogUi.Field text = ui.textField("Text", MpJson.str(element, "text", ""));
         DialogUi.Field hint = ui.textField("Hint / helper", MpJson.str(element, "hint", ""));
         DialogUi.Field helper = ui.textField("Helper text", MpJson.str(element, "helper", ""));
+        DialogUi.Field prefix = ui.textField("Prefix", MpJson.str(element, "prefix", ""));
+        DialogUi.Field suffix = ui.textField("Suffix", MpJson.str(element, "suffix", ""));
         DialogUi.Field value = ui.textField("Value", MpJson.str(element, "value", ""));
         DialogUi.Field def = ui.textField("Default", MpJson.str(element, "default", ""));
         DialogUi.Field visible = ui.textField("Visible if (expression)",
@@ -311,6 +314,8 @@ final class DialogContentEditor {
         form.addView(text.layout);
         form.addView(hint.layout);
         form.addView(helper.layout);
+        form.addView(prefix.layout);
+        form.addView(suffix.layout);
         form.addView(value.layout);
         form.addView(def.layout);
         form.addView(visible.layout);
@@ -323,6 +328,8 @@ final class DialogContentEditor {
         props.put("text", text);
         props.put("hint", hint);
         props.put("helper", helper);
+        props.put("prefix", prefix);
+        props.put("suffix", suffix);
         props.put("value", value);
         props.put("default", def);
         props.put("visibleIf", visible);
@@ -360,6 +367,16 @@ final class DialogContentEditor {
             DialogUi.Field lines = ui.textField("Lines", numberText(element.get("lines")));
             DialogUi.Field mask = ui.textField("Mask (e.g. ###-##-####)",
                     MpJson.str(element, "mask", ""));
+            MaterialSwitch searchable = ui.switchRow("Searchable",
+                    MpJson.bool(element, "searchable", false));
+            DialogUi.Field minDate = ui.textField("Min date (YYYY-MM-DD)",
+                    MpJson.str(element, "minDate", ""));
+            DialogUi.Field maxDate = ui.textField("Max date (YYYY-MM-DD)",
+                    MpJson.str(element, "maxDate", ""));
+            DialogUi.Field minTime = ui.textField("Min time (HH:MM)",
+                    MpJson.str(element, "minTime", ""));
+            DialogUi.Field maxTime = ui.textField("Max time (HH:MM)",
+                    MpJson.str(element, "maxTime", ""));
             form.addView(input.layout);
             form.addView(options.layout);
             form.addView(from.layout);
@@ -378,6 +395,11 @@ final class DialogContentEditor {
             form.addView(valid.layout);
             form.addView(lines.layout);
             form.addView(mask.layout);
+            form.addView(searchable);
+            form.addView(minDate.layout);
+            form.addView(maxDate.layout);
+            form.addView(minTime.layout);
+            form.addView(maxTime.layout);
             props.put("input", input);
             props.put("options", options);
             props.put("optionsFrom", from);
@@ -394,6 +416,11 @@ final class DialogContentEditor {
             props.put("validIf", valid);
             props.put("lines", lines);
             props.put("mask", mask);
+            props.put("searchable", searchable);
+            props.put("minDate", minDate);
+            props.put("maxDate", maxDate);
+            props.put("minTime", minTime);
+            props.put("maxTime", maxTime);
         }
         if ("text".equals(type)) {
             DialogUi.Field textExpr = ui.textField("Text expression",
@@ -467,6 +494,8 @@ final class DialogContentEditor {
             props.put("elements", children);
         }
         if ("button".equals(type)) {
+            DialogUi.Field textExpr = ui.textField("Text expression",
+                    MpJson.str(element, "textExpr", ""));
             DialogUi.Field workflow = ui.multilineField("Workflow JSON",
                     jsonText(element.get("workflow")));
             DialogUi.Field enabled = ui.textField("Enabled if (expression)",
@@ -480,6 +509,7 @@ final class DialogContentEditor {
             DialogUi.Field textSize = ui.textField("Text size (sp)",
                     numberText(element.get("textSize")));
             MaterialSwitch bold = ui.switchRow("Bold", MpJson.bool(element, "bold", false));
+            form.addView(textExpr.layout);
             form.addView(workflow.layout);
             form.addView(enabled.layout);
             form.addView(background.layout);
@@ -487,6 +517,7 @@ final class DialogContentEditor {
             form.addView(radius.layout);
             form.addView(textSize.layout);
             form.addView(bold);
+            props.put("textExpr", textExpr);
             props.put("workflow", workflow);
             props.put("enabledIf", enabled);
             props.put("background", background);
@@ -503,6 +534,23 @@ final class DialogContentEditor {
             form.addView(format.layout);
             props.put("expr", expr);
             props.put("format", format);
+        }
+        if ("summary".equals(type)) {
+            DialogUi.Field title = ui.textField("Title", MpJson.str(element, "title", ""));
+            DialogUi.Field exclude = ui.textField("Exclude field ids (comma separated)",
+                    optionsText(element.get("exclude")));
+            DialogUi.Field separator = ui.textField("Separator",
+                    MpJson.str(element, "separator", "\n"));
+            MaterialSwitch includeEmpty = ui.switchRow("Include empty values",
+                    MpJson.bool(element, "includeEmpty", true));
+            form.addView(title.layout);
+            form.addView(exclude.layout);
+            form.addView(separator.layout);
+            form.addView(includeEmpty);
+            props.put("title", title);
+            props.put("exclude", exclude);
+            props.put("separator", separator);
+            props.put("includeEmpty", includeEmpty);
         }
         if ("progress".equals(type)) {
             DialogUi.Field expr = ui.textField("Value expression",
@@ -793,6 +841,9 @@ final class DialogContentEditor {
             headers.add("Column B");
             element.put("headers", headers);
             element.put("rows", new ArrayList<>());
+        } else if ("summary".equals(type)) {
+            element.put("title", "Summary");
+            element.put("includeEmpty", true);
         } else if ("progress".equals(type)) {
             element.put("label", "Progress");
             element.put("max", 100);
@@ -859,7 +910,7 @@ final class DialogContentEditor {
                 map.remove(key);
                 return;
             }
-            if ("options".equals(key) || "headers".equals(key)) {
+            if ("options".equals(key) || "headers".equals(key) || "exclude".equals(key)) {
                 List<Object> list = new ArrayList<>();
                 for (String part : text.split(",")) {
                     String item = part.trim();

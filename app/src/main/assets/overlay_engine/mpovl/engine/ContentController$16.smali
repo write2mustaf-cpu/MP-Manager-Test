@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/app/TimePickerDialog$OnTimeSetListener;
+.implements Landroid/app/DatePickerDialog$OnDateSetListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->showTime(Lmpovl/engine/ContentController$Field;)V
+    value = Lmpovl/engine/ContentController;->showDate(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -53,8 +53,8 @@
 
 
 # virtual methods
-.method public onTimeSet(Landroid/widget/TimePicker;II)V
-    .registers 6
+.method public onDateSet(Landroid/widget/DatePicker;III)V
+    .registers 8
 
     iget-object p1, p0, Lmpovl/engine/ContentController$16;->val$field:Lmpovl/engine/ContentController$Field;
 
@@ -62,25 +62,35 @@
 
     move-result-object p2
 
+    const/4 v0, 0x1
+
+    add-int/2addr p3, v0
+
     invoke-static {p3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p3
 
-    const/4 v0, 0x2
+    invoke-static {p4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    new-array v0, v0, [Ljava/lang/Object;
+    move-result-object p4
 
-    const/4 v1, 0x0
+    const/4 v1, 0x3
 
-    aput-object p2, v0, v1
+    new-array v1, v1, [Ljava/lang/Object;
 
-    const/4 p2, 0x1
+    const/4 v2, 0x0
 
-    aput-object p3, v0, p2
+    aput-object p2, v1, v2
 
-    const-string p2, "%02d:%02d"
+    aput-object p3, v1, v0
 
-    invoke-static {p2, v0}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    const/4 p2, 0x2
+
+    aput-object p4, v1, p2
+
+    const-string p2, "%04d-%02d-%02d"
+
+    invoke-static {p2, v1}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object p2
 

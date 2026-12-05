@@ -84,7 +84,7 @@
 
     move-result-wide v2
 
-    add-double/2addr v2, v0
+    sub-double/2addr v2, v0
 
     invoke-static {v2, v3}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
 

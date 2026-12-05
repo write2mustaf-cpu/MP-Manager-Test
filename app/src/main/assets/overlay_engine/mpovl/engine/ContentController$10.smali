@@ -67,16 +67,12 @@
     :cond_7
     iget-object p1, p0, Lmpovl/engine/ContentController$10;->val$field:Lmpovl/engine/ContentController$Field;
 
-    if-eqz p2, :cond_e
+    iget-object p2, p0, Lmpovl/engine/ContentController$10;->val$field:Lmpovl/engine/ContentController$Field;
 
-    const-string p2, "true"
+    invoke-virtual {p2}, Lmpovl/engine/ContentController$Field;->checkedCsv()Ljava/lang/String;
 
-    goto :goto_10
+    move-result-object p2
 
-    :cond_e
-    const-string p2, "false"
-
-    :goto_10
     const/4 v0, 0x0
 
     invoke-virtual {p1, p2, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
