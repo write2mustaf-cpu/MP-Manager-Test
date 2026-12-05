@@ -2941,4 +2941,15 @@
     <string name="clone_studio_scan_empty">لم يتم العثور على عناصر مرئية</string>
     <string name="clone_studio_scan_summary">%1$s
 أزرار: %2$d · نصوص: %3$d · عناصر قوائم: %4$d · onClick: %5$d</string>
+    <string name="clone_studio_projects">المشاريع المحفوظة</string>
+    <string name="clone_studio_projects_title">مشاريع Clone Studio المحفوظة</string>
+    <string name="clone_studio_projects_empty">لا توجد مشاريع محفوظة بعد</string>
+    <string name="clone_studio_project_item">%1$s
+%2$s · %3$s</string>
+    <string name="clone_studio_export">مشاركة نسخة العمل</string>
+    <string name="clone_studio_export_ready">اختر تطبيقاً لمشاركة نسخة العمل</string>
+    <string name="clone_studio_delete">حذف المشروع</string>
+    <string name="clone_studio_delete_title">حذف المشروع؟</string>
+    <string name="clone_studio_delete_message">حذف «%1$s» وكل لقطاته وبنياته؟</string>
+    <string name="clone_studio_delete_done">تم حذف المشروع</string>
 </resources>

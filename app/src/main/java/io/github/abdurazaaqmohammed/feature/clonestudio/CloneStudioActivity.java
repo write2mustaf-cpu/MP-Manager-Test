@@ -87,6 +87,9 @@ public class CloneStudioActivity extends BaseActivity {
         findViewById(R.id.studio_undo).setOnClickListener(v -> undo());
         findViewById(R.id.studio_compare).setOnClickListener(v -> compare());
         findViewById(R.id.studio_validate).setOnClickListener(v -> validate());
+        findViewById(R.id.studio_projects).setOnClickListener(v -> openProjects());
+        findViewById(R.id.studio_export).setOnClickListener(v -> exportWorking());
+        findViewById(R.id.studio_delete).setOnClickListener(v -> deleteProject());
         findViewById(R.id.studio_build).setOnClickListener(v -> confirmBuild());
 
         String path = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_APK_PATH);
@@ -105,7 +108,8 @@ public class CloneStudioActivity extends BaseActivity {
                 R.id.studio_open_manifest, R.id.studio_open_dex,
                 R.id.studio_open_xml, R.id.studio_open_dialogs, R.id.studio_scan_ui,
                 R.id.studio_snapshot, R.id.studio_undo,
-                R.id.studio_compare, R.id.studio_validate, R.id.studio_build
+                R.id.studio_compare, R.id.studio_validate, R.id.studio_build,
+                R.id.studio_projects, R.id.studio_export, R.id.studio_delete
         };
         for (int id : ids) {
             View v = findViewById(id);
@@ -116,30 +120,53 @@ public class CloneStudioActivity extends BaseActivity {
     }
 
     private void load(File source) {
+        ProgressManager progress = beginLoad();
+        AppExecutors.io().execute(() -> {
+            try {
+                CloneProject p = CloneProject.open(this, source);
+                CloneStudioEngine.Analysis a = CloneStudioEngine.analyze(this, p.workingApk);
+                AppExecutors.runOnUiIfAlive(this, () -> finishLoad(p, a, progress));
+            } catch (Exception e) {
+                failLoad(progress, e);
+            }
+        });
+    }
+
+    private void openProject(CloneProject p) {
+        ProgressManager progress = beginLoad();
+        AppExecutors.io().execute(() -> {
+            try {
+                CloneStudioEngine.Analysis a = CloneStudioEngine.analyze(this, p.workingApk);
+                AppExecutors.runOnUiIfAlive(this, () -> finishLoad(p, a, progress));
+            } catch (Exception e) {
+                failLoad(progress, e);
+            }
+        });
+    }
+
+    private ProgressManager beginLoad() {
         setEnabled(false);
         status.setText(R.string.clone_studio_loading);
         busy = true;
         ProgressManager progress = new ProgressManager(this, true).show();
         progress.setText(getString(R.string.clone_studio_analyzing));
-        AppExecutors.io().execute(() -> {
-            try {
-                CloneProject p = CloneProject.open(this, source);
-                CloneStudioEngine.Analysis a = CloneStudioEngine.analyze(this, p.workingApk);
-                AppExecutors.runOnUiIfAlive(this, () -> {
-                    project = p;
-                    analysis = a;
-                    progress.dismiss();
-                    busy = false;
-                    bind();
-                });
-            } catch (Exception e) {
-                AppExecutors.runOnUiIfAlive(this, () -> {
-                    progress.dismiss();
-                    busy = false;
-                    status.setText(getString(R.string.clone_studio_project_error) + "\n" + e.getMessage());
-                    setEnabled(false);
-                });
-            }
+        return progress;
+    }
+
+    private void finishLoad(CloneProject p, CloneStudioEngine.Analysis a, ProgressManager progress) {
+        project = p;
+        analysis = a;
+        progress.dismiss();
+        busy = false;
+        bind();
+    }
+
+    private void failLoad(ProgressManager progress, Exception e) {
+        AppExecutors.runOnUiIfAlive(this, () -> {
+            progress.dismiss();
+            busy = false;
+            status.setText(getString(R.string.clone_studio_project_error) + "\n" + e.getMessage());
+            setEnabled(false);
         });
     }
 
@@ -555,6 +582,64 @@ public class CloneStudioActivity extends BaseActivity {
                 if (temp.isFile()) temp.delete();
             }
         });
+    }
+
+    private void openProjects() {
+        if (busy) return;
+        busy = true;
+        status.setText(R.string.clone_studio_loading);
+        AppExecutors.io().execute(() -> {
+            List<CloneProject> projects = CloneProject.list(this);
+            AppExecutors.runOnUiIfAlive(this, () -> {
+                busy = false;
+                if (projects.isEmpty()) {
+                    status.setText(R.string.clone_studio_projects_empty);
+                    return;
+                }
+                String[] items = new String[projects.size()];
+                for (int i = 0; i < projects.size(); i++) {
+                    CloneProject p = projects.get(i);
+                    String name = p.getAppName() == null || p.getAppName().isEmpty()
+                            ? p.getAppLabel() : p.getAppName();
+                    items[i] = getString(R.string.clone_studio_project_item, name,
+                            p.getTargetPackage(), CloneStudioEngine.formatSize(p.totalSize()));
+                }
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.clone_studio_projects_title)
+                        .setItems(items, (d, which) -> openProject(projects.get(which)))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+        });
+    }
+
+    private void exportWorking() {
+        if (project == null || busy) return;
+        share(project.workingApk);
+        status.setText(R.string.clone_studio_export_ready);
+    }
+
+    private void deleteProject() {
+        if (project == null || busy) return;
+        String name = project.getAppName() == null || project.getAppName().isEmpty()
+                ? project.getAppLabel() : project.getAppName();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.clone_studio_delete_title)
+                .setMessage(getString(R.string.clone_studio_delete_message, name))
+                .setPositiveButton(R.string.clone_studio_delete, (d, w) -> {
+                    busy = true;
+                    setEnabled(false);
+                    AppExecutors.io().execute(() -> {
+                        project.delete();
+                        AppExecutors.runOnUiIfAlive(this, () -> {
+                            busy = false;
+                            status.setText(R.string.clone_studio_delete_done);
+                            finish();
+                        });
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void confirmBuild() {

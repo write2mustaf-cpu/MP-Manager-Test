@@ -70,9 +70,31 @@ public final class CloneProject {
         this.sourcePath = source == null ? "" : source.getAbsolutePath();
     }
 
+    public static File root(Context context) {
+        return new File(context.getFilesDir(), "clone_studio");
+    }
+
+    public static List<CloneProject> list(Context context) {
+        List<CloneProject> out = new ArrayList<>();
+        File[] dirs = root(context).listFiles();
+        if (dirs == null) return out;
+        for (File dir : dirs) {
+            if (!dir.isDirectory()) continue;
+            CloneProject p = new CloneProject(dir, null);
+            if (!p.metadataFile.isFile()) continue;
+            try {
+                p.load();
+                if (p.workingApk.isFile()) out.add(p);
+            } catch (Exception ignored) {
+            }
+        }
+        out.sort((a, b) -> Long.compare(b.updatedAt, a.updatedAt));
+        return out;
+    }
+
     public static CloneProject open(Context context, File source) throws Exception {
         if (source == null || !source.isFile()) throw new IOException("APK not found");
-        File root = new File(context.getFilesDir(), "clone_studio");
+        File root = root(context);
         File dir = new File(root, hash(source.getAbsolutePath()));
         CloneProject project = new CloneProject(dir, source);
         if (project.metadataFile.isFile()) {
@@ -233,7 +255,33 @@ public final class CloneProject {
         return new ArrayList<>(snapshots);
     }
 
+    public void delete() {
+        deleteTree(directory);
+    }
+
+    public long totalSize() {
+        return sizeOf(directory);
+    }
+
+    private static void deleteTree(File file) {
+        if (file == null || !file.exists()) return;
+        File[] children = file.listFiles();
+        if (children != null) for (File child : children) deleteTree(child);
+        file.delete();
+    }
+
+    private static long sizeOf(File file) {
+        if (file == null || !file.exists()) return 0;
+        if (file.isFile()) return file.length();
+        long total = 0;
+        File[] children = file.listFiles();
+        if (children != null) for (File child : children) total += sizeOf(child);
+        return total;
+    }
+
     public String getSourcePath() { return sourcePath; }
+    public long getCreatedAt() { return createdAt; }
+    public long getUpdatedAt() { return updatedAt; }
     public String getOriginalPackage() { return originalPackage; }
     public String getCurrentPackage() { return currentPackage; }
     public String getTargetPackage() { return targetPackage; }

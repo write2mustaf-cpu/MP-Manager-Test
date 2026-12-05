@@ -3014,4 +3014,15 @@ The stub application is replaced with the real one found in the dump and all inj
     <string name="clone_studio_scan_empty">No visible elements were found</string>
     <string name="clone_studio_scan_summary">%1$s
 Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
+    <string name="clone_studio_projects">Saved projects</string>
+    <string name="clone_studio_projects_title">Saved Clone Studio projects</string>
+    <string name="clone_studio_projects_empty">No saved projects yet</string>
+    <string name="clone_studio_project_item">%1$s
+%2$s · %3$s</string>
+    <string name="clone_studio_export">Share working APK</string>
+    <string name="clone_studio_export_ready">Choose an app to share the working APK</string>
+    <string name="clone_studio_delete">Delete project</string>
+    <string name="clone_studio_delete_title">Delete project?</string>
+    <string name="clone_studio_delete_message">Delete “%1$s” and all its snapshots and builds?</string>
+    <string name="clone_studio_delete_done">Project deleted</string>
 </resources>
