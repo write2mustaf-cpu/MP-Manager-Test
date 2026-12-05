@@ -357,20 +357,40 @@
     return-void
 .end method
 
-.method static synthetic access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
-    .registers 2
+.method static synthetic access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 3
 
-    invoke-direct {p0, p1}, Lmpovl/engine/ContentController;->eval(Ljava/lang/String;)Ljava/lang/Object;
+    invoke-direct {p0, p1, p2}, Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
     return-object p0
 .end method
 
-.method static synthetic access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    .registers 3
+.method static synthetic access$1100(Ljava/lang/String;)Ljava/util/List;
+    .registers 1
 
-    invoke-direct {p0, p1, p2}, Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {p0}, Lmpovl/engine/ContentController;->splitOptions(Ljava/lang/String;)Ljava/util/List;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method static synthetic access$1200(Ljava/lang/String;I)I
+    .registers 2
+
+    invoke-static {p0, p1}, Lmpovl/engine/ContentController;->color(Ljava/lang/String;I)I
+
+    move-result p0
+
+    return p0
+.end method
+
+.method static synthetic access$1300(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
+    .registers 2
+
+    invoke-direct {p0, p1}, Lmpovl/engine/ContentController;->eval(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
@@ -396,7 +416,7 @@
 .method static synthetic access$400(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
     .registers 2
 
-    invoke-direct {p0, p1}, Lmpovl/engine/ContentController;->showDate(Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {p0, p1}, Lmpovl/engine/ContentController;->showMultiSearch(Lmpovl/engine/ContentController$Field;)V
 
     return-void
 .end method
@@ -404,12 +424,28 @@
 .method static synthetic access$500(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
     .registers 2
 
+    invoke-direct {p0, p1}, Lmpovl/engine/ContentController;->showDate(Lmpovl/engine/ContentController$Field;)V
+
+    return-void
+.end method
+
+.method static synthetic access$600(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    .registers 2
+
     invoke-direct {p0, p1}, Lmpovl/engine/ContentController;->showTime(Lmpovl/engine/ContentController$Field;)V
 
     return-void
 .end method
 
-.method static synthetic access$600(Lmpovl/engine/ContentController;)Z
+.method static synthetic access$700(Lmpovl/engine/ContentController;)Landroid/content/Context;
+    .registers 1
+
+    iget-object p0, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+
+    return-object p0
+.end method
+
+.method static synthetic access$800(Lmpovl/engine/ContentController;)Z
     .registers 1
 
     iget-boolean p0, p0, Lmpovl/engine/ContentController;->refreshing:Z
@@ -417,7 +453,7 @@
     return p0
 .end method
 
-.method static synthetic access$700(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+.method static synthetic access$900(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 2
 
     invoke-static {p0, p1}, Lmpovl/engine/ContentController;->applyMask(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -425,26 +461,6 @@
     move-result-object p0
 
     return-object p0
-.end method
-
-.method static synthetic access$800(Ljava/lang/String;)Ljava/util/List;
-    .registers 1
-
-    invoke-static {p0}, Lmpovl/engine/ContentController;->splitOptions(Ljava/lang/String;)Ljava/util/List;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method static synthetic access$900(Ljava/lang/String;I)I
-    .registers 2
-
-    invoke-static {p0, p1}, Lmpovl/engine/ContentController;->color(Ljava/lang/String;I)I
-
-    move-result p0
-
-    return p0
 .end method
 
 .method private addButton(Landroid/widget/LinearLayout;Ljava/util/Map;)Landroid/view/View;
@@ -1309,7 +1325,7 @@
 .end method
 
 .method private addFieldInput(Lmpovl/engine/ContentController$Field;)V
-    .registers 13
+    .registers 14
 
     iget-object v0, p1, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
@@ -1329,21 +1345,49 @@
 
     move-result-object v1
 
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
+    iget-object v2, p1, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+
+    const-string v3, "clearable"
+
+    const/4 v4, 0x0
+
+    invoke-static {v2, v3, v4}, Lmpovl/engine/MpJson;->bool(Ljava/util/Map;Ljava/lang/String;Z)Z
 
     move-result v2
 
-    const/4 v3, -0x1
+    if-eqz v2, :cond_25
 
-    const/4 v4, -0x2
+    iget-object v2, p1, Lmpovl/engine/ContentController$Field;->input:Landroid/view/View;
 
-    if-nez v2, :cond_2d
+    instance-of v2, v2, Landroid/widget/EditText;
+
+    if-eqz v2, :cond_25
+
+    const/4 v2, 0x1
+
+    goto :goto_26
+
+    :cond_25
+    move v2, v4
+
+    :goto_26
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v3
+
+    const/4 v5, -0x1
+
+    const/4 v6, -0x2
+
+    if-nez v3, :cond_43
 
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
-    move-result v2
+    move-result v3
 
-    if-nez v2, :cond_2d
+    if-nez v3, :cond_43
+
+    if-nez v2, :cond_43
 
     iget-object v0, p1, Lmpovl/engine/ContentController$Field;->wrap:Landroid/widget/LinearLayout;
 
@@ -1351,104 +1395,157 @@
 
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {v1, v3, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-direct {v1, v5, v6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     invoke-virtual {v0, p1, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     return-void
 
-    :cond_2d
-    new-instance v2, Landroid/widget/LinearLayout;
+    :cond_43
+    new-instance v3, Landroid/widget/LinearLayout;
 
-    iget-object v5, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+    iget-object v7, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
-    invoke-direct {v2, v5}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+    invoke-direct {v3, v7}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    const/4 v5, 0x0
+    invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    invoke-virtual {v2, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    const/16 v7, 0x10
 
-    const/16 v6, 0x10
-
-    invoke-virtual {v2, v6}, Landroid/widget/LinearLayout;->setGravity(I)V
+    invoke-virtual {v3, v7}, Landroid/widget/LinearLayout;->setGravity(I)V
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
-    move-result v6
+    move-result v7
 
-    const/4 v7, 0x6
+    const/4 v8, 0x6
 
-    const v8, -0x99999a
+    const v9, -0x99999a
 
-    const/high16 v9, 0x41500000    # 13.0f
+    const/high16 v10, 0x41500000    # 13.0f
 
-    if-lez v6, :cond_63
+    if-lez v7, :cond_78
 
-    new-instance v6, Landroid/widget/TextView;
+    new-instance v7, Landroid/widget/TextView;
 
-    iget-object v10, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+    iget-object v11, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
-    invoke-direct {v6, v10}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+    invoke-direct {v7, v11}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v6, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    invoke-virtual {v7, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    invoke-virtual {v6, v9}, Landroid/widget/TextView;->setTextSize(F)V
+    invoke-virtual {v7, v10}, Landroid/widget/TextView;->setTextSize(F)V
 
-    invoke-virtual {v6, v8}, Landroid/widget/TextView;->setTextColor(I)V
+    invoke-virtual {v7, v9}, Landroid/widget/TextView;->setTextColor(I)V
 
-    invoke-direct {p0, v7}, Lmpovl/engine/ContentController;->dp(I)I
+    invoke-direct {p0, v8}, Lmpovl/engine/ContentController;->dp(I)I
 
     move-result v0
 
-    invoke-virtual {v6, v5, v5, v0, v5}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-virtual {v7, v4, v4, v0, v4}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    invoke-virtual {v2, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    invoke-virtual {v3, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    :cond_63
+    :cond_78
     iget-object v0, p1, Lmpovl/engine/ContentController$Field;->input:Landroid/view/View;
 
-    new-instance v6, Landroid/widget/LinearLayout$LayoutParams;
+    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
 
-    const/high16 v10, 0x3f800000    # 1.0f
+    const/high16 v11, 0x3f800000    # 1.0f
 
-    invoke-direct {v6, v5, v4, v10}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+    invoke-direct {v7, v4, v6, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
-    invoke-virtual {v2, v0, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v3, v0, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
+    if-eqz v2, :cond_c4
+
+    new-instance v0, Landroid/widget/Button;
+
+    iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+
+    invoke-direct {v0, v2}, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+
+    const-string v2, "\u00d7"
+
+    invoke-virtual {v0, v2}, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, v4}, Landroid/widget/Button;->setAllCaps(Z)V
+
+    const/high16 v2, 0x41900000    # 18.0f
+
+    invoke-virtual {v0, v2}, Landroid/widget/Button;->setTextSize(F)V
+
+    const/16 v2, 0x8
+
+    invoke-direct {p0, v2}, Lmpovl/engine/ContentController;->dp(I)I
+
+    move-result v7
+
+    invoke-direct {p0, v2}, Lmpovl/engine/ContentController;->dp(I)I
+
+    move-result v2
+
+    invoke-virtual {v0, v7, v4, v2, v4}, Landroid/widget/Button;->setPadding(IIII)V
+
+    const-string v2, "Clear"
+
+    const-string v7, "\u0645\u0633\u062d"
+
+    invoke-direct {p0, v2, v7}, Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v0, v2}, Landroid/widget/Button;->setContentDescription(Ljava/lang/CharSequence;)V
+
+    new-instance v2, Lmpovl/engine/ContentController$7;
+
+    invoke-direct {v2, p0, p1}, Lmpovl/engine/ContentController$7;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+
+    invoke-virtual {v0, v2}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    iput-object v0, p1, Lmpovl/engine/ContentController$Field;->clearButton:Landroid/widget/Button;
+
+    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
+
+    invoke-direct {v2, v6, v6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    invoke-virtual {v3, v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    :cond_c4
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-lez v0, :cond_8f
+    if-lez v0, :cond_e4
 
     new-instance v0, Landroid/widget/TextView;
 
-    iget-object v6, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+    iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
-    invoke-direct {v0, v6}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+    invoke-direct {v0, v2}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    invoke-virtual {v0, v9}, Landroid/widget/TextView;->setTextSize(F)V
+    invoke-virtual {v0, v10}, Landroid/widget/TextView;->setTextSize(F)V
 
-    invoke-virtual {v0, v8}, Landroid/widget/TextView;->setTextColor(I)V
+    invoke-virtual {v0, v9}, Landroid/widget/TextView;->setTextColor(I)V
 
-    invoke-direct {p0, v7}, Lmpovl/engine/ContentController;->dp(I)I
+    invoke-direct {p0, v8}, Lmpovl/engine/ContentController;->dp(I)I
 
     move-result v1
 
-    invoke-virtual {v0, v1, v5, v5, v5}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-virtual {v0, v1, v4, v4, v4}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    invoke-virtual {v2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    invoke-virtual {v3, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    :cond_8f
+    :cond_e4
     iget-object p1, p1, Lmpovl/engine/ContentController$Field;->wrap:Landroid/widget/LinearLayout;
 
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {v0, v3, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-direct {v0, v5, v6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    invoke-virtual {p1, v2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {p1, v3, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     return-void
 .end method
@@ -3765,77 +3862,81 @@
 
     move-result v4
 
-    const/4 v5, 0x0
+    const v5, 0x800013
 
-    if-nez v4, :cond_305
+    const-string v6, "searchable"
+
+    const/4 v7, 0x0
+
+    if-nez v4, :cond_328
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_1b
+    if-eqz v3, :cond_20
 
-    goto/16 :goto_305
+    goto/16 :goto_328
 
-    :cond_1b
+    :cond_20
     const-string v3, "radio"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-nez v4, :cond_2ce
+    if-nez v4, :cond_2f1
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_2b
+    if-eqz v3, :cond_30
 
-    goto/16 :goto_2ce
+    goto/16 :goto_2f1
 
-    :cond_2b
+    :cond_30
     const-string v3, "multiselect"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-nez v4, :cond_29a
+    if-nez v4, :cond_29f
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_3b
+    if-eqz v3, :cond_40
 
-    goto/16 :goto_29a
+    goto/16 :goto_29f
 
-    :cond_3b
+    :cond_40
     const-string v3, "switch"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-nez v4, :cond_288
+    if-nez v4, :cond_28d
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_4b
+    if-eqz v3, :cond_50
 
-    goto/16 :goto_288
+    goto/16 :goto_28d
 
-    :cond_4b
+    :cond_50
     const-string v3, "range"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    const-wide/16 v6, 0x1
+    const-wide/16 v5, 0x1
 
     const/high16 v8, 0x3f800000    # 1.0f
 
@@ -3843,34 +3944,34 @@
 
     const/4 v10, -0x2
 
-    if-nez v4, :cond_236
+    if-nez v4, :cond_23b
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_62
+    if-eqz v3, :cond_67
 
-    goto/16 :goto_236
+    goto/16 :goto_23b
 
-    :cond_62
+    :cond_67
     const-string v3, "stepper"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-nez v4, :cond_1cd
+    if-nez v4, :cond_1d2
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_72
+    if-eqz v3, :cond_77
 
-    goto/16 :goto_1cd
+    goto/16 :goto_1d2
 
-    :cond_72
+    :cond_77
     const-string v3, "date"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3879,7 +3980,7 @@
 
     const/4 v11, 0x1
 
-    if-nez v4, :cond_1b5
+    if-nez v4, :cond_1ba
 
     const-string v4, "time"
 
@@ -3887,57 +3988,57 @@
 
     move-result v12
 
-    if-nez v12, :cond_1b5
+    if-nez v12, :cond_1ba
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-nez v3, :cond_1b5
+    if-nez v3, :cond_1ba
 
     invoke-virtual {v4, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_91
+    if-eqz v3, :cond_96
 
-    goto/16 :goto_1b5
+    goto/16 :goto_1ba
 
-    :cond_91
+    :cond_96
     const-string v3, "color"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-nez v4, :cond_160
+    if-nez v4, :cond_165
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_a1
+    if-eqz v3, :cond_a6
 
-    goto/16 :goto_160
+    goto/16 :goto_165
 
-    :cond_a1
+    :cond_a6
     const-string v3, "readonly"
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-nez v4, :cond_14b
+    if-nez v4, :cond_150
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_b1
+    if-eqz v3, :cond_b6
 
-    goto/16 :goto_14b
+    goto/16 :goto_150
 
-    :cond_b1
+    :cond_b6
     new-instance v3, Landroid/widget/EditText;
 
     iget-object v4, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
@@ -3980,24 +4081,24 @@
 
     move-result v9
 
-    if-eqz v9, :cond_e1
+    if-eqz v9, :cond_e6
 
-    const-wide/16 v6, 0x3
+    const-wide/16 v5, 0x3
 
-    :cond_e1
+    :cond_e6
     const-string v9, "lines"
 
-    invoke-static {v0, v9, v6, v7}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
+    invoke-static {v0, v9, v5, v6}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
 
-    move-result-wide v6
+    move-result-wide v5
 
-    long-to-int v6, v6
+    long-to-int v5, v5
 
     invoke-virtual {v4, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-eqz v4, :cond_103
+    if-eqz v4, :cond_108
 
     const v4, 0x20001
 
@@ -4005,7 +4106,7 @@
 
     const/4 v4, 0x2
 
-    invoke-static {v4, v6}, Ljava/lang/Math;->max(II)I
+    invoke-static {v4, v5}, Ljava/lang/Math;->max(II)I
 
     move-result v4
 
@@ -4015,9 +4116,9 @@
 
     invoke-virtual {v3, v4}, Landroid/widget/EditText;->setGravity(I)V
 
-    goto :goto_10d
+    goto :goto_112
 
-    :cond_103
+    :cond_108
     invoke-virtual {v3, v11}, Landroid/widget/EditText;->setSingleLine(Z)V
 
     invoke-static {v2}, Lmpovl/engine/ContentController;->inputType(Ljava/lang/String;)I
@@ -4026,34 +4127,34 @@
 
     invoke-virtual {v3, v4}, Landroid/widget/EditText;->setInputType(I)V
 
-    :goto_10d
+    :goto_112
     const-string v4, "masked"
 
     invoke-virtual {v4, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v1
 
-    if-nez v1, :cond_125
+    if-nez v1, :cond_12a
 
     invoke-virtual {v4, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_11c
+    if-eqz v1, :cond_121
 
-    goto :goto_125
+    goto :goto_12a
 
-    :cond_11c
+    :cond_121
     new-instance v1, Lmpovl/engine/ContentController$SimpleWatcher;
 
     invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$SimpleWatcher;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v3, v1}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
 
-    goto :goto_133
+    goto :goto_138
 
-    :cond_125
-    :goto_125
+    :cond_12a
+    :goto_12a
     new-instance v1, Lmpovl/engine/ContentController$MaskWatcher;
 
     const-string v2, "mask"
@@ -4066,7 +4167,7 @@
 
     invoke-virtual {v3, v1}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
 
-    :goto_133
+    :goto_138
     const-string p1, "maxLength"
 
     const-wide/16 v1, 0x0
@@ -4077,7 +4178,7 @@
 
     long-to-int p1, v0
 
-    if-lez p1, :cond_14a
+    if-lez p1, :cond_14f
 
     new-array v0, v11, [Landroid/text/InputFilter;
 
@@ -4085,15 +4186,15 @@
 
     invoke-direct {v1, p1}, Landroid/text/InputFilter$LengthFilter;-><init>(I)V
 
-    aput-object v1, v0, v5
+    aput-object v1, v0, v7
 
     invoke-virtual {v3, v0}, Landroid/widget/EditText;->setFilters([Landroid/text/InputFilter;)V
 
-    :cond_14a
+    :cond_14f
     return-object v3
 
-    :cond_14b
-    :goto_14b
+    :cond_150
+    :goto_150
     new-instance v0, Landroid/widget/TextView;
 
     iget-object v1, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
@@ -4112,15 +4213,15 @@
 
     return-object v0
 
-    :cond_160
-    :goto_160
+    :cond_165
+    :goto_165
     new-instance v0, Landroid/widget/LinearLayout;
 
     iget-object v1, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
     invoke-direct {v0, v1}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v0, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    invoke-virtual {v0, v7}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     invoke-virtual {v0, v9}, Landroid/widget/LinearLayout;->setGravity(I)V
 
@@ -4166,7 +4267,7 @@
 
     new-instance p1, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {p1, v5, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+    invoke-direct {p1, v7, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
     invoke-virtual {v0, v1, p1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
@@ -4186,37 +4287,37 @@
 
     return-object v0
 
-    :cond_1b5
-    :goto_1b5
+    :cond_1ba
+    :goto_1ba
     new-instance v0, Landroid/widget/EditText;
 
     iget-object v3, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
     invoke-direct {v0, v3}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v0, v5}, Landroid/widget/EditText;->setFocusable(Z)V
+    invoke-virtual {v0, v7}, Landroid/widget/EditText;->setFocusable(Z)V
 
     invoke-virtual {v0, v11}, Landroid/widget/EditText;->setClickable(Z)V
 
     iput-object v0, p1, Lmpovl/engine/ContentController$Field;->edit:Landroid/widget/EditText;
 
-    new-instance v3, Lmpovl/engine/ContentController$15;
+    new-instance v3, Lmpovl/engine/ContentController$17;
 
-    invoke-direct {v3, p0, v1, v2, p1}, Lmpovl/engine/ContentController$15;-><init>(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v3, p0, v1, v2, p1}, Lmpovl/engine/ContentController$17;-><init>(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v0, v3}, Landroid/widget/EditText;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     return-object v0
 
-    :cond_1cd
-    :goto_1cd
+    :cond_1d2
+    :goto_1d2
     new-instance v1, Landroid/widget/LinearLayout;
 
     iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
     invoke-direct {v1, v2}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v1, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    invoke-virtual {v1, v7}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     invoke-virtual {v1, v9}, Landroid/widget/LinearLayout;->setGravity(I)V
 
@@ -4242,31 +4343,31 @@
 
     new-instance v4, Landroid/widget/EditText;
 
-    iget-object v6, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+    iget-object v5, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
-    invoke-direct {v4, v6}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+    invoke-direct {v4, v5}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
 
-    const/16 v6, 0x3002
+    const/16 v5, 0x3002
 
-    invoke-virtual {v4, v6}, Landroid/widget/EditText;->setInputType(I)V
+    invoke-virtual {v4, v5}, Landroid/widget/EditText;->setInputType(I)V
 
-    const/16 v6, 0x11
+    const/16 v5, 0x11
 
-    invoke-virtual {v4, v6}, Landroid/widget/EditText;->setGravity(I)V
+    invoke-virtual {v4, v5}, Landroid/widget/EditText;->setGravity(I)V
 
     iput-object v4, p1, Lmpovl/engine/ContentController$Field;->edit:Landroid/widget/EditText;
 
-    new-instance v6, Lmpovl/engine/ContentController$13;
+    new-instance v5, Lmpovl/engine/ContentController$15;
 
-    invoke-direct {v6, p0, v0, p1}, Lmpovl/engine/ContentController$13;-><init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v5, p0, v0, p1}, Lmpovl/engine/ContentController$15;-><init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
 
-    invoke-virtual {v2, v6}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-virtual {v2, v5}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    new-instance v6, Lmpovl/engine/ContentController$14;
+    new-instance v5, Lmpovl/engine/ContentController$16;
 
-    invoke-direct {v6, p0, v0, p1}, Lmpovl/engine/ContentController$14;-><init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v5, p0, v0, p1}, Lmpovl/engine/ContentController$16;-><init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
 
-    invoke-virtual {v3, v6}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-virtual {v3, v5}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     new-instance v0, Lmpovl/engine/ContentController$SimpleWatcher;
 
@@ -4282,7 +4383,7 @@
 
     new-instance p1, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {p1, v5, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+    invoke-direct {p1, v7, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
     invoke-virtual {v1, v4, p1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
@@ -4294,15 +4395,15 @@
 
     return-object v1
 
-    :cond_236
-    :goto_236
+    :cond_23b
+    :goto_23b
     new-instance v1, Landroid/widget/LinearLayout;
 
     iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
     invoke-direct {v1, v2}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v1, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    invoke-virtual {v1, v7}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     invoke-virtual {v1, v9}, Landroid/widget/LinearLayout;->setGravity(I)V
 
@@ -4342,23 +4443,23 @@
 
     move-result-wide v11
 
-    invoke-static {v6, v7, v11, v12}, Ljava/lang/Math;->max(JJ)J
+    invoke-static {v5, v6, v11, v12}, Ljava/lang/Math;->max(JJ)J
 
-    move-result-wide v6
+    move-result-wide v4
 
-    long-to-int v4, v6
+    long-to-int v4, v4
 
     invoke-virtual {v2, v4}, Landroid/widget/SeekBar;->setMax(I)V
 
-    new-instance v4, Lmpovl/engine/ContentController$12;
+    new-instance v4, Lmpovl/engine/ContentController$14;
 
-    invoke-direct {v4, p0, v0, v3, p1}, Lmpovl/engine/ContentController$12;-><init>(Lmpovl/engine/ContentController;Ljava/util/Map;Landroid/widget/TextView;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v4, p0, v0, v3, p1}, Lmpovl/engine/ContentController$14;-><init>(Lmpovl/engine/ContentController;Ljava/util/Map;Landroid/widget/TextView;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v2, v4}, Landroid/widget/SeekBar;->setOnSeekBarChangeListener(Landroid/widget/SeekBar$OnSeekBarChangeListener;)V
 
     new-instance p1, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {p1, v5, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+    invoke-direct {p1, v7, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
     invoke-virtual {v1, v2, p1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
@@ -4366,8 +4467,8 @@
 
     return-object v1
 
-    :cond_288
-    :goto_288
+    :cond_28d
+    :goto_28d
     new-instance v0, Landroid/widget/CheckBox;
 
     iget-object v1, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
@@ -4376,16 +4477,43 @@
 
     iput-object v0, p1, Lmpovl/engine/ContentController$Field;->check:Landroid/widget/CheckBox;
 
-    new-instance v1, Lmpovl/engine/ContentController$11;
+    new-instance v1, Lmpovl/engine/ContentController$13;
 
-    invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$11;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$13;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v0, v1}, Landroid/widget/CheckBox;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
 
     return-object v0
 
-    :cond_29a
-    :goto_29a
+    :cond_29f
+    :goto_29f
+    invoke-static {v0, v6, v7}, Lmpovl/engine/MpJson;->bool(Ljava/util/Map;Ljava/lang/String;Z)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2bd
+
+    new-instance v0, Landroid/widget/Button;
+
+    iget-object v1, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+
+    invoke-direct {v0, v1}, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0, v7}, Landroid/widget/Button;->setAllCaps(Z)V
+
+    invoke-virtual {v0, v5}, Landroid/widget/Button;->setGravity(I)V
+
+    iput-object v0, p1, Lmpovl/engine/ContentController$Field;->multiSearchButton:Landroid/widget/Button;
+
+    new-instance v1, Lmpovl/engine/ContentController$11;
+
+    invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$11;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+
+    invoke-virtual {v0, v1}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    return-object v0
+
+    :cond_2bd
     invoke-direct {p0}, Lmpovl/engine/ContentController;->column()Landroid/widget/LinearLayout;
 
     move-result-object v1
@@ -4400,12 +4528,12 @@
 
     move-result-object v0
 
-    :goto_2a8
+    :goto_2cb
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v2
 
-    if-eqz v2, :cond_2cd
+    if-eqz v2, :cond_2f0
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -4423,21 +4551,21 @@
 
     invoke-virtual {v3, v2}, Landroid/widget/CheckBox;->setTag(Ljava/lang/Object;)V
 
-    new-instance v2, Lmpovl/engine/ContentController$10;
+    new-instance v2, Lmpovl/engine/ContentController$12;
 
-    invoke-direct {v2, p0, p1}, Lmpovl/engine/ContentController$10;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v2, p0, p1}, Lmpovl/engine/ContentController$12;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v3, v2}, Landroid/widget/CheckBox;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
 
     invoke-virtual {v1, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    goto :goto_2a8
+    goto :goto_2cb
 
-    :cond_2cd
+    :cond_2f0
     return-object v1
 
-    :cond_2ce
-    :goto_2ce
+    :cond_2f1
+    :goto_2f1
     new-instance v1, Landroid/widget/RadioGroup;
 
     iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
@@ -4454,12 +4582,12 @@
 
     move-result-object v0
 
-    :goto_2df
+    :goto_302
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v2
 
-    if-eqz v2, :cond_2fc
+    if-eqz v2, :cond_31f
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -4479,26 +4607,24 @@
 
     invoke-virtual {v1, v3}, Landroid/widget/RadioGroup;->addView(Landroid/view/View;)V
 
-    goto :goto_2df
+    goto :goto_302
 
-    :cond_2fc
-    new-instance v0, Lmpovl/engine/ContentController$9;
+    :cond_31f
+    new-instance v0, Lmpovl/engine/ContentController$10;
 
-    invoke-direct {v0, p0, p1}, Lmpovl/engine/ContentController$9;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v0, p0, p1}, Lmpovl/engine/ContentController$10;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v1, v0}, Landroid/widget/RadioGroup;->setOnCheckedChangeListener(Landroid/widget/RadioGroup$OnCheckedChangeListener;)V
 
     return-object v1
 
-    :cond_305
-    :goto_305
-    const-string v1, "searchable"
-
-    invoke-static {v0, v1, v5}, Lmpovl/engine/MpJson;->bool(Ljava/util/Map;Ljava/lang/String;Z)Z
+    :cond_328
+    :goto_328
+    invoke-static {v0, v6, v7}, Lmpovl/engine/MpJson;->bool(Ljava/util/Map;Ljava/lang/String;Z)Z
 
     move-result v0
 
-    if-eqz v0, :cond_328
+    if-eqz v0, :cond_346
 
     new-instance v0, Landroid/widget/Button;
 
@@ -4506,23 +4632,21 @@
 
     invoke-direct {v0, v1}, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v0, v5}, Landroid/widget/Button;->setAllCaps(Z)V
+    invoke-virtual {v0, v7}, Landroid/widget/Button;->setAllCaps(Z)V
 
-    const v1, 0x800013
-
-    invoke-virtual {v0, v1}, Landroid/widget/Button;->setGravity(I)V
+    invoke-virtual {v0, v5}, Landroid/widget/Button;->setGravity(I)V
 
     iput-object v0, p1, Lmpovl/engine/ContentController$Field;->searchButton:Landroid/widget/Button;
 
-    new-instance v1, Lmpovl/engine/ContentController$7;
+    new-instance v1, Lmpovl/engine/ContentController$8;
 
-    invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$7;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$8;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v0, v1}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     return-object v0
 
-    :cond_328
+    :cond_346
     new-instance v0, Landroid/widget/Spinner;
 
     iget-object v1, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
@@ -4555,9 +4679,9 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/ArrayAdapter;->setDropDownViewResource(I)V
 
-    new-instance v1, Lmpovl/engine/ContentController$8;
+    new-instance v1, Lmpovl/engine/ContentController$9;
 
-    invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$8;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v1, p0, p1}, Lmpovl/engine/ContentController$9;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v0, v1}, Landroid/widget/Spinner;->setOnItemSelectedListener(Landroid/widget/AdapterView$OnItemSelectedListener;)V
 
@@ -5930,9 +6054,9 @@
 
     iget-object v5, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
-    new-instance v6, Lmpovl/engine/ContentController$16;
+    new-instance v6, Lmpovl/engine/ContentController$18;
 
-    invoke-direct {v6, p0, p1}, Lmpovl/engine/ContentController$16;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v6, p0, p1}, Lmpovl/engine/ContentController$18;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-direct/range {v4 .. v9}, Landroid/app/DatePickerDialog;-><init>(Landroid/content/Context;Landroid/app/DatePickerDialog$OnDateSetListener;III)V
 
@@ -5987,6 +6111,203 @@
 
     :cond_70
     invoke-virtual {v4}, Landroid/app/DatePickerDialog;->show()V
+
+    return-void
+.end method
+
+.method private showMultiSearch(Lmpovl/engine/ContentController$Field;)V
+    .registers 13
+
+    invoke-direct {p0, p1}, Lmpovl/engine/ContentController;->resolvedOptions(Lmpovl/engine/ContentController$Field;)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_b
+
+    return-void
+
+    :cond_b
+    new-instance v7, Ljava/util/LinkedHashSet;
+
+    invoke-direct {v7}, Ljava/util/LinkedHashSet;-><init>()V
+
+    iget-object v1, p1, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    const-string v2, ","
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object v1
+
+    array-length v2, v1
+
+    const/4 v3, 0x0
+
+    :goto_1a
+    if-ge v3, v2, :cond_2e
+
+    aget-object v4, v1, v3
+
+    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Ljava/lang/String;->length()I
+
+    move-result v5
+
+    if-lez v5, :cond_2b
+
+    invoke-interface {v7, v4}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    :cond_2b
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_1a
+
+    :cond_2e
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+
+    iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+
+    invoke-direct {v1, v2}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    iget-object v2, p1, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+
+    const-string v3, "label"
+
+    const-string v4, ""
+
+    invoke-static {v2, v3, v4}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
+
+    move-result v3
+
+    if-lez v3, :cond_48
+
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    :cond_48
+    invoke-direct {p0}, Lmpovl/engine/ContentController;->column()Landroid/widget/LinearLayout;
+
+    move-result-object v8
+
+    new-instance v9, Landroid/widget/EditText;
+
+    iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+
+    invoke-direct {v9, v2}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v9, v2}, Landroid/widget/EditText;->setSingleLine(Z)V
+
+    const-string v2, "Search"
+
+    const-string v3, "\u0628\u062d\u062b"
+
+    invoke-direct {p0, v2, v3}, Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v9, v2}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
+
+    new-instance v10, Landroid/widget/ListView;
+
+    iget-object v2, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+
+    invoke-direct {v10, v2}, Landroid/widget/ListView;-><init>(Landroid/content/Context;)V
+
+    new-instance v2, Lmpovl/engine/ContentController$20;
+
+    iget-object v4, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
+
+    new-instance v6, Ljava/util/ArrayList;
+
+    invoke-direct {v6, v0}, Ljava/util/ArrayList;-><init>(Ljava/util/Collection;)V
+
+    const v5, 0x1090003
+
+    move-object v3, p0
+
+    invoke-direct/range {v2 .. v7}, Lmpovl/engine/ContentController$20;-><init>(Lmpovl/engine/ContentController;Landroid/content/Context;ILjava/util/List;Ljava/util/Set;)V
+
+    invoke-virtual {v10, v2}, Landroid/widget/ListView;->setAdapter(Landroid/widget/ListAdapter;)V
+
+    new-instance v3, Lmpovl/engine/ContentController$21;
+
+    invoke-direct {v3, p0, v2}, Lmpovl/engine/ContentController$21;-><init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;)V
+
+    invoke-virtual {v9, v3}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
+
+    new-instance v3, Lmpovl/engine/ContentController$22;
+
+    invoke-direct {v3, p0, v2, v7}, Lmpovl/engine/ContentController$22;-><init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;Ljava/util/Set;)V
+
+    invoke-virtual {v10, v3}, Landroid/widget/ListView;->setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;)V
+
+    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/4 v3, -0x2
+
+    const/4 v4, -0x1
+
+    invoke-direct {v2, v4, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    invoke-virtual {v8, v9, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/16 v3, 0x118
+
+    invoke-direct {p0, v3}, Lmpovl/engine/ContentController;->dp(I)I
+
+    move-result v3
+
+    invoke-direct {v2, v4, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    invoke-virtual {v8, v10, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    invoke-virtual {v1, v8}, Landroid/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroid/app/AlertDialog$Builder;
+
+    const-string v2, "OK"
+
+    const-string v3, "\u0645\u0648\u0627\u0641\u0642"
+
+    invoke-direct {p0, v2, v3}, Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    new-instance v3, Lmpovl/engine/ContentController$23;
+
+    invoke-direct {v3, p0, v0, v7, p1}, Lmpovl/engine/ContentController$23;-><init>(Lmpovl/engine/ContentController;Ljava/util/List;Ljava/util/Set;Lmpovl/engine/ContentController$Field;)V
+
+    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string p1, "Cancel"
+
+    const-string v0, "\u0625\u0644\u063a\u0627\u0621"
+
+    invoke-direct {p0, p1, v0}, Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    const/4 v0, 0x0
+
+    invoke-virtual {v1, p1, v0}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Landroid/app/AlertDialog;->show()V
 
     return-void
 .end method
@@ -6076,9 +6397,9 @@
 
     invoke-virtual {v4, v5}, Landroid/widget/ListView;->setAdapter(Landroid/widget/ListAdapter;)V
 
-    new-instance v0, Lmpovl/engine/ContentController$18;
+    new-instance v0, Lmpovl/engine/ContentController$24;
 
-    invoke-direct {v0, p0, v5}, Lmpovl/engine/ContentController$18;-><init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;)V
+    invoke-direct {v0, p0, v5}, Lmpovl/engine/ContentController$24;-><init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;)V
 
     invoke-virtual {v3, v0}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
 
@@ -6122,9 +6443,9 @@
 
     move-result-object v0
 
-    new-instance v1, Lmpovl/engine/ContentController$19;
+    new-instance v1, Lmpovl/engine/ContentController$25;
 
-    invoke-direct {v1, p0, v5, p1, v0}, Lmpovl/engine/ContentController$19;-><init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;Lmpovl/engine/ContentController$Field;Landroid/app/AlertDialog;)V
+    invoke-direct {v1, p0, v5, p1, v0}, Lmpovl/engine/ContentController$25;-><init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;Lmpovl/engine/ContentController$Field;Landroid/app/AlertDialog;)V
 
     invoke-virtual {v4, v1}, Landroid/widget/ListView;->setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;)V
 
@@ -6212,9 +6533,9 @@
 
     iget-object v4, p0, Lmpovl/engine/ContentController;->context:Landroid/content/Context;
 
-    new-instance v5, Lmpovl/engine/ContentController$17;
+    new-instance v5, Lmpovl/engine/ContentController$19;
 
-    invoke-direct {v5, p0, p1}, Lmpovl/engine/ContentController$17;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v5, p0, p1}, Lmpovl/engine/ContentController$19;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     const/4 v8, 0x1
 
@@ -7131,7 +7452,7 @@
 
     const/4 v4, 0x0
 
-    if-eqz v1, :cond_a2
+    if-eqz v1, :cond_b4
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -7257,57 +7578,75 @@
     invoke-virtual {v2, v3}, Landroid/widget/Button;->setEnabled(Z)V
 
     :cond_7c
-    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->check:Landroid/widget/CheckBox;
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->multiSearchButton:Landroid/widget/Button;
 
     if-eqz v2, :cond_85
+
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->multiSearchButton:Landroid/widget/Button;
+
+    invoke-virtual {v2, v3}, Landroid/widget/Button;->setEnabled(Z)V
+
+    :cond_85
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->clearButton:Landroid/widget/Button;
+
+    if-eqz v2, :cond_8e
+
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->clearButton:Landroid/widget/Button;
+
+    invoke-virtual {v2, v3}, Landroid/widget/Button;->setEnabled(Z)V
+
+    :cond_8e
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->check:Landroid/widget/CheckBox;
+
+    if-eqz v2, :cond_97
 
     iget-object v2, v1, Lmpovl/engine/ContentController$Field;->check:Landroid/widget/CheckBox;
 
     invoke-virtual {v2, v3}, Landroid/widget/CheckBox;->setEnabled(Z)V
 
-    :cond_85
-    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
-
-    if-eqz v2, :cond_8e
-
-    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
-
-    invoke-static {v2, v3}, Lmpovl/engine/ContentController;->setEnabledRecursive(Landroid/view/View;Z)V
-
-    :cond_8e
-    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
-
-    if-eqz v2, :cond_97
-
-    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
-
-    invoke-static {v2, v3}, Lmpovl/engine/ContentController;->setEnabledRecursive(Landroid/view/View;Z)V
-
     :cond_97
-    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->seek:Landroid/widget/SeekBar;
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
 
     if-eqz v2, :cond_a0
+
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
+
+    invoke-static {v2, v3}, Lmpovl/engine/ContentController;->setEnabledRecursive(Landroid/view/View;Z)V
+
+    :cond_a0
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
+
+    if-eqz v2, :cond_a9
+
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
+
+    invoke-static {v2, v3}, Lmpovl/engine/ContentController;->setEnabledRecursive(Landroid/view/View;Z)V
+
+    :cond_a9
+    iget-object v2, v1, Lmpovl/engine/ContentController$Field;->seek:Landroid/widget/SeekBar;
+
+    if-eqz v2, :cond_b2
 
     iget-object v1, v1, Lmpovl/engine/ContentController$Field;->seek:Landroid/widget/SeekBar;
 
     invoke-virtual {v1, v3}, Landroid/widget/SeekBar;->setEnabled(Z)V
 
-    :cond_a0
+    :cond_b2
     goto/16 :goto_a
 
-    :cond_a2
+    :cond_b4
     iget-object v0, p0, Lmpovl/engine/ContentController;->buttons:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v0
 
-    :goto_a8
+    :goto_ba
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
 
-    if-eqz v1, :cond_d6
+    if-eqz v1, :cond_e8
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -7329,7 +7668,7 @@
 
     move-result v6
 
-    if-eqz v6, :cond_d1
+    if-eqz v6, :cond_e3
 
     invoke-direct {p0, v5}, Lmpovl/engine/ContentController;->eval(Ljava/lang/String;)Ljava/lang/Object;
 
@@ -7339,25 +7678,25 @@
 
     move-result v5
 
-    if-eqz v5, :cond_cf
+    if-eqz v5, :cond_e1
 
-    goto :goto_d1
+    goto :goto_e3
 
-    :cond_cf
+    :cond_e1
     move v5, v4
 
-    goto :goto_d2
+    goto :goto_e4
 
-    :cond_d1
-    :goto_d1
+    :cond_e3
+    :goto_e3
     move v5, v3
 
-    :goto_d2
+    :goto_e4
     invoke-virtual {v1, v5}, Landroid/widget/Button;->setEnabled(Z)V
 
-    goto :goto_a8
+    goto :goto_ba
 
-    :cond_d6
+    :cond_e8
     return-void
 .end method
 
@@ -7431,9 +7770,9 @@
 
     invoke-virtual {v3, v2}, Landroid/widget/CheckBox;->setChecked(Z)V
 
-    new-instance v2, Lmpovl/engine/ContentController$20;
+    new-instance v2, Lmpovl/engine/ContentController$26;
 
-    invoke-direct {v2, p0, p1}, Lmpovl/engine/ContentController$20;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-direct {v2, p0, p1}, Lmpovl/engine/ContentController$26;-><init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     invoke-virtual {v3, v2}, Landroid/widget/CheckBox;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
 
@@ -7498,6 +7837,143 @@
     return-void
 .end method
 
+.method private updateMultiSearch(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
+    .registers 9
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lmpovl/engine/ContentController$Field;",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;)V"
+        }
+    .end annotation
+
+    new-instance v0, Ljava/util/ArrayList;
+
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+
+    iget-object v1, p1, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    const-string v2, ","
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object v1
+
+    array-length v2, v1
+
+    const/4 v3, 0x0
+
+    :goto_f
+    if-ge v3, v2, :cond_29
+
+    aget-object v4, v1, v3
+
+    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Ljava/lang/String;->length()I
+
+    move-result v5
+
+    if-lez v5, :cond_26
+
+    invoke-interface {p2, v4}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_26
+
+    invoke-interface {v0, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_26
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_f
+
+    :cond_29
+    new-instance p2, Ljava/lang/StringBuilder;
+
+    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :goto_32
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_4d
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->length()I
+
+    move-result v2
+
+    if-lez v2, :cond_49
+
+    const/16 v2, 0x2c
+
+    invoke-virtual {p2, v2}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    :cond_49
+    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    goto :goto_32
+
+    :cond_4d
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    iput-object p2, p1, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    iget-object p2, p0, Lmpovl/engine/ContentController;->values:Ljava/util/Map;
+
+    iget-object v0, p1, Lmpovl/engine/ContentController$Field;->id:Ljava/lang/String;
+
+    iget-object v1, p1, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    invoke-interface {p2, v0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    iget-object p2, p1, Lmpovl/engine/ContentController$Field;->multiSearchButton:Landroid/widget/Button;
+
+    iget-object v0, p1, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-nez v0, :cond_6f
+
+    const-string p1, "Select..."
+
+    const-string v0, "\u0627\u062e\u062a\u0631..."
+
+    invoke-direct {p0, p1, v0}, Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    goto :goto_71
+
+    :cond_6f
+    iget-object p1, p1, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    :goto_71
+    invoke-virtual {p2, p1}, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+
+    return-void
+.end method
+
 .method private updateOptions()V
     .registers 5
 
@@ -7516,7 +7992,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_42
+    if-eqz v1, :cond_49
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -7553,23 +8029,30 @@
     invoke-direct {p0, v1, v2}, Lmpovl/engine/ContentController;->updateSearch(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
 
     :cond_33
-    iget-object v3, v1, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
+    iget-object v3, v1, Lmpovl/engine/ContentController$Field;->multiSearchButton:Landroid/widget/Button;
 
     if-eqz v3, :cond_3a
 
-    invoke-direct {p0, v1, v2}, Lmpovl/engine/ContentController;->updateRadio(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
+    invoke-direct {p0, v1, v2}, Lmpovl/engine/ContentController;->updateMultiSearch(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
 
     :cond_3a
-    iget-object v3, v1, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
+    iget-object v3, v1, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
 
     if-eqz v3, :cond_41
 
-    invoke-direct {p0, v1, v2}, Lmpovl/engine/ContentController;->updateMulti(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
+    invoke-direct {p0, v1, v2}, Lmpovl/engine/ContentController;->updateRadio(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
 
     :cond_41
+    iget-object v3, v1, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
+
+    if-eqz v3, :cond_48
+
+    invoke-direct {p0, v1, v2}, Lmpovl/engine/ContentController;->updateMulti(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
+
+    :cond_48
     goto :goto_a
 
-    :cond_42
+    :cond_49
     return-void
 .end method
 
@@ -8460,7 +8943,7 @@
 .end method
 
 .method private updateSummary()V
-    .registers 12
+    .registers 13
 
     iget-object v0, p0, Lmpovl/engine/ContentController;->summaries:Ljava/util/List;
 
@@ -8473,7 +8956,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_9c
+    if-eqz v1, :cond_b0
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -8509,112 +8992,135 @@
 
     iget-object v5, v1, Lmpovl/engine/ContentController$SummaryView;->cfg:Ljava/util/Map;
 
-    const-string v6, "separator"
+    const-string v6, "onlyVisible"
 
-    const-string v7, "\n"
+    const/4 v7, 0x0
 
-    invoke-static {v5, v6, v7}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v5, v6, v7}, Lmpovl/engine/MpJson;->bool(Ljava/util/Map;Ljava/lang/String;Z)Z
 
-    move-result-object v5
+    move-result v5
 
-    iget-object v6, p0, Lmpovl/engine/ContentController;->fields:Ljava/util/Map;
+    iget-object v6, v1, Lmpovl/engine/ContentController$SummaryView;->cfg:Ljava/util/Map;
 
-    invoke-interface {v6}, Ljava/util/Map;->values()Ljava/util/Collection;
+    const-string v7, "separator"
+
+    const-string v8, "\n"
+
+    invoke-static {v6, v7, v8}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v6
 
-    invoke-interface {v6}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
+    iget-object v7, p0, Lmpovl/engine/ContentController;->fields:Ljava/util/Map;
 
-    move-result-object v6
-
-    :goto_40
-    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v7
-
-    if-eqz v7, :cond_91
-
-    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-interface {v7}, Ljava/util/Map;->values()Ljava/util/Collection;
 
     move-result-object v7
 
-    check-cast v7, Lmpovl/engine/ContentController$Field;
+    invoke-interface {v7}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
 
-    if-eqz v3, :cond_57
+    move-result-object v7
 
-    iget-object v8, v7, Lmpovl/engine/ContentController$Field;->id:Ljava/lang/String;
-
-    invoke-interface {v3, v8}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
-
-    move-result v8
-
-    if-eqz v8, :cond_57
-
-    goto :goto_40
-
-    :cond_57
-    if-nez v4, :cond_66
-
-    iget-object v8, v7, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
-
-    invoke-virtual {v8}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v8
-
-    invoke-virtual {v8}, Ljava/lang/String;->isEmpty()Z
+    :goto_49
+    invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v8
 
-    if-eqz v8, :cond_66
+    if-eqz v8, :cond_a5
 
-    goto :goto_40
-
-    :cond_66
-    iget-object v8, v7, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
-
-    const-string v9, "label"
-
-    iget-object v10, v7, Lmpovl/engine/ContentController$Field;->id:Ljava/lang/String;
-
-    invoke-static {v8, v9, v10}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v8
 
-    invoke-virtual {v8}, Ljava/lang/String;->length()I
+    check-cast v8, Lmpovl/engine/ContentController$Field;
+
+    if-eqz v3, :cond_60
+
+    iget-object v9, v8, Lmpovl/engine/ContentController$Field;->id:Ljava/lang/String;
+
+    invoke-interface {v3, v9}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
 
     move-result v9
 
-    if-nez v9, :cond_78
+    if-eqz v9, :cond_60
 
-    iget-object v8, v7, Lmpovl/engine/ContentController$Field;->id:Ljava/lang/String;
+    goto :goto_49
 
-    :cond_78
+    :cond_60
+    if-nez v4, :cond_6f
+
+    iget-object v9, v8, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    invoke-virtual {v9}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v9}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v9
+
+    if-eqz v9, :cond_6f
+
+    goto :goto_49
+
+    :cond_6f
+    if-eqz v5, :cond_7a
+
+    iget-object v9, v8, Lmpovl/engine/ContentController$Field;->wrap:Landroid/widget/LinearLayout;
+
+    invoke-static {v9}, Lmpovl/engine/ContentController;->visibleInHierarchy(Landroid/view/View;)Z
+
+    move-result v9
+
+    if-nez v9, :cond_7a
+
+    goto :goto_49
+
+    :cond_7a
+    iget-object v9, v8, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+
+    const-string v10, "label"
+
+    iget-object v11, v8, Lmpovl/engine/ContentController$Field;->id:Ljava/lang/String;
+
+    invoke-static {v9, v10, v11}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v9}, Ljava/lang/String;->length()I
+
+    move-result v10
+
+    if-nez v10, :cond_8c
+
+    iget-object v9, v8, Lmpovl/engine/ContentController$Field;->id:Ljava/lang/String;
+
+    :cond_8c
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->length()I
 
-    move-result v9
+    move-result v10
 
-    if-lez v9, :cond_81
+    if-lez v10, :cond_95
 
-    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    :cond_81
-    invoke-virtual {v2, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :cond_95
+    invoke-virtual {v2, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v8
+    move-result-object v9
 
-    const-string v9, ": "
+    const-string v10, ": "
 
-    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v8
+    move-result-object v9
 
-    iget-object v7, v7, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+    iget-object v8, v8, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
 
-    invoke-virtual {v8, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v9, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    goto :goto_40
+    goto :goto_49
 
-    :cond_91
+    :cond_a5
     iget-object v1, v1, Lmpovl/engine/ContentController$SummaryView;->view:Landroid/widget/TextView;
 
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
@@ -8625,7 +9131,7 @@
 
     goto/16 :goto_6
 
-    :cond_9c
+    :cond_b0
     return-void
 .end method
 
@@ -9039,8 +9545,6 @@
 
     invoke-direct {p0}, Lmpovl/engine/ContentController;->updateDynamic()V
 
-    invoke-direct {p0}, Lmpovl/engine/ContentController;->updateSummary()V
-
     invoke-direct {p0}, Lmpovl/engine/ContentController;->updateProgress()V
 
     invoke-direct {p0}, Lmpovl/engine/ContentController;->updateVisibility()V
@@ -9048,6 +9552,8 @@
     invoke-direct {p0}, Lmpovl/engine/ContentController;->updateEnabled()V
 
     invoke-direct {p0}, Lmpovl/engine/ContentController;->updatePages()V
+
+    invoke-direct {p0}, Lmpovl/engine/ContentController;->updateSummary()V
 
     invoke-direct {p0}, Lmpovl/engine/ContentController;->updateButtons()V
 

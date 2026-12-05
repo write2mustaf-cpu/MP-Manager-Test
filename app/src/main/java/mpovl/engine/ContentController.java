@@ -42,9 +42,11 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -165,11 +167,11 @@ public final class ContentController {
             updateOptions();
             updateResults();
             updateDynamic();
-            updateSummary();
             updateProgress();
             updateVisibility();
             updateEnabled();
             updatePages();
+            updateSummary();
             updateButtons();
             syncVars();
         } catch (Throwable ignored) {
@@ -719,10 +721,12 @@ public final class ContentController {
             StringBuilder out = new StringBuilder();
             List<Object> exclude = MpJson.arr(summary.cfg.get("exclude"));
             boolean includeEmpty = MpJson.bool(summary.cfg, "includeEmpty", true);
+            boolean onlyVisible = MpJson.bool(summary.cfg, "onlyVisible", false);
             String separator = MpJson.str(summary.cfg, "separator", "\n");
             for (Field field : fields.values()) {
                 if (exclude != null && exclude.contains(field.id)) continue;
                 if (!includeEmpty && field.value.trim().isEmpty()) continue;
+                if (onlyVisible && !visibleInHierarchy(field.wrap)) continue;
                 String label = MpJson.str(field.cfg, "label", field.id);
                 if (label.length() == 0) label = field.id;
                 if (out.length() > 0) out.append(separator);
@@ -861,7 +865,9 @@ public final class ContentController {
     private void addFieldInput(Field field) {
         String prefix = MpJson.str(field.cfg, "prefix", "");
         String suffix = MpJson.str(field.cfg, "suffix", "");
-        if (prefix.length() == 0 && suffix.length() == 0) {
+        boolean clearable = MpJson.bool(field.cfg, "clearable", false)
+                && field.input instanceof EditText;
+        if (prefix.length() == 0 && suffix.length() == 0 && !clearable) {
             field.wrap.addView(field.input, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             return;
@@ -879,6 +885,24 @@ public final class ContentController {
         }
         row.addView(field.input, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (clearable) {
+            Button clear = new Button(context);
+            clear.setText("×");
+            clear.setAllCaps(false);
+            clear.setTextSize(18);
+            clear.setPadding(dp(8), 0, dp(8), 0);
+            clear.setContentDescription(localized("Clear", "مسح"));
+            clear.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    ((EditText) field.input).setText("");
+                    field.setValue("", false);
+                    refresh();
+                }
+            });
+            field.clearButton = clear;
+            row.addView(clear, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
         if (suffix.length() > 0) {
             TextView after = new TextView(context);
             after.setText(suffix);
@@ -949,6 +973,18 @@ public final class ContentController {
             return group;
         }
         if ("multiselect".equals(type) || "multiselect".equals(input)) {
+            if (MpJson.bool(cfg, "searchable", false)) {
+                Button button = new Button(context);
+                button.setAllCaps(false);
+                button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                field.multiSearchButton = button;
+                button.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        showMultiSearch(field);
+                    }
+                });
+                return button;
+            }
             LinearLayout box = column();
             field.multiBox = box;
             List<String> options = options(cfg);
@@ -1194,6 +1230,79 @@ public final class ContentController {
                 }, hour, minute, true).show();
     }
 
+    private void showMultiSearch(final Field field) {
+        final List<String> options = resolvedOptions(field);
+        if (options.isEmpty()) return;
+        final Set<String> selected = new LinkedHashSet<String>();
+        for (String item : field.value.split(",")) {
+            String value = item.trim();
+            if (value.length() > 0) selected.add(value);
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        String title = MpJson.str(field.cfg, "label", "");
+        if (title.length() > 0) builder.setTitle(title);
+        LinearLayout box = column();
+        final EditText filter = new EditText(context);
+        filter.setSingleLine(true);
+        filter.setHint(localized("Search", "بحث"));
+        final ListView list = new ListView(context);
+        final ArrayAdapter<String> adapter = new ArrayAdapter<String>(context,
+                android.R.layout.simple_list_item_1, new ArrayList<String>(options)) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                CheckBox check = convertView instanceof CheckBox
+                        ? (CheckBox) convertView : new CheckBox(context);
+                String item = getItem(position);
+                check.setText(item);
+                check.setChecked(selected.contains(item));
+                check.setClickable(false);
+                check.setFocusable(false);
+                return check;
+            }
+        };
+        list.setAdapter(adapter);
+        filter.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                adapter.getFilter().filter(s);
+            }
+
+            public void afterTextChanged(Editable s) {
+            }
+        });
+        list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            public void onItemClick(android.widget.AdapterView<?> parent, View view,
+                                    int position, long id) {
+                String item = adapter.getItem(position);
+                if (item == null) return;
+                if (!selected.remove(item)) selected.add(item);
+                adapter.notifyDataSetChanged();
+            }
+        });
+        box.addView(filter, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.addView(list, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(280)));
+        builder.setView(box);
+        builder.setPositiveButton(localized("OK", "موافق"),
+                new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        StringBuilder joined = new StringBuilder();
+                        for (String item : options) {
+                            if (!selected.contains(item)) continue;
+                            if (joined.length() > 0) joined.append(',');
+                            joined.append(item);
+                        }
+                        field.setValue(joined.toString(), false);
+                        refresh();
+                    }
+                });
+        builder.setNegativeButton(localized("Cancel", "إلغاء"), null);
+        builder.create().show();
+    }
+
     private void showSearch(final Field field) {
         final List<String> options = resolvedOptions(field);
         if (options.isEmpty()) return;
@@ -1260,6 +1369,7 @@ public final class ContentController {
             if (next.isEmpty()) next.add("");
             if (field.spinner != null) updateSpinner(field, next);
             if (field.searchButton != null) updateSearch(field, next);
+            if (field.multiSearchButton != null) updateMultiSearch(field, next);
             if (field.radio != null) updateRadio(field, next);
             if (field.multiBox != null) updateMulti(field, next);
         }
@@ -1308,6 +1418,23 @@ public final class ContentController {
             values.put(field.id, field.value);
         }
         field.searchButton.setText(field.value);
+    }
+
+    private void updateMultiSearch(Field field, List<String> next) {
+        List<String> selected = new ArrayList<String>();
+        for (String item : field.value.split(",")) {
+            String value = item.trim();
+            if (value.length() > 0 && next.contains(value)) selected.add(value);
+        }
+        StringBuilder joined = new StringBuilder();
+        for (String value : selected) {
+            if (joined.length() > 0) joined.append(',');
+            joined.append(value);
+        }
+        field.value = joined.toString();
+        values.put(field.id, field.value);
+        field.multiSearchButton.setText(field.value.length() == 0
+                ? localized("Select...", "اختر...") : field.value);
     }
 
     private void updateRadio(Field field, List<String> next) {
@@ -1439,6 +1566,8 @@ public final class ContentController {
             if (field.edit != null) field.edit.setEnabled(active);
             if (field.spinner != null) field.spinner.setEnabled(active);
             if (field.searchButton != null) field.searchButton.setEnabled(active);
+            if (field.multiSearchButton != null) field.multiSearchButton.setEnabled(active);
+            if (field.clearButton != null) field.clearButton.setEnabled(active);
             if (field.check != null) field.check.setEnabled(active);
             if (field.radio != null) setEnabledRecursive(field.radio, active);
             if (field.multiBox != null) setEnabledRecursive(field.multiBox, active);
@@ -1685,6 +1814,8 @@ public final class ContentController {
         EditText edit;
         Spinner spinner;
         Button searchButton;
+        Button multiSearchButton;
+        Button clearButton;
         CheckBox check;
         RadioGroup radio;
         LinearLayout multiBox;
@@ -1724,6 +1855,10 @@ public final class ContentController {
                 }
                 if (check != null) check.setChecked(ContentExpr.truth(next));
                 if (searchButton != null) searchButton.setText(next);
+                if (multiSearchButton != null) {
+                    multiSearchButton.setText(next.length() == 0
+                            ? localized("Select...", "اختر...") : next);
+                }
                 if (spinner != null) {
                     for (int i = 0; i < spinner.getCount(); i++) {
                         if (next.equals(String.valueOf(spinner.getItemAtPosition(i)))) {

@@ -2,7 +2,7 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
@@ -53,37 +53,15 @@
 
 
 # virtual methods
-.method public onCheckedChanged(Landroid/widget/CompoundButton;Z)V
-    .registers 4
-
-    iget-object p1, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
-
-    iget-boolean p1, p1, Lmpovl/engine/ContentController$Field;->updating:Z
-
-    if-eqz p1, :cond_7
-
-    return-void
-
-    :cond_7
-    iget-object p1, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
-
-    if-eqz p2, :cond_e
-
-    const-string p2, "true"
-
-    goto :goto_10
-
-    :cond_e
-    const-string p2, "false"
-
-    :goto_10
-    const/4 v0, 0x0
-
-    invoke-virtual {p1, p2, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
+.method public onClick(Landroid/view/View;)V
+    .registers 3
 
     iget-object p1, p0, Lmpovl/engine/ContentController$11;->this$0:Lmpovl/engine/ContentController;
 
-    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+    iget-object v0, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
+
+    # invokes: Lmpovl/engine/ContentController;->showMultiSearch(Lmpovl/engine/ContentController$Field;)V
+    invoke-static {p1, v0}, Lmpovl/engine/ContentController;->access$400(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
 
     return-void
 .end method

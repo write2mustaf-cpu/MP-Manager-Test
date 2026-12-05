@@ -71,6 +71,11 @@ final class DialogText {
         AR.put("Default", "الافتراضي");
         AR.put("Enabled if (expression)", "مفعّل إذا (تعبير)");
         AR.put("Required", "إلزامي");
+        AR.put("Clearable", "قابل للمسح");
+        AR.put("Clear", "مسح");
+        AR.put("OK", "موافق");
+        AR.put("Select...", "اختر...");
+        AR.put("Only visible fields", "الحقول الظاهرة فقط");
         AR.put("Prefix", "بادئة");
         AR.put("Suffix", "لاحقة");
         AR.put("Searchable", "قابل للبحث");

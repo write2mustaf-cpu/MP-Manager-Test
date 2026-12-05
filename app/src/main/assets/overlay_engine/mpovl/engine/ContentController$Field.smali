@@ -27,6 +27,8 @@
 
 .field check:Landroid/widget/CheckBox;
 
+.field clearButton:Landroid/widget/Button;
+
 .field edit:Landroid/widget/EditText;
 
 .field error:Landroid/widget/TextView;
@@ -36,6 +38,8 @@
 .field input:Landroid/view/View;
 
 .field multiBox:Landroid/widget/LinearLayout;
+
+.field multiSearchButton:Landroid/widget/Button;
 
 .field radio:Landroid/widget/RadioGroup;
 
@@ -297,20 +301,52 @@
     invoke-virtual {v0, p1}, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
 
     :cond_3d
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->multiSearchButton:Landroid/widget/Button;
+
+    if-eqz v0, :cond_58
+
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->multiSearchButton:Landroid/widget/Button;
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-nez v1, :cond_54
+
+    iget-object v1, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
+
+    const-string v2, "Select..."
+
+    const-string v3, "\u0627\u062e\u062a\u0631..."
+
+    # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1, v2, v3}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    goto :goto_55
+
+    :cond_54
+    move-object v1, p1
+
+    :goto_55
+    invoke-virtual {v0, v1}, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+
+    :cond_58
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->spinner:Landroid/widget/Spinner;
 
-    if-eqz v0, :cond_63
+    if-eqz v0, :cond_7e
 
     move v0, p2
 
-    :goto_42
+    :goto_5d
     iget-object v1, p0, Lmpovl/engine/ContentController$Field;->spinner:Landroid/widget/Spinner;
 
     invoke-virtual {v1}, Landroid/widget/Spinner;->getCount()I
 
     move-result v1
 
-    if-ge v0, v1, :cond_63
+    if-ge v0, v1, :cond_7e
 
     iget-object v1, p0, Lmpovl/engine/ContentController$Field;->spinner:Landroid/widget/Spinner;
 
@@ -326,35 +362,35 @@
 
     move-result v1
 
-    if-eqz v1, :cond_60
+    if-eqz v1, :cond_7b
 
     iget-object v1, p0, Lmpovl/engine/ContentController$Field;->spinner:Landroid/widget/Spinner;
 
     invoke-virtual {v1, v0}, Landroid/widget/Spinner;->setSelection(I)V
 
-    goto :goto_63
+    goto :goto_7e
 
-    :cond_60
+    :cond_7b
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_42
+    goto :goto_5d
 
-    :cond_63
-    :goto_63
+    :cond_7e
+    :goto_7e
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
 
-    if-eqz v0, :cond_8b
+    if-eqz v0, :cond_a6
 
     move v0, p2
 
-    :goto_68
+    :goto_83
     iget-object v1, p0, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
 
     invoke-virtual {v1}, Landroid/widget/RadioGroup;->getChildCount()I
 
     move-result v1
 
-    if-ge v0, v1, :cond_8b
+    if-ge v0, v1, :cond_a6
 
     iget-object v1, p0, Lmpovl/engine/ContentController$Field;->radio:Landroid/widget/RadioGroup;
 
@@ -364,7 +400,7 @@
 
     instance-of v2, v1, Landroid/widget/RadioButton;
 
-    if-eqz v2, :cond_88
+    if-eqz v2, :cond_a3
 
     move-object v2, v1
 
@@ -380,31 +416,31 @@
 
     invoke-virtual {v2, v1}, Landroid/widget/RadioButton;->setChecked(Z)V
 
-    :cond_88
+    :cond_a3
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_68
+    goto :goto_83
 
-    :cond_8b
+    :cond_a6
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
 
-    if-eqz v0, :cond_b7
+    if-eqz v0, :cond_d2
 
     # invokes: Lmpovl/engine/ContentController;->splitOptions(Ljava/lang/String;)Ljava/util/List;
-    invoke-static {p1}, Lmpovl/engine/ContentController;->access$800(Ljava/lang/String;)Ljava/util/List;
+    invoke-static {p1}, Lmpovl/engine/ContentController;->access$1100(Ljava/lang/String;)Ljava/util/List;
 
     move-result-object v0
 
     move v1, p2
 
-    :goto_94
+    :goto_af
     iget-object v2, p0, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
 
     invoke-virtual {v2}, Landroid/widget/LinearLayout;->getChildCount()I
 
     move-result v2
 
-    if-ge v1, v2, :cond_b7
+    if-ge v1, v2, :cond_d2
 
     iget-object v2, p0, Lmpovl/engine/ContentController$Field;->multiBox:Landroid/widget/LinearLayout;
 
@@ -414,7 +450,7 @@
 
     instance-of v3, v2, Landroid/widget/CheckBox;
 
-    if-eqz v3, :cond_b4
+    if-eqz v3, :cond_cf
 
     move-object v3, v2
 
@@ -430,15 +466,15 @@
 
     invoke-virtual {v3, v2}, Landroid/widget/CheckBox;->setChecked(Z)V
 
-    :cond_b4
+    :cond_cf
     add-int/lit8 v1, v1, 0x1
 
-    goto :goto_94
+    goto :goto_af
 
-    :cond_b7
+    :cond_d2
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->seek:Landroid/widget/SeekBar;
 
-    if-eqz v0, :cond_e8
+    if-eqz v0, :cond_103
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
 
@@ -484,50 +520,50 @@
 
     invoke-virtual {v6, v0}, Landroid/widget/SeekBar;->setProgress(I)V
 
-    :cond_e8
+    :cond_103
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->rangeValue:Landroid/widget/TextView;
 
-    if-eqz v0, :cond_f1
+    if-eqz v0, :cond_10c
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->rangeValue:Landroid/widget/TextView;
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    :cond_f1
+    :cond_10c
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->readonly:Landroid/widget/TextView;
 
-    if-eqz v0, :cond_fa
+    if-eqz v0, :cond_115
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->readonly:Landroid/widget/TextView;
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    :cond_fa
+    :cond_115
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->swatch:Landroid/view/View;
 
-    if-eqz v0, :cond_108
+    if-eqz v0, :cond_123
 
     iget-object v0, p0, Lmpovl/engine/ContentController$Field;->swatch:Landroid/view/View;
 
     const/4 v1, -0x1
 
     # invokes: Lmpovl/engine/ContentController;->color(Ljava/lang/String;I)I
-    invoke-static {p1, v1}, Lmpovl/engine/ContentController;->access$900(Ljava/lang/String;I)I
+    invoke-static {p1, v1}, Lmpovl/engine/ContentController;->access$1200(Ljava/lang/String;I)I
 
     move-result p1
 
     invoke-virtual {v0, p1}, Landroid/view/View;->setBackgroundColor(I)V
-    :try_end_108
-    .catchall {:try_start_e .. :try_end_108} :catchall_10c
+    :try_end_123
+    .catchall {:try_start_e .. :try_end_123} :catchall_127
 
-    :cond_108
+    :cond_123
     iput-boolean p2, p0, Lmpovl/engine/ContentController$Field;->updating:Z
 
     nop
 
     return-void
 
-    :catchall_10c
+    :catchall_127
     move-exception p1
 
     iput-boolean p2, p0, Lmpovl/engine/ContentController$Field;->updating:Z
@@ -647,7 +683,7 @@
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
     # invokes: Lmpovl/engine/ContentController;->eval(Ljava/lang/String;)Ljava/lang/Object;
-    invoke-static {v5, v4}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v5, v4}, Lmpovl/engine/ContentController;->access$1300(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v4
 
@@ -689,7 +725,7 @@
     const-string v2, "\u0645\u0637\u0644\u0648\u0628"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -849,7 +885,7 @@
     const-string v2, "\u0642\u0635\u064a\u0631 \u062c\u062f\u0627\u064b"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -883,7 +919,7 @@
     const-string v2, "\u0637\u0648\u064a\u0644 \u062c\u062f\u0627\u064b"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -930,7 +966,7 @@
     const-string v7, "\u062a\u0646\u0633\u064a\u0642 \u063a\u064a\u0631 \u0635\u0627\u0644\u062d"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v5, v6, v7}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v5, v6, v7}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
     :try_end_13f
@@ -982,7 +1018,7 @@
     const-string v2, "\u0628\u0631\u064a\u062f \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u063a\u064a\u0631 \u0635\u0627\u0644\u062d"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1028,7 +1064,7 @@
     const-string v2, "\u0631\u0627\u0628\u0637 \u063a\u064a\u0631 \u0635\u0627\u0644\u062d"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1074,7 +1110,7 @@
     const-string v2, "\u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u063a\u064a\u0631 \u0635\u0627\u0644\u062d"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1125,7 +1161,7 @@
     const-string v2, "\u0644\u0648\u0646 \u063a\u064a\u0631 \u0635\u0627\u0644\u062d"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1176,7 +1212,7 @@
     const-string v2, "\u0627\u0633\u062a\u062e\u062f\u0645 YYYY-MM-DD"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1245,7 +1281,7 @@
     const-string v2, "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0642\u0628\u0644 \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u062f\u0646\u0649"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1283,7 +1319,7 @@
     const-string v2, "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0628\u0639\u062f \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1334,7 +1370,7 @@
     const-string v2, "\u0627\u0633\u062a\u062e\u062f\u0645 HH:MM"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1403,7 +1439,7 @@
     const-string v2, "\u0627\u0644\u0648\u0642\u062a \u0642\u0628\u0644 \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u062f\u0646\u0649"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1441,7 +1477,7 @@
     const-string v2, "\u0627\u0644\u0648\u0642\u062a \u0628\u0639\u062f \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1471,7 +1507,7 @@
     iget-object v2, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
     # invokes: Lmpovl/engine/ContentController;->eval(Ljava/lang/String;)Ljava/lang/Object;
-    invoke-static {v2, v0}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v2, v0}, Lmpovl/engine/ContentController;->access$1300(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
 
@@ -1494,7 +1530,7 @@
     const-string v2, "\u0642\u064a\u0645\u0629 \u063a\u064a\u0631 \u0635\u0627\u0644\u062d\u0629"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -1525,7 +1561,7 @@
     const-string v2, "\u062e\u0627\u0631\u062c \u0627\u0644\u0646\u0637\u0627\u0642"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
     :try_end_32f
@@ -1552,7 +1588,7 @@
     const-string v2, "\u0623\u062f\u062e\u0644 \u0631\u0642\u0645\u0627\u064b"
 
     # invokes: Lmpovl/engine/ContentController;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1100(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v1, v2}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 

@@ -369,6 +369,8 @@ final class DialogContentEditor {
                     MpJson.str(element, "mask", ""));
             MaterialSwitch searchable = ui.switchRow("Searchable",
                     MpJson.bool(element, "searchable", false));
+            MaterialSwitch clearable = ui.switchRow("Clearable",
+                    MpJson.bool(element, "clearable", false));
             DialogUi.Field minDate = ui.textField("Min date (YYYY-MM-DD)",
                     MpJson.str(element, "minDate", ""));
             DialogUi.Field maxDate = ui.textField("Max date (YYYY-MM-DD)",
@@ -396,6 +398,7 @@ final class DialogContentEditor {
             form.addView(lines.layout);
             form.addView(mask.layout);
             form.addView(searchable);
+            form.addView(clearable);
             form.addView(minDate.layout);
             form.addView(maxDate.layout);
             form.addView(minTime.layout);
@@ -417,6 +420,7 @@ final class DialogContentEditor {
             props.put("lines", lines);
             props.put("mask", mask);
             props.put("searchable", searchable);
+            props.put("clearable", clearable);
             props.put("minDate", minDate);
             props.put("maxDate", maxDate);
             props.put("minTime", minTime);
@@ -543,14 +547,18 @@ final class DialogContentEditor {
                     MpJson.str(element, "separator", "\n"));
             MaterialSwitch includeEmpty = ui.switchRow("Include empty values",
                     MpJson.bool(element, "includeEmpty", true));
+            MaterialSwitch onlyVisible = ui.switchRow("Only visible fields",
+                    MpJson.bool(element, "onlyVisible", false));
             form.addView(title.layout);
             form.addView(exclude.layout);
             form.addView(separator.layout);
             form.addView(includeEmpty);
+            form.addView(onlyVisible);
             props.put("title", title);
             props.put("exclude", exclude);
             props.put("separator", separator);
             props.put("includeEmpty", includeEmpty);
+            props.put("onlyVisible", onlyVisible);
         }
         if ("progress".equals(type)) {
             DialogUi.Field expr = ui.textField("Value expression",

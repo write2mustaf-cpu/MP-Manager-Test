@@ -7,7 +7,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->createInput(Lmpovl/engine/ContentController$Field;)Landroid/view/View;
+    value = Lmpovl/engine/ContentController;->addFieldInput(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -54,14 +54,27 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 3
+    .registers 4
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$7;->val$field:Lmpovl/engine/ContentController$Field;
+
+    iget-object p1, p1, Lmpovl/engine/ContentController$Field;->input:Landroid/view/View;
+
+    check-cast p1, Landroid/widget/EditText;
+
+    const-string v0, ""
+
+    invoke-virtual {p1, v0}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$7;->val$field:Lmpovl/engine/ContentController$Field;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p1, v0, v1}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
 
     iget-object p1, p0, Lmpovl/engine/ContentController$7;->this$0:Lmpovl/engine/ContentController;
 
-    iget-object v0, p0, Lmpovl/engine/ContentController$7;->val$field:Lmpovl/engine/ContentController$Field;
-
-    # invokes: Lmpovl/engine/ContentController;->showSearch(Lmpovl/engine/ContentController$Field;)V
-    invoke-static {p1, v0}, Lmpovl/engine/ContentController;->access$300(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
 
     return-void
 .end method
