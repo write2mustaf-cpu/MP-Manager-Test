@@ -27,14 +27,18 @@
 
 .field final index:I
 
+.field invalid:Z
+
 .field final tab:Landroid/widget/Button;
+
+.field final title:Ljava/lang/String;
 
 .field final view:Landroid/view/View;
 
 
 # direct methods
-.method constructor <init>(Ljava/util/Map;Landroid/view/View;Landroid/widget/Button;I)V
-    .registers 5
+.method constructor <init>(Ljava/util/Map;Landroid/view/View;Landroid/widget/Button;ILjava/lang/String;)V
+    .registers 6
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -44,7 +48,9 @@
             ">;",
             "Landroid/view/View;",
             "Landroid/widget/Button;",
-            "I)V"
+            "I",
+            "Ljava/lang/String;",
+            ")V"
         }
     .end annotation
 
@@ -57,6 +63,8 @@
     iput-object p3, p0, Lmpovl/engine/ContentController$PageView;->tab:Landroid/widget/Button;
 
     iput p4, p0, Lmpovl/engine/ContentController$PageView;->index:I
+
+    iput-object p5, p0, Lmpovl/engine/ContentController$PageView;->title:Ljava/lang/String;
 
     return-void
 .end method

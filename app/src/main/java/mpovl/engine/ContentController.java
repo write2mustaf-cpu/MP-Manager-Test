@@ -147,6 +147,8 @@ public final class ContentController {
     public boolean validate() {
         refresh();
         boolean ok = true;
+        int firstInvalidPage = -1;
+        for (PageView page : pages) page.invalid = false;
         for (Field field : fields.values()) {
             if (!visibleInHierarchy(field.wrap)) continue;
             String error = field.validate();
@@ -155,7 +157,19 @@ public final class ContentController {
             } else {
                 field.showError(error);
                 ok = false;
+                for (PageView page : pages) {
+                    if (isDescendant(field.wrap, page.view)) {
+                        page.invalid = true;
+                        if (firstInvalidPage < 0) firstInvalidPage = page.index;
+                        break;
+                    }
+                }
             }
+        }
+        for (PageView page : pages) updatePageTab(page);
+        if (!ok && firstInvalidPage >= 0) {
+            selectPage(firstInvalidPage);
+            validatePage(firstInvalidPage);
         }
         return ok;
     }
@@ -242,7 +256,7 @@ public final class ContentController {
             View pageView = buildPage(page, i);
             host.addView(pageView, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            pages.add(new PageView(page, pageView, tab, i));
+            pages.add(new PageView(page, pageView, tab, i, title));
         }
         root.addView(buildPageNav());
         selectPage(0);
@@ -339,6 +353,7 @@ public final class ContentController {
             page.view.setVisibility(active ? View.VISIBLE : View.GONE);
             page.tab.setEnabled(true);
             page.tab.setAlpha(active ? 1f : 0.62f);
+            updatePageTab(page);
         }
         updatePageNav();
     }
@@ -382,8 +397,10 @@ public final class ContentController {
 
     private boolean validatePage(int index) {
         if (index < 0 || index >= pages.size()) return true;
-        View pageView = pages.get(index).view;
+        PageView page = pages.get(index);
+        View pageView = page.view;
         boolean ok = true;
+        View firstInvalid = null;
         for (Field field : fields.values()) {
             if (!isDescendant(field.wrap, pageView) || !visibleInHierarchy(field.wrap)) continue;
             String error = field.validate();
@@ -391,10 +408,31 @@ public final class ContentController {
                 field.showError(null);
             } else {
                 field.showError(error);
+                if (firstInvalid == null) firstInvalid = field.wrap;
                 ok = false;
             }
         }
+        page.invalid = !ok;
+        updatePageTab(page);
+        if (!ok && firstInvalid != null) scrollToField(pageView, firstInvalid);
         return ok;
+    }
+
+    private void scrollToField(View pageView, View field) {
+        if (!(pageView instanceof ScrollView)) return;
+        int top = 0;
+        View current = field;
+        while (current != null && current != pageView) {
+            top += current.getTop();
+            Object parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        ((ScrollView) pageView).smoothScrollTo(0, Math.max(0, top - dp(8)));
+        field.requestFocus();
+    }
+
+    private void updatePageTab(PageView page) {
+        page.tab.setText(page.invalid ? "• " + page.title : page.title);
     }
 
     private static boolean isDescendant(View child, View ancestor) {
@@ -2145,12 +2183,15 @@ public final class ContentController {
         final View view;
         final Button tab;
         final int index;
+        final String title;
+        boolean invalid;
 
-        PageView(Map<String, Object> cfg, View view, Button tab, int index) {
+        PageView(Map<String, Object> cfg, View view, Button tab, int index, String title) {
             this.cfg = cfg;
             this.view = view;
             this.tab = tab;
             this.index = index;
+            this.title = title;
         }
     }
 }
