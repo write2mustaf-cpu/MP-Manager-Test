@@ -900,45 +900,110 @@ public class ApkInfoDialogs {
                     }).create());
         } else if (ApkMoreMenuOrder.CLONE.equals(actionId)) {
             View ll = LayoutInflater.from(context).inflate(R.layout.dialog_clone, null);
-            TextView pkgNameView = ll.findViewById(R.id.package_name_input);
+            TextInputLayout packageLayout = ll.findViewById(R.id.package_name_layout);
+            TextInputLayout outputLayout = ll.findViewById(R.id.output_name_layout);
+            EditText pkgNameView = ll.findViewById(R.id.package_name_input);
+            EditText outputNameView = ll.findViewById(R.id.output_name_input);
+            TextView originalPackageView = ll.findViewById(R.id.clone_original_package);
+            TextView outputPreview = ll.findViewById(R.id.output_path_preview);
             String pkgNameFromApk = overlay.getPackageNameFromApk(filePath);
-            pkgNameView.setText(ApkCloner.changeEndCharacter(pkgNameFromApk));
+            if (pkgNameFromApk == null) pkgNameFromApk = "";
+            final File sourceApk = new File(filePath);
+            File parentDir = sourceApk.getParentFile();
+            if (parentDir == null) parentDir = new File(".");
+            final File outputDir = parentDir;
+            final String sourcePackage = pkgNameFromApk;
+
+            originalPackageView.setText(context.rss.getString(
+                    R.string.clone_original_package, sourcePackage));
+            pkgNameView.setText(ApkCloneOptions.suggestedPackage(sourcePackage));
+            outputNameView.setText(ApkCloneOptions.defaultOutputName(filePath));
+            final Runnable updatePreview = () -> {
+                String name = ApkCloneOptions.normalizeOutputName(outputNameView.getText().toString());
+                outputPreview.setText(name == null ? "" : context.rss.getString(
+                        R.string.clone_output_preview,
+                        new File(outputDir, name).getAbsolutePath()));
+            };
+            updatePreview.run();
+            outputNameView.addTextChangedListener(new TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+                public void afterTextChanged(Editable s) {
+                    outputLayout.setError(null);
+                    updatePreview.run();
+                }
+            });
+            pkgNameView.addTextChangedListener(new TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+                public void afterTextChanged(Editable s) {
+                    packageLayout.setError(null);
+                }
+            });
+            ll.findViewById(R.id.suggest_package).setOnClickListener(v -> {
+                pkgNameView.setText(ApkCloneOptions.suggestedPackage(sourcePackage));
+                packageLayout.setError(null);
+            });
+
             final boolean[] sign = new boolean[1];
             SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
             CheckBox autosign = ll.findViewById(R.id.autosign);
             autosign.setChecked(sign[0] = settings.getBoolean("autosign", true));
             autosign.setOnCheckedChangeListener((buttonView, isChecked) -> settings.edit().putBoolean("autosign", sign[0] = isChecked).apply());
             ll.findViewById(R.id.sign_settings).setOnClickListener(uiHelper.showSignSettingsDialog());
-            dialogUtil.getDialogBuilder().setView(ll)
+
+            AlertDialog dialog = dialogUtil.getDialogBuilder().setView(ll)
                     .setNegativeButton(context.rss.getString(android.R.string.cancel), null)
-                    .setPositiveButton(context.rss.getString(R.string.clone), (dialog6, which2) -> {
-                        SignWrapper[] wrapper = new SignWrapper[1];
-                        Runnable doClone = () -> {
-                            ProgressManager pm = new ProgressManager(context, false).show();
-                            APKLogger logger = pm.getLogger();
-                            AppExecutors.io().execute(() -> {
-                                ApkCloner apkCloner = new ApkCloner(context, new ApkCloner.ApkClonerCallBack() {
-                                    @Override public void onMessage(String msg) { logger.logMessage(msg); }
-                                    @Override public void onProgress(int progress, int total) { pm.setProgress(progress, total); }
-                                });
-                                String pkgNameInput = pkgNameView.getText().toString();
-                                apkCloner.setPath(filePath, pkgNameFromApk, pkgNameInput);
-                                try {
-                                    apkCloner.processApk();
-                                    File cloned = new File(filePath.replace(".apk", "_clone.apk"));
-                                    if (sign[0]) {
-                                        wrapper[0].signApk(cloned);
-                                    }
-                                    pm.dismiss();
-                                    AppExecutors.runOnUiIfAlive(context, context::refreshAllPanes);
-                                } catch (Exception e) { pm.dismiss(); new ErrorUtil(context).showError(e); }
-                            });
-                        };
-                        if (sign[0]) SignWrapper.requireAuth(context, sw -> {
-                            wrapper[0] = sw;
-                            doClone.run();
-                        }); else doClone.run();
-                    }).show();
+                    .setPositiveButton(context.rss.getString(R.string.clone), null)
+                    .create();
+            dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> {
+                        String newPackage = pkgNameView.getText().toString().trim();
+                        if (!ApkCloneOptions.isValidPackage(newPackage)) {
+                            packageLayout.setError(context.rss.getString(R.string.invalid_pkg_name));
+                            pkgNameView.requestFocus();
+                            return;
+                        }
+                        if (newPackage.equals(sourcePackage)) {
+                            packageLayout.setError(context.rss.getString(R.string.clone_same_package));
+                            pkgNameView.requestFocus();
+                            return;
+                        }
+                        String outputName = ApkCloneOptions.normalizeOutputName(
+                                outputNameView.getText().toString());
+                        if (outputName == null) {
+                            outputLayout.setError(context.rss.getString(R.string.clone_invalid_output));
+                            outputNameView.requestFocus();
+                            return;
+                        }
+                        if (outputName.equals(sourceApk.getName())) {
+                            outputLayout.setError(context.rss.getString(R.string.clone_same_output));
+                            outputNameView.requestFocus();
+                            return;
+                        }
+                        File output = new File(outputDir, outputName);
+                        if (output.exists()) {
+                            dialogUtil.getDialogBuilder()
+                                    .setTitle(R.string.output_exists_title)
+                                    .setMessage(context.rss.getString(
+                                            R.string.output_exists_msg, outputName))
+                                    .setNegativeButton(context.rss.getString(
+                                            android.R.string.cancel), null)
+                                    .setPositiveButton(R.string.replace, (d, w) -> {
+                                        dialog.dismiss();
+                                        runClone(sourceApk, output, sourcePackage,
+                                                newPackage, sign[0]);
+                                    }).show();
+                            return;
+                        }
+                        dialog.dismiss();
+                        runClone(sourceApk, output, sourcePackage, newPackage, sign[0]);
+                    }));
+            dialog.show();
         } else if (ApkMoreMenuOrder.ADD_TOAST.equals(actionId)) {
             overlay.showAddToastDialog(file, filePath);
         } else if (ApkMoreMenuOrder.REMOVE_TOASTS.equals(actionId)) {
@@ -1839,5 +1904,52 @@ public class ApkInfoDialogs {
             }
         });
     }
+
+    private void runClone(File source, File output, String oldPackage,
+                          String newPackage, boolean sign) {
+        ProgressManager pm = new ProgressManager(context, false).show();
+        APKLogger logger = pm.getLogger();
+        SignWrapper[] wrapper = new SignWrapper[1];
+        Runnable doClone = () -> AppExecutors.io().execute(() -> {
+            ApkCloner apkCloner = new ApkCloner(context, new ApkCloner.ApkClonerCallBack() {
+                @Override public void onMessage(String msg) { logger.logMessage(msg); }
+                @Override public void onProgress(int progress, int total) { pm.setProgress(progress, total); }
+            });
+            apkCloner.setPath(source.getAbsolutePath(), oldPackage, newPackage);
+            apkCloner.setOutputPath(output.getAbsolutePath());
+            try {
+                apkCloner.processApk();
+                if (sign) wrapper[0].signApk(output);
+                pm.dismiss();
+                AppExecutors.runOnUiIfAlive(context, () -> {
+                    context.refreshAllPanes();
+                    showCloneSuccess(output, sign);
+                });
+            } catch (Exception e) {
+                pm.dismiss();
+                AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
+            } finally {
+                logger.close();
+            }
+        });
+        if (sign) SignWrapper.requireAuth(context, sw -> {
+            wrapper[0] = sw;
+            doClone.run();
+        }); else doClone.run();
+    }
+
+    private void showCloneSuccess(File apk, boolean signed) {
+        MaterialAlertDialogBuilder builder = dialogUtil.getDialogBuilder()
+                .setTitle(R.string.clone_success)
+                .setMessage(context.rss.getString(
+                        R.string.clone_success_msg, apk.getAbsolutePath()))
+                .setPositiveButton(R.string.close, null);
+        if (signed) {
+            builder.setNeutralButton(R.string.install,
+                    (d, w) -> InstallUtil.installApkWithDialog(context, apk));
+        }
+        builder.show();
+    }
+
 
 }

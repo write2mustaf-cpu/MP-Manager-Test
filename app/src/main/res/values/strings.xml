@@ -132,6 +132,16 @@
     <string name="protectd">Protected</string>
     <string name="file_modified_x">File %1$s has been modified, do you want to update the %2$s</string>
     <string name="clone">Clone APK</string>
+    <string name="clone_original_package">Original package: %1$s</string>
+    <string name="clone_output_name">Output file name</string>
+    <string name="clone_suggest">Suggest</string>
+    <string name="clone_output_preview">Output: %1$s</string>
+    <string name="clone_same_package">New package must differ from the original</string>
+    <string name="clone_invalid_output">Enter a valid .apk file name</string>
+    <string name="clone_same_output">Output file must differ from the source APK</string>
+    <string name="clone_success">Clone created</string>
+    <string name="clone_success_msg">Saved to:\n%1$s</string>
+    <string name="clone_warning">The clone uses a new package name, so it installs alongside the original. App data is not copied.</string>
     <string name="pkgName">Package name</string>
     <string name="opt">Optimize APK</string>
     <string name="delete_useless_files">Delete useless files</string>

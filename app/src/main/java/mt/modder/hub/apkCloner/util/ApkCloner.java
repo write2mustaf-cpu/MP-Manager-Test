@@ -108,6 +108,10 @@ public class ApkCloner {
 		tempApk = new File(srcApk).getParentFile().toString() + "/.temp"; // Temporary directory path
 	}
 
+	public void setOutputPath(String output) {
+		outApk = output;
+	}
+
 	// Main method to process the APK
 	public void processApk() throws Exception {
 		// Delete existing output APK file

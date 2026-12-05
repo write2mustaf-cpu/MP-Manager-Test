@@ -1494,6 +1494,16 @@
     <string name="refactor_obfuscated_resource_names">إعادة هيكلة أسماء الموارد المشوشة (Obfuscated)</string>
     <string name="protect_reandroid_apkeditor">حماية (REAndroid APKEditor)</string>
     <string name="clone_apk">استنساخ APK</string>
+    <string name="clone_original_package">اسم الحزمة الأصلي: %1$s</string>
+    <string name="clone_output_name">اسم ملف الإخراج</string>
+    <string name="clone_suggest">اقتراح</string>
+    <string name="clone_output_preview">الإخراج: %1$s</string>
+    <string name="clone_same_package">يجب أن يختلف اسم الحزمة الجديد عن الأصلي</string>
+    <string name="clone_invalid_output">أدخل اسم ملف ‎.apk‎ صالحاً</string>
+    <string name="clone_same_output">يجب أن يختلف ملف الإخراج عن ملف APK المصدر</string>
+    <string name="clone_success">تم إنشاء النسخة</string>
+    <string name="clone_success_msg">تم الحفظ في:\n%1$s</string>
+    <string name="clone_warning">تستخدم النسخة اسم حزمة جديداً، لذا تُثبَّت بجانب التطبيق الأصلي. لا يتم نسخ بيانات التطبيق.</string>
     <string name="add_toast_dialog">إضافة إشعار Toast / مربع حوار</string>
     <string name="remove_all_toasts">إزالة كافة إشعارات Toasts</string>
     <string name="remove_signature">إزالة التوقيع</string>
