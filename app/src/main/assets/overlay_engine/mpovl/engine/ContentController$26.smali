@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
+.implements Landroid/text/TextWatcher;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->updateMulti(Lmpovl/engine/ContentController$Field;Ljava/util/List;)V
+    value = Lmpovl/engine/ContentController;->showSearch(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -19,11 +19,11 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$field:Lmpovl/engine/ContentController$Field;
+.field final synthetic val$adapter:Landroid/widget/ArrayAdapter;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+.method constructor <init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;)V
     .registers 3
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
@@ -44,7 +44,7 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$26;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$26;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p2, p0, Lmpovl/engine/ContentController$26;->val$adapter:Landroid/widget/ArrayAdapter;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -53,33 +53,28 @@
 
 
 # virtual methods
-.method public onCheckedChanged(Landroid/widget/CompoundButton;Z)V
-    .registers 4
-
-    iget-object p1, p0, Lmpovl/engine/ContentController$26;->val$field:Lmpovl/engine/ContentController$Field;
-
-    iget-boolean p1, p1, Lmpovl/engine/ContentController$Field;->updating:Z
-
-    if-eqz p1, :cond_7
+.method public afterTextChanged(Landroid/text/Editable;)V
+    .registers 2
 
     return-void
+.end method
 
-    :cond_7
-    iget-object p1, p0, Lmpovl/engine/ContentController$26;->val$field:Lmpovl/engine/ContentController$Field;
+.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
 
-    iget-object p2, p0, Lmpovl/engine/ContentController$26;->val$field:Lmpovl/engine/ContentController$Field;
+    return-void
+.end method
 
-    invoke-virtual {p2}, Lmpovl/engine/ContentController$Field;->checkedCsv()Ljava/lang/String;
+.method public onTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
+
+    iget-object p2, p0, Lmpovl/engine/ContentController$26;->val$adapter:Landroid/widget/ArrayAdapter;
+
+    invoke-virtual {p2}, Landroid/widget/ArrayAdapter;->getFilter()Landroid/widget/Filter;
 
     move-result-object p2
 
-    const/4 v0, 0x0
-
-    invoke-virtual {p1, p2, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
-
-    iget-object p1, p0, Lmpovl/engine/ContentController$26;->this$0:Lmpovl/engine/ContentController;
-
-    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+    invoke-virtual {p2, p1}, Landroid/widget/Filter;->filter(Ljava/lang/CharSequence;)V
 
     return-void
 .end method

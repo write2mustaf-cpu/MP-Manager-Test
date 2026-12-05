@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/text/TextWatcher;
+.implements Landroid/app/TimePickerDialog$OnTimeSetListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->showMultiSearch(Lmpovl/engine/ContentController$Field;)V
+    value = Lmpovl/engine/ContentController;->showTime(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -19,11 +19,11 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$adapter:Landroid/widget/ArrayAdapter;
+.field final synthetic val$field:Lmpovl/engine/ContentController$Field;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;)V
+.method constructor <init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
     .registers 3
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
@@ -44,7 +44,7 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$21;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$21;->val$adapter:Landroid/widget/ArrayAdapter;
+    iput-object p2, p0, Lmpovl/engine/ContentController$21;->val$field:Lmpovl/engine/ContentController$Field;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -53,28 +53,42 @@
 
 
 # virtual methods
-.method public afterTextChanged(Landroid/text/Editable;)V
-    .registers 2
+.method public onTimeSet(Landroid/widget/TimePicker;II)V
+    .registers 6
 
-    return-void
-.end method
+    iget-object p1, p0, Lmpovl/engine/ContentController$21;->val$field:Lmpovl/engine/ContentController$Field;
 
-.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
-    .registers 5
-
-    return-void
-.end method
-
-.method public onTextChanged(Ljava/lang/CharSequence;III)V
-    .registers 5
-
-    iget-object p2, p0, Lmpovl/engine/ContentController$21;->val$adapter:Landroid/widget/ArrayAdapter;
-
-    invoke-virtual {p2}, Landroid/widget/ArrayAdapter;->getFilter()Landroid/widget/Filter;
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p2
 
-    invoke-virtual {p2, p1}, Landroid/widget/Filter;->filter(Ljava/lang/CharSequence;)V
+    invoke-static {p3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object p3
+
+    const/4 v0, 0x2
+
+    new-array v0, v0, [Ljava/lang/Object;
+
+    const/4 v1, 0x0
+
+    aput-object p2, v0, v1
+
+    const/4 p2, 0x1
+
+    aput-object p3, v0, p2
+
+    const-string p2, "%02d:%02d"
+
+    invoke-static {p2, v0}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-virtual {p1, p2}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$21;->this$0:Lmpovl/engine/ContentController;
+
+    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
 
     return-void
 .end method

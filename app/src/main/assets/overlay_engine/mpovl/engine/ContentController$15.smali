@@ -2,7 +2,7 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
 
 
 # annotations
@@ -19,22 +19,18 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$cfg:Ljava/util/Map;
-
 .field final synthetic val$field:Lmpovl/engine/ContentController$Field;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
-    .registers 4
+.method constructor <init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    .registers 3
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
-            0x1010,
             0x1010
         }
         names = {
-            null,
             null,
             null
         }
@@ -48,9 +44,7 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$15;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$15;->val$cfg:Ljava/util/Map;
-
-    iput-object p3, p0, Lmpovl/engine/ContentController$15;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p2, p0, Lmpovl/engine/ContentController$15;->val$field:Lmpovl/engine/ContentController$Field;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -59,42 +53,33 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 7
-
-    iget-object p1, p0, Lmpovl/engine/ContentController$15;->val$cfg:Ljava/util/Map;
-
-    const-string v0, "step"
-
-    const-wide/high16 v1, 0x3ff0000000000000L    # 1.0
-
-    invoke-static {p1, v0, v1, v2}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
-
-    move-result-wide v0
+.method public onCheckedChanged(Landroid/widget/CompoundButton;Z)V
+    .registers 4
 
     iget-object p1, p0, Lmpovl/engine/ContentController$15;->val$field:Lmpovl/engine/ContentController$Field;
 
-    iget-object v2, p0, Lmpovl/engine/ContentController$15;->val$field:Lmpovl/engine/ContentController$Field;
+    iget-boolean p1, p1, Lmpovl/engine/ContentController$Field;->updating:Z
 
-    iget-object v2, v2, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+    if-eqz p1, :cond_7
 
-    const-wide/16 v3, 0x0
+    return-void
 
-    invoke-static {v2, v3, v4}, Lmpovl/engine/ContentExpr;->number(Ljava/lang/Object;D)D
+    :cond_7
+    iget-object p1, p0, Lmpovl/engine/ContentController$15;->val$field:Lmpovl/engine/ContentController$Field;
 
-    move-result-wide v2
+    if-eqz p2, :cond_e
 
-    sub-double/2addr v2, v0
+    const-string p2, "true"
 
-    invoke-static {v2, v3}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+    goto :goto_10
 
-    move-result-object v0
+    :cond_e
+    const-string p2, "false"
 
-    invoke-static {v0}, Lmpovl/engine/ContentExpr;->text(Ljava/lang/Object;)Ljava/lang/String;
+    :goto_10
+    const/4 v0, 0x0
 
-    move-result-object v0
-
-    invoke-virtual {p1, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
+    invoke-virtual {p1, p2, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
 
     iget-object p1, p0, Lmpovl/engine/ContentController$15;->this$0:Lmpovl/engine/ContentController;
 

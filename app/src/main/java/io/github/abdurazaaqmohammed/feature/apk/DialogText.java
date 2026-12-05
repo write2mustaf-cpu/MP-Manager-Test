@@ -71,6 +71,13 @@ final class DialogText {
         AR.put("Default", "الافتراضي");
         AR.put("Enabled if (expression)", "مفعّل إذا (تعبير)");
         AR.put("Required", "إلزامي");
+        AR.put("Reset button", "زر إعادة التعيين");
+        AR.put("Copy button", "زر النسخ");
+        AR.put("Reset", "إعادة تعيين");
+        AR.put("Copy", "نسخ");
+        AR.put("Copied", "تم النسخ");
+        AR.put("Hide labels", "إخفاء التسميات");
+        AR.put("Empty value text", "نص القيمة الفارغة");
         AR.put("Clearable", "قابل للمسح");
         AR.put("Clear", "مسح");
         AR.put("OK", "موافق");

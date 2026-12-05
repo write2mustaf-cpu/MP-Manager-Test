@@ -83,7 +83,7 @@
     iget-object v0, p0, Lmpovl/engine/ContentController$MaskWatcher;->mask:Ljava/lang/String;
 
     # invokes: Lmpovl/engine/ContentController;->applyMask(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    invoke-static {p1, v0}, Lmpovl/engine/ContentController;->access$900(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {p1, v0}, Lmpovl/engine/ContentController;->access$1000(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
@@ -134,7 +134,7 @@
     iget-object p1, p0, Lmpovl/engine/ContentController$MaskWatcher;->this$0:Lmpovl/engine/ContentController;
 
     # getter for: Lmpovl/engine/ContentController;->refreshing:Z
-    invoke-static {p1}, Lmpovl/engine/ContentController;->access$800(Lmpovl/engine/ContentController;)Z
+    invoke-static {p1}, Lmpovl/engine/ContentController;->access$900(Lmpovl/engine/ContentController;)Z
 
     move-result p1
 

@@ -35,11 +35,12 @@ public class DialogContentConfigTest {
         DialogContentConfig config = new DialogContentConfig();
         config.json = "{\"version\":2,\"nav\":{\"back\":\"Back\"},\"pages\":[{\"elements\":["
                 + "{\"type\":\"field\",\"id\":\"x\",\"requiredIf\":\"y\","
-                + "\"searchable\":true,\"clearable\":true,\"prefix\":\"$\","
-                + "\"minDate\":\"2026-01-01\"},"
+                + "\"searchable\":true,\"clearable\":true,\"resetable\":true,"
+                + "\"copyable\":true,\"prefix\":\"$\",\"minDate\":\"2026-01-01\"},"
                 + "{\"type\":\"text\",\"textExpr\":\"x\"},"
                 + "{\"type\":\"table\",\"rowsExpr\":\"A,1;B,2\"},"
-                + "{\"type\":\"summary\",\"title\":\"Review\",\"onlyVisible\":true},"
+                + "{\"type\":\"summary\",\"title\":\"Review\",\"onlyVisible\":true,"
+                + "\"hideLabels\":true,\"emptyText\":\"—\"},"
                 + "{\"type\":\"progress\",\"expr\":\"x\",\"showValue\":true}]}]}";
         OverlayInjectorUtil.DialogOptions options = new OverlayInjectorUtil.DialogOptions();
         config.applyTo(options);
@@ -51,6 +52,10 @@ public class DialogContentConfigTest {
         assertTrue(emitted.contains("searchable"));
         assertTrue(emitted.contains("clearable"));
         assertTrue(emitted.contains("onlyVisible"));
+        assertTrue(emitted.contains("resetable"));
+        assertTrue(emitted.contains("copyable"));
+        assertTrue(emitted.contains("hideLabels"));
+        assertTrue(emitted.contains("emptyText"));
         assertTrue(emitted.contains("prefix"));
         assertTrue(emitted.contains("minDate"));
         assertTrue(emitted.contains("summary"));

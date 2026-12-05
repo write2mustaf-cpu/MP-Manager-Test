@@ -1,6 +1,8 @@
 package mpovl.engine;
 
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
@@ -37,6 +39,7 @@ import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -722,6 +725,8 @@ public final class ContentController {
             List<Object> exclude = MpJson.arr(summary.cfg.get("exclude"));
             boolean includeEmpty = MpJson.bool(summary.cfg, "includeEmpty", true);
             boolean onlyVisible = MpJson.bool(summary.cfg, "onlyVisible", false);
+            boolean hideLabels = MpJson.bool(summary.cfg, "hideLabels", false);
+            String emptyText = MpJson.str(summary.cfg, "emptyText", "");
             String separator = MpJson.str(summary.cfg, "separator", "\n");
             for (Field field : fields.values()) {
                 if (exclude != null && exclude.contains(field.id)) continue;
@@ -729,8 +734,11 @@ public final class ContentController {
                 if (onlyVisible && !visibleInHierarchy(field.wrap)) continue;
                 String label = MpJson.str(field.cfg, "label", field.id);
                 if (label.length() == 0) label = field.id;
+                String value = field.value;
+                if (value.trim().isEmpty() && emptyText.length() > 0) value = emptyText;
                 if (out.length() > 0) out.append(separator);
-                out.append(label).append(": ").append(field.value);
+                if (hideLabels) out.append(value);
+                else out.append(label).append(": ").append(value);
             }
             summary.view.setText(out.toString());
         }
@@ -867,7 +875,10 @@ public final class ContentController {
         String suffix = MpJson.str(field.cfg, "suffix", "");
         boolean clearable = MpJson.bool(field.cfg, "clearable", false)
                 && field.input instanceof EditText;
-        if (prefix.length() == 0 && suffix.length() == 0 && !clearable) {
+        boolean resetable = MpJson.bool(field.cfg, "resetable", false);
+        boolean copyable = MpJson.bool(field.cfg, "copyable", false);
+        if (prefix.length() == 0 && suffix.length() == 0 && !clearable
+                && !resetable && !copyable) {
             field.wrap.addView(field.input, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             return;
@@ -901,6 +912,47 @@ public final class ContentController {
             });
             field.clearButton = clear;
             row.addView(clear, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        if (resetable) {
+            Button reset = new Button(context);
+            reset.setText("↺");
+            reset.setAllCaps(false);
+            reset.setTextSize(18);
+            reset.setPadding(dp(8), 0, dp(8), 0);
+            reset.setContentDescription(localized("Reset", "إعادة تعيين"));
+            reset.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    field.setValue(field.initialValue(), false);
+                    field.touched = false;
+                    field.showError(null);
+                    refresh();
+                }
+            });
+            field.resetButton = reset;
+            row.addView(reset, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        if (copyable) {
+            Button copy = new Button(context);
+            copy.setText("⧉");
+            copy.setAllCaps(false);
+            copy.setTextSize(18);
+            copy.setPadding(dp(8), 0, dp(8), 0);
+            copy.setContentDescription(localized("Copy", "نسخ"));
+            copy.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    ClipboardManager clipboard = (ClipboardManager)
+                            context.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard == null) return;
+                    String label = MpJson.str(field.cfg, "label", field.id);
+                    clipboard.setPrimaryClip(ClipData.newPlainText(label, field.value));
+                    Toast.makeText(context, localized("Copied", "تم النسخ"),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+            field.copyButton = copy;
+            row.addView(copy, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         if (suffix.length() > 0) {
@@ -1568,6 +1620,7 @@ public final class ContentController {
             if (field.searchButton != null) field.searchButton.setEnabled(active);
             if (field.multiSearchButton != null) field.multiSearchButton.setEnabled(active);
             if (field.clearButton != null) field.clearButton.setEnabled(active);
+            if (field.resetButton != null) field.resetButton.setEnabled(active);
             if (field.check != null) field.check.setEnabled(active);
             if (field.radio != null) setEnabledRecursive(field.radio, active);
             if (field.multiBox != null) setEnabledRecursive(field.multiBox, active);
@@ -1816,6 +1869,8 @@ public final class ContentController {
         Button searchButton;
         Button multiSearchButton;
         Button clearButton;
+        Button resetButton;
+        Button copyButton;
         CheckBox check;
         RadioGroup radio;
         LinearLayout multiBox;
