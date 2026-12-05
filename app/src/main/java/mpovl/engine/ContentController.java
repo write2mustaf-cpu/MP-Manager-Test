@@ -1,12 +1,16 @@
 package mpovl.engine;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.Html;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -32,9 +36,11 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -66,6 +72,11 @@ public final class ContentController {
     private boolean refreshing;
     private int generatedIds;
     private int elementCount;
+    private LinearLayout pageNav;
+    private Button prevPage;
+    private Button nextPage;
+    private TextView pageStatus;
+    private int activePage;
 
     private ContentController(Context context, Map<String, Object> config) {
         this.context = context;
@@ -149,6 +160,7 @@ public final class ContentController {
             updateComputed();
             updateOptions();
             updateResults();
+            updateDynamic();
             updateProgress();
             updateVisibility();
             updateEnabled();
@@ -222,8 +234,68 @@ public final class ContentController {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             pages.add(new PageView(page, pageView, tab, i));
         }
+        root.addView(buildPageNav());
         selectPage(0);
         return root;
+    }
+
+    private View buildPageNav() {
+        LinearLayout nav = new LinearLayout(context);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setGravity(Gravity.CENTER_VERTICAL);
+        nav.setPadding(0, dp(6), 0, 0);
+        prevPage = new Button(context);
+        prevPage.setAllCaps(false);
+        prevPage.setText(navLabel("back", "Back", "السابق"));
+        prevPage.setMinHeight(dp(40));
+        prevPage.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                movePage(-1);
+            }
+        });
+        nextPage = new Button(context);
+        nextPage.setAllCaps(false);
+        nextPage.setText(navLabel("next", "Next", "التالي"));
+        nextPage.setMinHeight(dp(40));
+        nextPage.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                movePage(1);
+            }
+        });
+        pageStatus = new TextView(context);
+        pageStatus.setTextSize(12);
+        pageStatus.setGravity(Gravity.CENTER);
+        pageStatus.setTextColor(0xFF666666);
+        nav.addView(prevPage, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        nav.addView(pageStatus, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        nav.addView(nextPage, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        pageNav = nav;
+        return nav;
+    }
+
+    private String navLabel(String key, String english, String arabic) {
+        Map<String, Object> nav = MpJson.obj(config.get("nav"));
+        String value = MpJson.str(nav, key, "");
+        if (value.length() > 0) return value;
+        return isArabic() ? arabic : english;
+    }
+
+    private String localized(String english, String arabic) {
+        return isArabic() ? arabic : english;
+    }
+
+    private boolean isArabic() {
+        try {
+            Configuration cfg = context.getResources().getConfiguration();
+            Locale locale = Build.VERSION.SDK_INT >= 24
+                    ? cfg.getLocales().get(0) : cfg.locale;
+            return locale != null && "ar".equals(locale.getLanguage());
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private View buildPage(Map<String, Object> page, int index) {
@@ -248,6 +320,9 @@ public final class ContentController {
     }
 
     private void selectPage(int index) {
+        if (pages.isEmpty()) return;
+        if (index < 0 || index >= pages.size()) index = 0;
+        activePage = index;
         for (int i = 0; i < pages.size(); i++) {
             PageView page = pages.get(i);
             boolean active = i == index;
@@ -255,6 +330,71 @@ public final class ContentController {
             page.tab.setEnabled(true);
             page.tab.setAlpha(active ? 1f : 0.62f);
         }
+        updatePageNav();
+    }
+
+    private void movePage(int delta) {
+        List<Integer> visible = visiblePages();
+        if (visible.isEmpty()) return;
+        int pos = visible.indexOf(activePage);
+        if (pos < 0) pos = 0;
+        if (delta > 0 && !validatePage(activePage)) return;
+        int target = pos + delta;
+        if (target < 0 || target >= visible.size()) return;
+        selectPage(visible.get(target));
+    }
+
+    private List<Integer> visiblePages() {
+        List<Integer> visible = new ArrayList<Integer>();
+        for (int i = 0; i < pages.size(); i++) {
+            String expr = MpJson.str(pages.get(i).cfg, "visibleIf", "");
+            if (expr.length() == 0 || ContentExpr.truth(eval(expr))) visible.add(i);
+        }
+        return visible;
+    }
+
+    private void updatePageNav() {
+        if (pageNav == null) return;
+        List<Integer> visible = visiblePages();
+        int pos = visible.indexOf(activePage);
+        if (pos < 0 && !visible.isEmpty()) {
+            activePage = visible.get(0);
+            pos = 0;
+            selectPage(activePage);
+            return;
+        }
+        pageNav.setVisibility(visible.size() > 1 ? View.VISIBLE : View.GONE);
+        prevPage.setEnabled(pos > 0);
+        nextPage.setEnabled(pos >= 0 && pos < visible.size() - 1);
+        String pageWord = navLabel("page", "Page", "صفحة");
+        pageStatus.setText(pageWord + " " + (pos + 1) + " / " + visible.size());
+    }
+
+    private boolean validatePage(int index) {
+        if (index < 0 || index >= pages.size()) return true;
+        View pageView = pages.get(index).view;
+        boolean ok = true;
+        for (Field field : fields.values()) {
+            if (!isDescendant(field.wrap, pageView) || !visibleInHierarchy(field.wrap)) continue;
+            String error = field.validate();
+            if (error == null) {
+                field.showError(null);
+            } else {
+                field.showError(error);
+                ok = false;
+            }
+        }
+        return ok;
+    }
+
+    private static boolean isDescendant(View child, View ancestor) {
+        View current = child;
+        while (current != null) {
+            if (current == ancestor) return true;
+            Object parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return false;
     }
 
     private void buildElements(LinearLayout parent, List<Object> list, int depth) {
@@ -391,6 +531,8 @@ public final class ContentController {
         box.addView(host);
         final List<View> views = new ArrayList<View>();
         final List<Button> tabs = new ArrayList<Button>();
+        int active = (int) MpJson.num(cfg, "active", 0);
+        if (active < 0) active = 0;
         for (int i = 0; i < raw.size(); i++) {
             Map<String, Object> tabCfg = MpJson.obj(raw.get(i));
             if (tabCfg == null) continue;
@@ -412,9 +554,14 @@ public final class ContentController {
             tabRow.addView(tab);
             LinearLayout content = column();
             buildElements(content, MpJson.arr(tabCfg.get("elements")), depth + 1);
-            content.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
+            content.setVisibility(index == active ? View.VISIBLE : View.GONE);
+            tab.setAlpha(index == active ? 1f : 0.62f);
             host.addView(content);
             views.add(content);
+        }
+        if (!views.isEmpty() && active >= views.size()) {
+            views.get(0).setVisibility(View.VISIBLE);
+            tabs.get(0).setAlpha(1f);
         }
         parent.addView(box);
         return box;
@@ -426,10 +573,24 @@ public final class ContentController {
         String src = MpJson.str(cfg, "src", MpJson.str(cfg, "image", ""));
         if (src.length() > 0) {
             try {
-                int comma = src.indexOf("base64,");
-                if (comma >= 0) src = src.substring(comma + 7);
-                byte[] bytes = Base64.decode(src, Base64.DEFAULT);
-                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                Bitmap bitmap = null;
+                if (src.startsWith("content://") || src.startsWith("file://")
+                        || src.startsWith("android.resource://")) {
+                    InputStream input = context.getContentResolver()
+                            .openInputStream(Uri.parse(src));
+                    if (input != null) {
+                        try {
+                            bitmap = BitmapFactory.decodeStream(input);
+                        } finally {
+                            input.close();
+                        }
+                    }
+                } else {
+                    int comma = src.indexOf("base64,");
+                    if (comma >= 0) src = src.substring(comma + 7);
+                    byte[] bytes = Base64.decode(src, Base64.DEFAULT);
+                    bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                }
                 if (bitmap != null) image.setImageBitmap(bitmap);
             } catch (Throwable ignored) {
             }
@@ -439,16 +600,31 @@ public final class ContentController {
                 : "center".equals(scale) ? ImageView.ScaleType.CENTER
                 : ImageView.ScaleType.FIT_CENTER);
         int height = (int) MpJson.num(cfg, "height", 0);
-        if (height > 0) image.setMinimumHeight(dp(height));
         parent.addView(image, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                height > 0 ? dp(height) : ViewGroup.LayoutParams.WRAP_CONTENT));
         return image;
     }
 
     private View addTable(LinearLayout parent, Map<String, Object> cfg) {
         TableLayout table = new TableLayout(context);
         table.setStretchAllColumns(true);
+        populateTable(table, cfg, null);
+        parent.addView(table);
+        return table;
+    }
+
+    private void populateTable(TableLayout table, Map<String, Object> cfg,
+                               List<Object> overrideRows) {
+        table.removeAllViews();
         List<Object> headers = MpJson.arr(cfg.get("headers"));
+        if (headers == null) {
+            String raw = MpJson.str(cfg, "headers", "");
+            if (raw.length() > 0) {
+                headers = new ArrayList<Object>();
+                headers.addAll(splitOptions(raw));
+            }
+        }
         if (headers != null && !headers.isEmpty()) {
             TableRow row = new TableRow(context);
             for (Object header : headers) {
@@ -461,11 +637,14 @@ public final class ContentController {
             }
             table.addView(row);
         }
-        List<Object> rows = MpJson.arr(cfg.get("rows"));
+        List<Object> rows = overrideRows == null ? MpJson.arr(cfg.get("rows")) : overrideRows;
         if (rows != null) {
             for (Object rawRow : rows) {
                 List<Object> cells = MpJson.arr(rawRow);
-                if (cells == null) continue;
+                if (cells == null) {
+                    cells = new ArrayList<Object>();
+                    cells.addAll(splitOptions(String.valueOf(rawRow)));
+                }
                 TableRow row = new TableRow(context);
                 for (Object value : cells) {
                     TextView cell = new TextView(context);
@@ -477,19 +656,61 @@ public final class ContentController {
                 table.addView(row);
             }
         }
-        parent.addView(table);
-        return table;
+    }
+
+    private void updateDynamic() {
+        for (Element element : elements) {
+            String type = MpJson.str(element.cfg, "type", "text");
+            if ("text".equals(type) && element.view instanceof TextView) {
+                String expr = MpJson.str(element.cfg, "textExpr", "");
+                if (expr.length() == 0) continue;
+                String value = ContentExpr.text(eval(expr));
+                TextView text = (TextView) element.view;
+                if (MpJson.bool(element.cfg, "html", false)) text.setText(Html.fromHtml(value));
+                else text.setText(value);
+            } else if ("table".equals(type) && element.view instanceof TableLayout) {
+                String expr = MpJson.str(element.cfg, "rowsExpr", "");
+                if (expr.length() == 0) continue;
+                populateTable((TableLayout) element.view, element.cfg,
+                        splitRows(ContentExpr.text(eval(expr))));
+            }
+        }
+    }
+
+    private static List<Object> splitRows(String text) {
+        List<Object> rows = new ArrayList<Object>();
+        if (text == null || text.trim().isEmpty()) return rows;
+        String[] lines = text.split("\\r?\\n|;");
+        for (String line : lines) {
+            if (line.trim().isEmpty()) continue;
+            List<Object> cells = new ArrayList<Object>();
+            String[] parts = line.split(",", -1);
+            for (String part : parts) cells.add(part.trim());
+            rows.add(cells);
+        }
+        return rows;
     }
 
     private View addProgress(LinearLayout parent, Map<String, Object> cfg) {
         LinearLayout box = column();
+        LinearLayout labelRow = new LinearLayout(context);
+        labelRow.setOrientation(LinearLayout.HORIZONTAL);
+        labelRow.setGravity(Gravity.CENTER_VERTICAL);
         String label = MpJson.str(cfg, "label", "");
-        if (label.length() > 0) {
-            TextView text = new TextView(context);
-            text.setText(label);
-            text.setTextSize(12);
-            box.addView(text);
-        }
+        TextView labelView = new TextView(context);
+        labelView.setText(label);
+        labelView.setTextSize(12);
+        labelView.setTextColor(0xFF555555);
+        TextView valueView = new TextView(context);
+        valueView.setTextSize(12);
+        valueView.setGravity(Gravity.END);
+        valueView.setTextColor(0xFF555555);
+        valueView.setVisibility(MpJson.bool(cfg, "showValue", true)
+                ? View.VISIBLE : View.GONE);
+        labelRow.addView(labelView, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        labelRow.addView(valueView);
+        box.addView(labelRow);
         ProgressBar bar = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
         int max = (int) Math.max(1, MpJson.num(cfg, "max", 100));
         bar.setMax(max);
@@ -497,7 +718,7 @@ public final class ContentController {
         box.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         parent.addView(box);
-        progresses.add(new ProgressView(cfg, bar, max));
+        progresses.add(new ProgressView(cfg, bar, max, valueView));
         return box;
     }
 
@@ -525,6 +746,7 @@ public final class ContentController {
         button.setAllCaps(false);
         button.setText(MpJson.str(cfg, "text", MpJson.str(cfg, "label", "Button")));
         button.setMinHeight(dp(44));
+        styleButton(button, cfg);
         final Map<String, Object> workflow = MpJson.obj(cfg.get("workflow"));
         final String id = MpJson.str(cfg, "id", "button" + (++generatedIds));
         button.setOnClickListener(new View.OnClickListener() {
@@ -539,6 +761,25 @@ public final class ContentController {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         buttons.add(new ButtonView(cfg, button));
         return button;
+    }
+
+    private void styleButton(Button button, Map<String, Object> cfg) {
+        String bg = MpJson.str(cfg, "background", "");
+        float radius = (float) MpJson.dbl(cfg, "radius", 0);
+        float stroke = (float) MpJson.dbl(cfg, "strokeWidth", 0);
+        if (bg.length() > 0 || radius > 0 || stroke > 0) {
+            GradientDrawable drawable = new GradientDrawable();
+            drawable.setColor(color(bg, 0xFF2196F3));
+            if (radius > 0) drawable.setCornerRadius(dp(radius));
+            if (stroke > 0) drawable.setStroke(dp(stroke),
+                    color(MpJson.str(cfg, "stroke", "#22000000"), 0x22000000));
+            button.setBackground(drawable);
+        }
+        String textColor = MpJson.str(cfg, "textColor", "");
+        if (textColor.length() > 0) button.setTextColor(color(textColor, 0xFFFFFFFF));
+        float size = (float) MpJson.dbl(cfg, "textSize", 0);
+        if (size > 0) button.setTextSize(size);
+        if (MpJson.bool(cfg, "bold", false)) button.setTypeface(Typeface.DEFAULT_BOLD);
     }
 
     private Field addField(LinearLayout parent, Map<String, Object> cfg, String type) {
@@ -560,7 +801,7 @@ public final class ContentController {
             field.wrap.addView(field.input, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        String helper = MpJson.str(cfg, "helper", "");
+        String helper = MpJson.str(cfg, "helper", MpJson.str(cfg, "description", ""));
         if (helper.length() > 0) {
             TextView help = new TextView(context);
             help.setText(helper);
@@ -765,7 +1006,7 @@ public final class ContentController {
         }
         EditText edit = new EditText(context);
         field.edit = edit;
-        edit.setHint(MpJson.str(cfg, "hint", ""));
+        edit.setHint(MpJson.str(cfg, "hint", MpJson.str(cfg, "placeholder", "")));
         edit.setTextSize((float) MpJson.dbl(cfg, "size", 14));
         int lines = (int) MpJson.num(cfg, "lines", "multiline".equals(input) ? 3 : 1);
         if ("multiline".equals(input)) {
@@ -780,6 +1021,10 @@ public final class ContentController {
             edit.addTextChangedListener(new MaskWatcher(edit, MpJson.str(cfg, "mask", ""), field));
         } else {
             edit.addTextChangedListener(new SimpleWatcher(field));
+        }
+        int maxLength = (int) MpJson.num(cfg, "maxLength", 0);
+        if (maxLength > 0) {
+            edit.setFilters(new InputFilter[]{new InputFilter.LengthFilter(maxLength)});
         }
         return edit;
     }
@@ -865,39 +1110,118 @@ public final class ContentController {
 
     private void updateOptions() {
         for (Field field : fields.values()) {
-            if (field.spinner == null) continue;
-            List<String> next = options(field.cfg);
-            String sourceId = MpJson.str(field.cfg, "optionsFrom", "");
-            if (sourceId.length() > 0) {
-                Object source = values.get(sourceId);
-                Map<String, Object> map = MpJson.obj(field.cfg.get("optionMap"));
-                if (map != null) {
-                    List<Object> mapped = MpJson.arr(map.get(String.valueOf(source)));
-                    if (mapped != null) next = strings(mapped);
-                }
-            }
-            String expr = MpJson.str(field.cfg, "optionsExpr", "");
-            if (expr.length() > 0) {
-                next = splitOptions(ContentExpr.text(eval(expr)));
-            }
+            List<String> next = resolvedOptions(field);
             if (next.isEmpty()) next.add("");
-            List<String> current = new ArrayList<String>();
-            for (int i = 0; i < field.spinner.getCount(); i++) {
-                current.add(String.valueOf(field.spinner.getItemAtPosition(i)));
-            }
-            if (current.equals(next)) continue;
-            ArrayAdapter<String> adapter = new ArrayAdapter<String>(context,
-                    android.R.layout.simple_spinner_item, next);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            field.updating = true;
-            field.spinner.setAdapter(adapter);
-            int index = next.indexOf(field.value);
-            if (index < 0) index = 0;
-            field.spinner.setSelection(index);
-            field.value = next.get(index);
-            values.put(field.id, field.value);
-            field.updating = false;
+            if (field.spinner != null) updateSpinner(field, next);
+            if (field.radio != null) updateRadio(field, next);
+            if (field.multiBox != null) updateMulti(field, next);
         }
+    }
+
+    private List<String> resolvedOptions(Field field) {
+        List<String> next = options(field.cfg);
+        String sourceId = MpJson.str(field.cfg, "optionsFrom", "");
+        if (sourceId.length() > 0) {
+            Object source = values.get(sourceId);
+            Map<String, Object> map = MpJson.obj(field.cfg.get("optionMap"));
+            if (map != null) {
+                List<Object> mapped = MpJson.arr(map.get(String.valueOf(source)));
+                if (mapped != null) next = strings(mapped);
+            }
+        }
+        String expr = MpJson.str(field.cfg, "optionsExpr", "");
+        if (expr.length() > 0) {
+            next = splitOptions(ContentExpr.text(eval(expr)));
+        }
+        return next;
+    }
+
+    private void updateSpinner(Field field, List<String> next) {
+        List<String> current = new ArrayList<String>();
+        for (int i = 0; i < field.spinner.getCount(); i++) {
+            current.add(String.valueOf(field.spinner.getItemAtPosition(i)));
+        }
+        if (current.equals(next)) return;
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(context,
+                android.R.layout.simple_spinner_item, next);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        field.updating = true;
+        field.spinner.setAdapter(adapter);
+        int index = next.indexOf(field.value);
+        if (index < 0) index = 0;
+        field.spinner.setSelection(index);
+        field.value = next.get(index);
+        values.put(field.id, field.value);
+        field.updating = false;
+    }
+
+    private void updateRadio(Field field, List<String> next) {
+        if (sameOptions(field.radio, next)) return;
+        String current = field.value;
+        field.updating = true;
+        field.radio.removeAllViews();
+        for (String option : next) {
+            RadioButton radio = new RadioButton(context);
+            radio.setText(option);
+            radio.setTag(option);
+            radio.setChecked(option.equals(current));
+            field.radio.addView(radio);
+        }
+        if (!next.contains(current)) {
+            current = next.get(0);
+            field.value = current;
+            values.put(field.id, current);
+            if (field.radio.getChildCount() > 0) {
+                ((RadioButton) field.radio.getChildAt(0)).setChecked(true);
+            }
+        }
+        field.updating = false;
+    }
+
+    private void updateMulti(Field field, List<String> next) {
+        if (sameOptions(field.multiBox, next)) return;
+        List<String> selected = splitOptions(field.value);
+        field.updating = true;
+        field.multiBox.removeAllViews();
+        for (String option : next) {
+            CheckBox check = new CheckBox(context);
+            check.setText(option);
+            check.setTag(option);
+            check.setChecked(selected.contains(option));
+            check.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(android.widget.CompoundButton button, boolean checked) {
+                    if (field.updating) return;
+                    field.setValue(field.checkedCsv(), false);
+                    refresh();
+                }
+            });
+            field.multiBox.addView(check);
+        }
+        List<String> kept = new ArrayList<String>();
+        for (String value : selected) {
+            if (next.contains(value)) kept.add(value);
+        }
+        field.value = joinOptions(kept);
+        values.put(field.id, field.value);
+        field.updating = false;
+    }
+
+    private static boolean sameOptions(ViewGroup group, List<String> next) {
+        if (group == null || group.getChildCount() != next.size()) return false;
+        for (int i = 0; i < next.size(); i++) {
+            Object tag = group.getChildAt(i).getTag();
+            if (tag == null || !next.get(i).equals(String.valueOf(tag))) return false;
+        }
+        return true;
+    }
+
+    private static String joinOptions(List<String> values) {
+        StringBuilder out = new StringBuilder();
+        for (String value : values) {
+            if (out.length() > 0) out.append(',');
+            out.append(value);
+        }
+        return out.toString();
     }
 
     private void updateComputed() {
@@ -930,6 +1254,14 @@ public final class ContentController {
             int value = (int) Math.max(0, Math.min(progress.max,
                     ContentExpr.number(eval(expr), 0)));
             progress.bar.setProgress(value);
+            if (progress.value != null) {
+                boolean show = MpJson.bool(progress.cfg, "showValue", true);
+                progress.value.setVisibility(show ? View.VISIBLE : View.GONE);
+                if (show) {
+                    String text = progress.max == 100 ? value + "%" : value + "/" + progress.max;
+                    progress.value.setText(text);
+                }
+            }
         }
     }
 
@@ -948,17 +1280,27 @@ public final class ContentController {
             boolean readOnly = MpJson.bool(field.cfg, "readOnly", false)
                     || MpJson.str(field.cfg, "compute", "").length() > 0;
             boolean active = enabled && !readOnly;
-            if (field.input != null) field.input.setEnabled(active);
+            if (field.input != null) setEnabledRecursive(field.input, active);
             if (field.edit != null) field.edit.setEnabled(active);
             if (field.spinner != null) field.spinner.setEnabled(active);
             if (field.check != null) field.check.setEnabled(active);
-            if (field.radio != null) field.radio.setEnabled(active);
-            if (field.multiBox != null) field.multiBox.setEnabled(active);
+            if (field.radio != null) setEnabledRecursive(field.radio, active);
+            if (field.multiBox != null) setEnabledRecursive(field.multiBox, active);
             if (field.seek != null) field.seek.setEnabled(active);
         }
         for (ButtonView button : buttons) {
             String expr = MpJson.str(button.cfg, "enabledIf", "");
             button.view.setEnabled(expr.length() == 0 || ContentExpr.truth(eval(expr)));
+        }
+    }
+
+    private static void setEnabledRecursive(View view, boolean enabled) {
+        view.setEnabled(enabled);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                setEnabledRecursive(group.getChildAt(i), enabled);
+            }
         }
     }
 
@@ -975,6 +1317,8 @@ public final class ContentController {
         }
         if (active >= 0 && pages.get(active).view.getVisibility() != View.VISIBLE) {
             selectPage(active);
+        } else {
+            updatePageNav();
         }
     }
 
@@ -1271,11 +1615,16 @@ public final class ContentController {
         }
 
         String validate() {
-            if (MpJson.bool(cfg, "readOnly", false)) return null;
+            if (MpJson.bool(cfg, "readOnly", false)
+                    && MpJson.str(cfg, "compute", "").length() == 0) return null;
             String text = value == null ? "" : value.trim();
             boolean required = MpJson.bool(cfg, "required", false);
+            String requiredIf = MpJson.str(cfg, "requiredIf", "");
+            if (requiredIf.length() > 0 && ContentExpr.truth(eval(requiredIf))) required = true;
             String message = MpJson.str(cfg, "error", "");
-            if (required && text.isEmpty()) return message.isEmpty() ? "Required" : message;
+            if (required && text.isEmpty()) {
+                return message.isEmpty() ? localized("Required", "مطلوب") : message;
+            }
             if (text.isEmpty()) return null;
             String input = MpJson.str(cfg, "input", type);
             if ("number".equals(input) || "decimal".equals(input) || "range".equals(type)
@@ -1285,48 +1634,68 @@ public final class ContentController {
                     double min = MpJson.dbl(cfg, "min", Double.NEGATIVE_INFINITY);
                     double max = MpJson.dbl(cfg, "max", Double.POSITIVE_INFINITY);
                     if (number < min || number > max) {
-                        return message.isEmpty() ? "Out of range" : message;
+                        return message.isEmpty()
+                                ? localized("Out of range", "خارج النطاق") : message;
                     }
                 } catch (Exception e) {
-                    return message.isEmpty() ? "Enter a number" : message;
+                    return message.isEmpty()
+                            ? localized("Enter a number", "أدخل رقماً") : message;
                 }
             }
             int minLength = (int) MpJson.num(cfg, "minLength", 0);
             int maxLength = (int) MpJson.num(cfg, "maxLength", 0);
             if (minLength > 0 && text.length() < minLength) {
-                return message.isEmpty() ? "Too short" : message;
+                return message.isEmpty()
+                        ? localized("Too short", "قصير جداً") : message;
             }
             if (maxLength > 0 && text.length() > maxLength) {
-                return message.isEmpty() ? "Too long" : message;
+                return message.isEmpty()
+                        ? localized("Too long", "طويل جداً") : message;
             }
             String pattern = MpJson.str(cfg, "pattern", "");
             if (pattern.length() > 0) {
                 try {
-                    if (!text.matches(pattern)) return message.isEmpty() ? "Invalid format" : message;
+                    if (!text.matches(pattern)) {
+                        return message.isEmpty()
+                                ? localized("Invalid format", "تنسيق غير صالح") : message;
+                    }
                 } catch (Exception ignored) {
                 }
             }
-            if ("email".equals(input) && !android.util.Patterns.EMAIL_ADDRESS.matcher(text).matches()) {
-                return message.isEmpty() ? "Invalid email" : message;
+            if ("email".equals(input)
+                    && !android.util.Patterns.EMAIL_ADDRESS.matcher(text).matches()) {
+                return message.isEmpty()
+                        ? localized("Invalid email", "بريد إلكتروني غير صالح") : message;
             }
-            if ("url".equals(input) && !android.util.Patterns.WEB_URL.matcher(text).matches()) {
-                return message.isEmpty() ? "Invalid URL" : message;
+            if ("url".equals(input)
+                    && !android.util.Patterns.WEB_URL.matcher(text).matches()) {
+                return message.isEmpty()
+                        ? localized("Invalid URL", "رابط غير صالح") : message;
             }
-            if ("phone".equals(input) && !android.util.Patterns.PHONE.matcher(text).matches()) {
-                return message.isEmpty() ? "Invalid phone" : message;
+            if ("phone".equals(input)
+                    && !android.util.Patterns.PHONE.matcher(text).matches()) {
+                return message.isEmpty()
+                        ? localized("Invalid phone", "رقم هاتف غير صالح") : message;
             }
-            if (("color".equals(type) || "color".equals(input)) && !text.matches("#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")) {
-                return message.isEmpty() ? "Invalid color" : message;
+            if (("color".equals(type) || "color".equals(input))
+                    && !text.matches("#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")) {
+                return message.isEmpty()
+                        ? localized("Invalid color", "لون غير صالح") : message;
             }
-            if (("date".equals(type) || "date".equals(input)) && !text.matches("\\d{4}-\\d{2}-\\d{2}")) {
-                return message.isEmpty() ? "Use YYYY-MM-DD" : message;
+            if (("date".equals(type) || "date".equals(input))
+                    && !text.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                return message.isEmpty()
+                        ? localized("Use YYYY-MM-DD", "استخدم YYYY-MM-DD") : message;
             }
-            if (("time".equals(type) || "time".equals(input)) && !text.matches("\\d{2}:\\d{2}")) {
-                return message.isEmpty() ? "Use HH:MM" : message;
+            if (("time".equals(type) || "time".equals(input))
+                    && !text.matches("\\d{2}:\\d{2}")) {
+                return message.isEmpty()
+                        ? localized("Use HH:MM", "استخدم HH:MM") : message;
             }
             String validIf = MpJson.str(cfg, "validIf", "");
             if (validIf.length() > 0 && !ContentExpr.truth(eval(validIf))) {
-                return message.isEmpty() ? "Invalid value" : message;
+                return message.isEmpty()
+                        ? localized("Invalid value", "قيمة غير صالحة") : message;
             }
             return null;
         }
@@ -1366,11 +1735,13 @@ public final class ContentController {
         final Map<String, Object> cfg;
         final ProgressBar bar;
         final int max;
+        final TextView value;
 
-        ProgressView(Map<String, Object> cfg, ProgressBar bar, int max) {
+        ProgressView(Map<String, Object> cfg, ProgressBar bar, int max, TextView value) {
             this.cfg = cfg;
             this.bar = bar;
             this.max = max;
+            this.value = value;
         }
     }
 

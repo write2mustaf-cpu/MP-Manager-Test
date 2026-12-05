@@ -31,6 +31,24 @@ public class DialogContentConfigTest {
     }
 
     @Test
+    public void preservesAdvancedContentFeatures() {
+        DialogContentConfig config = new DialogContentConfig();
+        config.json = "{\"version\":2,\"nav\":{\"back\":\"Back\"},\"pages\":[{\"elements\":["
+                + "{\"type\":\"field\",\"id\":\"x\",\"requiredIf\":\"y\"},"
+                + "{\"type\":\"text\",\"textExpr\":\"x\"},"
+                + "{\"type\":\"table\",\"rowsExpr\":\"A,1;B,2\"},"
+                + "{\"type\":\"progress\",\"expr\":\"x\",\"showValue\":true}]}]}";
+        OverlayInjectorUtil.DialogOptions options = new OverlayInjectorUtil.DialogOptions();
+        config.applyTo(options);
+        String emitted = OverlayInjectorUtil.dialogEngineConfig(options);
+        assertTrue(emitted.contains("requiredIf"));
+        assertTrue(emitted.contains("textExpr"));
+        assertTrue(emitted.contains("rowsExpr"));
+        assertTrue(emitted.contains("showValue"));
+        assertTrue(emitted.contains("\"nav\""));
+    }
+
+    @Test
     public void appliesValidContentToOptions() {
         DialogContentConfig config = new DialogContentConfig();
         config.json = "{\"pages\":[{\"elements\":[{\"type\":\"text\"}]}]}";

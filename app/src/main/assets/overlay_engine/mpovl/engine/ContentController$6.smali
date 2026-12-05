@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/RadioGroup$OnCheckedChangeListener;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->createInput(Lmpovl/engine/ContentController$Field;)Landroid/view/View;
+    value = Lmpovl/engine/ContentController;->addButton(Landroid/widget/LinearLayout;Ljava/util/Map;)Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -19,18 +19,22 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$field:Lmpovl/engine/ContentController$Field;
+.field final synthetic val$id:Ljava/lang/String;
+
+.field final synthetic val$workflow:Ljava/util/Map;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
-    .registers 3
+.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Map;Ljava/lang/String;)V
+    .registers 4
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
+            0x1010,
             0x1010
         }
         names = {
+            null,
             null,
             null
         }
@@ -44,7 +48,9 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$6;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p2, p0, Lmpovl/engine/ContentController$6;->val$workflow:Ljava/util/Map;
+
+    iput-object p3, p0, Lmpovl/engine/ContentController$6;->val$id:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -53,43 +59,74 @@
 
 
 # virtual methods
-.method public onCheckedChanged(Landroid/widget/RadioGroup;I)V
-    .registers 4
+.method public onClick(Landroid/view/View;)V
+    .registers 5
 
-    iget-object v0, p0, Lmpovl/engine/ContentController$6;->val$field:Lmpovl/engine/ContentController$Field;
+    iget-object p1, p0, Lmpovl/engine/ContentController$6;->val$workflow:Ljava/util/Map;
 
-    iget-boolean v0, v0, Lmpovl/engine/ContentController$Field;->updating:Z
-
-    if-eqz v0, :cond_7
-
-    return-void
-
-    :cond_7
-    invoke-virtual {p1, p2}, Landroid/widget/RadioGroup;->findViewById(I)Landroid/view/View;
-
-    move-result-object p1
-
-    iget-object p2, p0, Lmpovl/engine/ContentController$6;->val$field:Lmpovl/engine/ContentController$Field;
-
-    if-nez p1, :cond_12
-
-    const-string p1, ""
-
-    goto :goto_16
-
-    :cond_12
-    invoke-virtual {p1}, Landroid/view/View;->getTag()Ljava/lang/Object;
-
-    move-result-object p1
-
-    :goto_16
-    const/4 v0, 0x0
-
-    invoke-virtual {p2, p1, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
+    if-eqz p1, :cond_3c
 
     iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
 
-    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+    # getter for: Lmpovl/engine/ContentController;->runner:Lmpovl/engine/WorkflowRunner;
+    invoke-static {p1}, Lmpovl/engine/ContentController;->access$200(Lmpovl/engine/ContentController;)Lmpovl/engine/WorkflowRunner;
 
+    move-result-object p1
+
+    if-nez p1, :cond_d
+
+    goto :goto_3c
+
+    :cond_d
+    iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
+
+    invoke-virtual {p1}, Lmpovl/engine/ContentController;->validate()Z
+
+    move-result p1
+
+    if-nez p1, :cond_16
+
+    return-void
+
+    :cond_16
+    iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
+
+    invoke-virtual {p1}, Lmpovl/engine/ContentController;->syncVars()V
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
+
+    # getter for: Lmpovl/engine/ContentController;->runner:Lmpovl/engine/WorkflowRunner;
+    invoke-static {p1}, Lmpovl/engine/ContentController;->access$200(Lmpovl/engine/ContentController;)Lmpovl/engine/WorkflowRunner;
+
+    move-result-object p1
+
+    iget-object v0, p0, Lmpovl/engine/ContentController$6;->val$workflow:Ljava/util/Map;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "content:"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    iget-object v2, p0, Lmpovl/engine/ContentController$6;->val$id:Ljava/lang/String;
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {p1, v0, v1}, Lmpovl/engine/WorkflowRunner;->run(Ljava/util/Map;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_3c
+    :goto_3c
     return-void
 .end method

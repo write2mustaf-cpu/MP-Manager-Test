@@ -2,7 +2,7 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Landroid/widget/SeekBar$OnSeekBarChangeListener;
 
 
 # annotations
@@ -23,17 +23,21 @@
 
 .field final synthetic val$field:Lmpovl/engine/ContentController$Field;
 
+.field final synthetic val$value:Landroid/widget/TextView;
+
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
-    .registers 4
+.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Map;Landroid/widget/TextView;Lmpovl/engine/ContentController$Field;)V
+    .registers 5
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
             0x1010,
+            0x1010,
             0x1010
         }
         names = {
+            null,
             null,
             null,
             null
@@ -50,7 +54,9 @@
 
     iput-object p2, p0, Lmpovl/engine/ContentController$11;->val$cfg:Ljava/util/Map;
 
-    iput-object p3, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p3, p0, Lmpovl/engine/ContentController$11;->val$value:Landroid/widget/TextView;
+
+    iput-object p4, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -59,46 +65,85 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 7
+.method public onProgressChanged(Landroid/widget/SeekBar;IZ)V
+    .registers 10
 
     iget-object p1, p0, Lmpovl/engine/ContentController$11;->val$cfg:Ljava/util/Map;
 
-    const-string v0, "step"
+    const-string v0, "min"
 
-    const-wide/high16 v1, 0x3ff0000000000000L    # 1.0
+    const-wide/16 v1, 0x0
 
     invoke-static {p1, v0, v1, v2}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
 
     move-result-wide v0
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
+    iget-object p1, p0, Lmpovl/engine/ContentController$11;->val$cfg:Ljava/util/Map;
 
-    iget-object v2, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
+    const-string v2, "step"
 
-    iget-object v2, v2, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+    const-wide/high16 v3, 0x3ff0000000000000L    # 1.0
 
-    const-wide/16 v3, 0x0
-
-    invoke-static {v2, v3, v4}, Lmpovl/engine/ContentExpr;->number(Ljava/lang/Object;D)D
+    invoke-static {p1, v2, v3, v4}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
 
     move-result-wide v2
 
-    add-double/2addr v2, v0
+    int-to-double p1, p2
 
-    invoke-static {v2, v3}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+    const-wide v4, 0x3f1a36e2eb1c432dL    # 1.0E-4
 
-    move-result-object v0
+    invoke-static {v4, v5, v2, v3}, Ljava/lang/Math;->max(DD)D
 
-    invoke-static {v0}, Lmpovl/engine/ContentExpr;->text(Ljava/lang/Object;)Ljava/lang/String;
+    move-result-wide v2
 
-    move-result-object v0
+    mul-double/2addr p1, v2
 
-    invoke-virtual {p1, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
+    add-double/2addr v0, p1
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$11;->val$value:Landroid/widget/TextView;
+
+    invoke-static {v0, v1}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+
+    move-result-object p2
+
+    invoke-static {p2}, Lmpovl/engine/ContentExpr;->text(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-virtual {p1, p2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    if-eqz p3, :cond_42
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$11;->val$field:Lmpovl/engine/ContentController$Field;
+
+    invoke-static {v0, v1}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+
+    move-result-object p2
+
+    invoke-static {p2}, Lmpovl/engine/ContentExpr;->text(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p2
+
+    const/4 p3, 0x0
+
+    invoke-virtual {p1, p2, p3}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
 
     iget-object p1, p0, Lmpovl/engine/ContentController$11;->this$0:Lmpovl/engine/ContentController;
 
     invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+
+    :cond_42
+    return-void
+.end method
+
+.method public onStartTrackingTouch(Landroid/widget/SeekBar;)V
+    .registers 2
+
+    return-void
+.end method
+
+.method public onStopTrackingTouch(Landroid/widget/SeekBar;)V
+    .registers 2
 
     return-void
 .end method

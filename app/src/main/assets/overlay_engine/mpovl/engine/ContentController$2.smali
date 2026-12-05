@@ -7,7 +7,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->addSection(Landroid/widget/LinearLayout;Ljava/util/Map;I)Landroid/view/View;
+    value = Lmpovl/engine/ContentController;->buildPageNav()Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -19,38 +19,20 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$chevron:Landroid/widget/TextView;
-
-.field final synthetic val$content:Landroid/widget/LinearLayout;
-
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Landroid/widget/LinearLayout;Landroid/widget/TextView;)V
-    .registers 4
+.method constructor <init>(Lmpovl/engine/ContentController;)V
+    .registers 2
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
-            0x8010,
-            0x1010,
-            0x1010
+            0x8010
         }
         names = {
-            null,
-            null,
             null
         }
     .end annotation
 
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
-
     iput-object p1, p0, Lmpovl/engine/ContentController$2;->this$0:Lmpovl/engine/ContentController;
-
-    iput-object p2, p0, Lmpovl/engine/ContentController$2;->val$content:Landroid/widget/LinearLayout;
-
-    iput-object p3, p0, Lmpovl/engine/ContentController$2;->val$chevron:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -60,51 +42,14 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 4
+    .registers 3
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$2;->val$content:Landroid/widget/LinearLayout;
+    iget-object p1, p0, Lmpovl/engine/ContentController$2;->this$0:Lmpovl/engine/ContentController;
 
-    invoke-virtual {p1}, Landroid/widget/LinearLayout;->getVisibility()I
+    const/4 v0, -0x1
 
-    move-result p1
-
-    const/4 v0, 0x0
-
-    if-eqz p1, :cond_b
-
-    const/4 p1, 0x1
-
-    goto :goto_c
-
-    :cond_b
-    move p1, v0
-
-    :goto_c
-    iget-object v1, p0, Lmpovl/engine/ContentController$2;->val$content:Landroid/widget/LinearLayout;
-
-    if-eqz p1, :cond_11
-
-    goto :goto_13
-
-    :cond_11
-    const/16 v0, 0x8
-
-    :goto_13
-    invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setVisibility(I)V
-
-    iget-object v0, p0, Lmpovl/engine/ContentController$2;->val$chevron:Landroid/widget/TextView;
-
-    if-eqz p1, :cond_1d
-
-    const-string p1, "\u25be"
-
-    goto :goto_1f
-
-    :cond_1d
-    const-string p1, "\u25b8"
-
-    :goto_1f
-    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    # invokes: Lmpovl/engine/ContentController;->movePage(I)V
+    invoke-static {p1, v0}, Lmpovl/engine/ContentController;->access$100(Lmpovl/engine/ContentController;I)V
 
     return-void
 .end method

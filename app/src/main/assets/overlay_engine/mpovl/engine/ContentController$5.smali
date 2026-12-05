@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/AdapterView$OnItemSelectedListener;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->createInput(Lmpovl/engine/ContentController$Field;)Landroid/view/View;
+    value = Lmpovl/engine/ContentController;->addTabs(Landroid/widget/LinearLayout;Ljava/util/Map;I)Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -19,18 +19,26 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$field:Lmpovl/engine/ContentController$Field;
+.field final synthetic val$index:I
+
+.field final synthetic val$tabs:Ljava/util/List;
+
+.field final synthetic val$views:Ljava/util/List;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
-    .registers 3
+.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/List;ILjava/util/List;)V
+    .registers 5
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
+            0x1010,
+            0x1010,
             0x1010
         }
         names = {
+            null,
+            null,
             null,
             null
         }
@@ -44,7 +52,11 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$5;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$5;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p2, p0, Lmpovl/engine/ContentController$5;->val$views:Ljava/util/List;
+
+    iput p3, p0, Lmpovl/engine/ContentController$5;->val$index:I
+
+    iput-object p4, p0, Lmpovl/engine/ContentController$5;->val$tabs:Ljava/util/List;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -53,58 +65,70 @@
 
 
 # virtual methods
-.method public onItemSelected(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
-    .registers 6
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "(",
-            "Landroid/widget/AdapterView<",
-            "*>;",
-            "Landroid/view/View;",
-            "IJ)V"
-        }
-    .end annotation
+.method public onClick(Landroid/view/View;)V
+    .registers 5
 
-    iget-object p2, p0, Lmpovl/engine/ContentController$5;->val$field:Lmpovl/engine/ContentController$Field;
+    const/4 p1, 0x0
 
-    iget-boolean p2, p2, Lmpovl/engine/ContentController$Field;->updating:Z
+    move v0, p1
 
-    if-eqz p2, :cond_7
+    :goto_2
+    iget-object v1, p0, Lmpovl/engine/ContentController$5;->val$views:Ljava/util/List;
 
-    return-void
+    invoke-interface {v1}, Ljava/util/List;->size()I
 
-    :cond_7
-    invoke-virtual {p1, p3}, Landroid/widget/AdapterView;->getItemAtPosition(I)Ljava/lang/Object;
+    move-result v1
 
-    move-result-object p1
+    if-ge v0, v1, :cond_35
 
-    iget-object p2, p0, Lmpovl/engine/ContentController$5;->val$field:Lmpovl/engine/ContentController$Field;
+    iget-object v1, p0, Lmpovl/engine/ContentController$5;->val$views:Ljava/util/List;
 
-    if-nez p1, :cond_11
+    invoke-interface {v1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
-    const-string p1, ""
+    move-result-object v1
 
-    :cond_11
-    const/4 p3, 0x0
+    check-cast v1, Landroid/view/View;
 
-    invoke-virtual {p2, p1, p3}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
+    iget v2, p0, Lmpovl/engine/ContentController$5;->val$index:I
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$5;->this$0:Lmpovl/engine/ContentController;
+    if-ne v0, v2, :cond_18
 
-    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+    move v2, p1
 
-    return-void
-.end method
+    goto :goto_1a
 
-.method public onNothingSelected(Landroid/widget/AdapterView;)V
-    .registers 2
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "(",
-            "Landroid/widget/AdapterView<",
-            "*>;)V"
-        }
-    .end annotation
+    :cond_18
+    const/16 v2, 0x8
 
+    :goto_1a
+    invoke-virtual {v1, v2}, Landroid/view/View;->setVisibility(I)V
+
+    iget-object v1, p0, Lmpovl/engine/ContentController$5;->val$tabs:Ljava/util/List;
+
+    invoke-interface {v1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/widget/Button;
+
+    iget v2, p0, Lmpovl/engine/ContentController$5;->val$index:I
+
+    if-ne v0, v2, :cond_2c
+
+    const/high16 v2, 0x3f800000    # 1.0f
+
+    goto :goto_2f
+
+    :cond_2c
+    const v2, 0x3f1eb852    # 0.62f
+
+    :goto_2f
+    invoke-virtual {v1, v2}, Landroid/widget/Button;->setAlpha(F)V
+
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_2
+
+    :cond_35
     return-void
 .end method

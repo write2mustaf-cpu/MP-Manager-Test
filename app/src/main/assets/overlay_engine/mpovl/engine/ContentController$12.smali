@@ -19,25 +19,21 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
+.field final synthetic val$cfg:Ljava/util/Map;
+
 .field final synthetic val$field:Lmpovl/engine/ContentController$Field;
-
-.field final synthetic val$input:Ljava/lang/String;
-
-.field final synthetic val$type:Ljava/lang/String;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Ljava/lang/String;Ljava/lang/String;Lmpovl/engine/ContentController$Field;)V
-    .registers 5
+.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
+    .registers 4
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
             0x1010,
-            0x1010,
             0x1010
         }
         names = {
-            null,
             null,
             null,
             null
@@ -52,11 +48,9 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$12;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$12;->val$type:Ljava/lang/String;
+    iput-object p2, p0, Lmpovl/engine/ContentController$12;->val$cfg:Ljava/util/Map;
 
-    iput-object p3, p0, Lmpovl/engine/ContentController$12;->val$input:Ljava/lang/String;
-
-    iput-object p4, p0, Lmpovl/engine/ContentController$12;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p3, p0, Lmpovl/engine/ContentController$12;->val$field:Lmpovl/engine/ContentController$Field;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -66,47 +60,45 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 3
+    .registers 7
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$12;->val$type:Ljava/lang/String;
+    iget-object p1, p0, Lmpovl/engine/ContentController$12;->val$cfg:Ljava/util/Map;
 
-    const-string v0, "date"
+    const-string v0, "step"
 
-    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const-wide/high16 v1, 0x3ff0000000000000L    # 1.0
 
-    move-result p1
+    invoke-static {p1, v0, v1, v2}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
 
-    if-nez p1, :cond_1b
+    move-result-wide v0
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$12;->val$input:Ljava/lang/String;
+    iget-object p1, p0, Lmpovl/engine/ContentController$12;->val$field:Lmpovl/engine/ContentController$Field;
 
-    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    iget-object v2, p0, Lmpovl/engine/ContentController$12;->val$field:Lmpovl/engine/ContentController$Field;
 
-    move-result p1
+    iget-object v2, v2, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
 
-    if-eqz p1, :cond_13
+    const-wide/16 v3, 0x0
 
-    goto :goto_1b
+    invoke-static {v2, v3, v4}, Lmpovl/engine/ContentExpr;->number(Ljava/lang/Object;D)D
 
-    :cond_13
+    move-result-wide v2
+
+    sub-double/2addr v2, v0
+
+    invoke-static {v2, v3}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lmpovl/engine/ContentExpr;->text(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {p1, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
+
     iget-object p1, p0, Lmpovl/engine/ContentController$12;->this$0:Lmpovl/engine/ContentController;
 
-    iget-object v0, p0, Lmpovl/engine/ContentController$12;->val$field:Lmpovl/engine/ContentController$Field;
+    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
 
-    # invokes: Lmpovl/engine/ContentController;->showTime(Lmpovl/engine/ContentController$Field;)V
-    invoke-static {p1, v0}, Lmpovl/engine/ContentController;->access$300(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
-
-    goto :goto_22
-
-    :cond_1b
-    :goto_1b
-    iget-object p1, p0, Lmpovl/engine/ContentController$12;->this$0:Lmpovl/engine/ContentController;
-
-    iget-object v0, p0, Lmpovl/engine/ContentController$12;->val$field:Lmpovl/engine/ContentController$Field;
-
-    # invokes: Lmpovl/engine/ContentController;->showDate(Lmpovl/engine/ContentController$Field;)V
-    invoke-static {p1, v0}, Lmpovl/engine/ContentController;->access$200(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
-
-    :goto_22
     return-void
 .end method

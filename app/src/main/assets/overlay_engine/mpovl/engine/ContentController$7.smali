@@ -2,7 +2,7 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
+.implements Landroid/widget/AdapterView$OnItemSelectedListener;
 
 
 # annotations
@@ -53,33 +53,58 @@
 
 
 # virtual methods
-.method public onCheckedChanged(Landroid/widget/CompoundButton;Z)V
-    .registers 4
+.method public onItemSelected(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
+    .registers 6
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/widget/AdapterView<",
+            "*>;",
+            "Landroid/view/View;",
+            "IJ)V"
+        }
+    .end annotation
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$7;->val$field:Lmpovl/engine/ContentController$Field;
+    iget-object p2, p0, Lmpovl/engine/ContentController$7;->val$field:Lmpovl/engine/ContentController$Field;
 
-    iget-boolean p1, p1, Lmpovl/engine/ContentController$Field;->updating:Z
+    iget-boolean p2, p2, Lmpovl/engine/ContentController$Field;->updating:Z
 
-    if-eqz p1, :cond_7
+    if-eqz p2, :cond_7
 
     return-void
 
     :cond_7
-    iget-object p1, p0, Lmpovl/engine/ContentController$7;->val$field:Lmpovl/engine/ContentController$Field;
+    invoke-virtual {p1, p3}, Landroid/widget/AdapterView;->getItemAtPosition(I)Ljava/lang/Object;
+
+    move-result-object p1
 
     iget-object p2, p0, Lmpovl/engine/ContentController$7;->val$field:Lmpovl/engine/ContentController$Field;
 
-    invoke-virtual {p2}, Lmpovl/engine/ContentController$Field;->checkedCsv()Ljava/lang/String;
+    if-nez p1, :cond_11
 
-    move-result-object p2
+    const-string p1, ""
 
-    const/4 v0, 0x0
+    :cond_11
+    const/4 p3, 0x0
 
-    invoke-virtual {p1, p2, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
+    invoke-virtual {p2, p1, p3}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
 
     iget-object p1, p0, Lmpovl/engine/ContentController$7;->this$0:Lmpovl/engine/ContentController;
 
     invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+
+    return-void
+.end method
+
+.method public onNothingSelected(Landroid/widget/AdapterView;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/widget/AdapterView<",
+            "*>;)V"
+        }
+    .end annotation
 
     return-void
 .end method

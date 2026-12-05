@@ -137,7 +137,8 @@ final class DialogContentEditor {
         menu.getMenu().add(0, 3, 2, "Save as component");
         menu.getMenu().add(0, 4, 3, "Move up");
         menu.getMenu().add(0, 5, 4, "Move down");
-        menu.getMenu().add(0, 6, 5, "Delete page");
+        menu.getMenu().add(0, 6, 5, "Duplicate page");
+        menu.getMenu().add(0, 7, 6, "Delete page");
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: editPage(page, index); break;
@@ -145,7 +146,8 @@ final class DialogContentEditor {
                 case 3: saveComponent(page); break;
                 case 4: move(pages(), index, -1); render.run(); break;
                 case 5: move(pages(), index, 1); render.run(); break;
-                case 6:
+                case 6: duplicatePage(page, index); break;
+                case 7:
                     if (pages().size() > 1) {
                         pages().remove(index);
                         render.run();
@@ -184,8 +186,19 @@ final class DialogContentEditor {
                                   Map<String, Object> page) {
         Map<String, Object> copy = parseMapStrict(MpJson.stringify(element));
         if (copy == null) return;
-        copy.put("id", MpJson.str(copy, "id", "element") + "_copy");
+        copy.put("id", MpJson.str(copy, "id", "element") + "_copy"
+                + System.currentTimeMillis());
         elements(page).add(index + 1, copy);
+        render.run();
+    }
+
+    private void duplicatePage(Map<String, Object> page, int index) {
+        Map<String, Object> copy = parseMapStrict(MpJson.stringify(page));
+        if (copy == null) return;
+        String base = MpJson.str(copy, "id", "page");
+        copy.put("id", base + "_copy" + System.currentTimeMillis());
+        copy.put("title", MpJson.str(copy, "title", "Page") + " copy");
+        pages().add(index + 1, copy);
         render.run();
     }
 
@@ -290,6 +303,8 @@ final class DialogContentEditor {
         DialogUi.Field enable = ui.textField("Enabled if (expression)",
                 MpJson.str(element, "enableIf", ""));
         MaterialSwitch required = ui.switchRow("Required", MpJson.bool(element, "required", false));
+        DialogUi.Field requiredIf = ui.textField("Required if (expression)",
+                MpJson.str(element, "requiredIf", ""));
         MaterialSwitch readOnly = ui.switchRow("Read only", MpJson.bool(element, "readOnly", false));
         form.addView(id.layout);
         form.addView(label.layout);
@@ -301,6 +316,7 @@ final class DialogContentEditor {
         form.addView(visible.layout);
         form.addView(enable.layout);
         form.addView(required);
+        form.addView(requiredIf.layout);
         form.addView(readOnly);
         props.put("id", id);
         props.put("label", label);
@@ -312,6 +328,7 @@ final class DialogContentEditor {
         props.put("visibleIf", visible);
         props.put("enableIf", enable);
         props.put("required", required);
+        props.put("requiredIf", requiredIf);
         props.put("readOnly", readOnly);
     }
 
@@ -379,6 +396,8 @@ final class DialogContentEditor {
             props.put("mask", mask);
         }
         if ("text".equals(type)) {
+            DialogUi.Field textExpr = ui.textField("Text expression",
+                    MpJson.str(element, "textExpr", ""));
             DialogUi.Field size = ui.textField("Text size (sp)", numberText(element.get("size")));
             DialogUi.Field color = ui.textField("Color", MpJson.str(element, "color", ""));
             DialogUi.Dropdown align = ui.dropdown("Align", new String[]{"start", "center", "end"},
@@ -386,12 +405,14 @@ final class DialogContentEditor {
             MaterialSwitch bold = ui.switchRow("Bold", MpJson.bool(element, "bold", false));
             MaterialSwitch italic = ui.switchRow("Italic", MpJson.bool(element, "italic", false));
             MaterialSwitch html = ui.switchRow("HTML", MpJson.bool(element, "html", false));
+            form.addView(textExpr.layout);
             form.addView(size.layout);
             form.addView(color.layout);
             form.addView(align.layout);
             form.addView(bold);
             form.addView(italic);
             form.addView(html);
+            props.put("textExpr", textExpr);
             props.put("size", size);
             props.put("color", color);
             props.put("align", align);
@@ -420,6 +441,10 @@ final class DialogContentEditor {
                     numberText(element.get("radius")));
             DialogUi.Field padding = ui.textField("Padding (dp)",
                     numberText(element.get("padding")));
+            DialogUi.Field strokeWidth = ui.textField("Stroke width",
+                    numberText(element.get("strokeWidth")));
+            DialogUi.Field stroke = ui.textField("Stroke color",
+                    MpJson.str(element, "stroke", ""));
             MaterialSwitch expanded = ui.switchRow("Expanded",
                     MpJson.bool(element, "expanded", true));
             DialogUi.Field children = ui.multilineField("Child elements JSON",
@@ -428,12 +453,16 @@ final class DialogContentEditor {
             form.addView(bg.layout);
             form.addView(radius.layout);
             form.addView(padding.layout);
+            form.addView(strokeWidth.layout);
+            form.addView(stroke.layout);
             form.addView(expanded);
             form.addView(children.layout);
             props.put("title", title);
             props.put("background", bg);
             props.put("radius", radius);
             props.put("padding", padding);
+            props.put("strokeWidth", strokeWidth);
+            props.put("stroke", stroke);
             props.put("expanded", expanded);
             props.put("elements", children);
         }
@@ -442,10 +471,29 @@ final class DialogContentEditor {
                     jsonText(element.get("workflow")));
             DialogUi.Field enabled = ui.textField("Enabled if (expression)",
                     MpJson.str(element, "enabledIf", ""));
+            DialogUi.Field background = ui.textField("Background color",
+                    MpJson.str(element, "background", ""));
+            DialogUi.Field textColor = ui.textField("Text color",
+                    MpJson.str(element, "textColor", ""));
+            DialogUi.Field radius = ui.textField("Corner radius (dp)",
+                    numberText(element.get("radius")));
+            DialogUi.Field textSize = ui.textField("Text size (sp)",
+                    numberText(element.get("textSize")));
+            MaterialSwitch bold = ui.switchRow("Bold", MpJson.bool(element, "bold", false));
             form.addView(workflow.layout);
             form.addView(enabled.layout);
+            form.addView(background.layout);
+            form.addView(textColor.layout);
+            form.addView(radius.layout);
+            form.addView(textSize.layout);
+            form.addView(bold);
             props.put("workflow", workflow);
             props.put("enabledIf", enabled);
+            props.put("background", background);
+            props.put("textColor", textColor);
+            props.put("radius", radius);
+            props.put("textSize", textSize);
+            props.put("bold", bold);
         }
         if ("result".equals(type)) {
             DialogUi.Field expr = ui.textField("Expression", MpJson.str(element, "expr", ""));
@@ -462,22 +510,30 @@ final class DialogContentEditor {
             DialogUi.Field max = ui.textField("Max", numberText(element.get("max")));
             MaterialSwitch indeterminate = ui.switchRow("Indeterminate",
                     MpJson.bool(element, "indeterminate", false));
+            MaterialSwitch showValue = ui.switchRow("Show value",
+                    MpJson.bool(element, "showValue", true));
             form.addView(expr.layout);
             form.addView(max.layout);
             form.addView(indeterminate);
+            form.addView(showValue);
             props.put("expr", expr);
             props.put("max", max);
             props.put("indeterminate", indeterminate);
+            props.put("showValue", showValue);
         }
         if ("table".equals(type)) {
             DialogUi.Field headers = ui.textField("Headers (comma separated)",
                     optionsText(element.get("headers")));
             DialogUi.Field rows = ui.multilineField("Rows JSON",
                     jsonText(element.get("rows")));
+            DialogUi.Field rowsExpr = ui.textField("Rows expression",
+                    MpJson.str(element, "rowsExpr", ""));
             form.addView(headers.layout);
             form.addView(rows.layout);
+            form.addView(rowsExpr.layout);
             props.put("headers", headers);
             props.put("rows", rows);
+            props.put("rowsExpr", rowsExpr);
         }
         if ("tabs".equals(type)) {
             DialogUi.Field tabs = ui.multilineField("Tabs JSON",
@@ -732,7 +788,10 @@ final class DialogContentEditor {
         } else if ("tabs".equals(type)) {
             element.put("tabs", new ArrayList<>());
         } else if ("table".equals(type)) {
-            element.put("headers", "Column A,Column B");
+            List<Object> headers = new ArrayList<>();
+            headers.add("Column A");
+            headers.add("Column B");
+            element.put("headers", headers);
             element.put("rows", new ArrayList<>());
         } else if ("progress".equals(type)) {
             element.put("label", "Progress");
@@ -825,7 +884,8 @@ final class DialogContentEditor {
             if ("min".equals(key) || "max".equals(key) || "step".equals(key)
                     || "size".equals(key) || "height".equals(key) || "radius".equals(key)
                     || "padding".equals(key) || "minLength".equals(key)
-                    || "maxLength".equals(key) || "lines".equals(key)) {
+                    || "maxLength".equals(key) || "lines".equals(key)
+                    || "strokeWidth".equals(key) || "textSize".equals(key)) {
                 try {
                     map.put(key, Double.parseDouble(text));
                     return;

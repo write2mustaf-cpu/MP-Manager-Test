@@ -2,7 +2,7 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
+.implements Landroid/widget/RadioGroup$OnCheckedChangeListener;
 
 
 # annotations
@@ -53,33 +53,39 @@
 
 
 # virtual methods
-.method public onCheckedChanged(Landroid/widget/CompoundButton;Z)V
+.method public onCheckedChanged(Landroid/widget/RadioGroup;I)V
     .registers 4
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$8;->val$field:Lmpovl/engine/ContentController$Field;
+    iget-object v0, p0, Lmpovl/engine/ContentController$8;->val$field:Lmpovl/engine/ContentController$Field;
 
-    iget-boolean p1, p1, Lmpovl/engine/ContentController$Field;->updating:Z
+    iget-boolean v0, v0, Lmpovl/engine/ContentController$Field;->updating:Z
 
-    if-eqz p1, :cond_7
+    if-eqz v0, :cond_7
 
     return-void
 
     :cond_7
-    iget-object p1, p0, Lmpovl/engine/ContentController$8;->val$field:Lmpovl/engine/ContentController$Field;
+    invoke-virtual {p1, p2}, Landroid/widget/RadioGroup;->findViewById(I)Landroid/view/View;
 
-    if-eqz p2, :cond_e
+    move-result-object p1
 
-    const-string p2, "true"
+    iget-object p2, p0, Lmpovl/engine/ContentController$8;->val$field:Lmpovl/engine/ContentController$Field;
 
-    goto :goto_10
+    if-nez p1, :cond_12
 
-    :cond_e
-    const-string p2, "false"
+    const-string p1, ""
 
-    :goto_10
+    goto :goto_16
+
+    :cond_12
+    invoke-virtual {p1}, Landroid/view/View;->getTag()Ljava/lang/Object;
+
+    move-result-object p1
+
+    :goto_16
     const/4 v0, 0x0
 
-    invoke-virtual {p1, p2, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
+    invoke-virtual {p2, p1, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
 
     iget-object p1, p0, Lmpovl/engine/ContentController$8;->this$0:Lmpovl/engine/ContentController;
 

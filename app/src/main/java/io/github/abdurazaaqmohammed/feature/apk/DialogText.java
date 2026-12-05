@@ -71,6 +71,17 @@ final class DialogText {
         AR.put("Default", "الافتراضي");
         AR.put("Enabled if (expression)", "مفعّل إذا (تعبير)");
         AR.put("Required", "إلزامي");
+        AR.put("Required if (expression)", "إلزامي إذا (تعبير)");
+        AR.put("Text expression", "تعبير النص");
+        AR.put("Rows expression", "تعبير الصفوف");
+        AR.put("Show value", "إظهار القيمة");
+        AR.put("Stroke width", "سماكة الحد");
+        AR.put("Stroke color", "لون الحد");
+        AR.put("Text color", "لون النص");
+        AR.put("Back", "السابق");
+        AR.put("Next", "التالي");
+        AR.put("Page", "صفحة");
+        AR.put("Navigation", "التنقل");
         AR.put("Read only", "للقراءة فقط");
         AR.put("Input type", "نوع الإدخال");
         AR.put("Options (comma separated)", "الخيارات (مفصولة بفواصل)");

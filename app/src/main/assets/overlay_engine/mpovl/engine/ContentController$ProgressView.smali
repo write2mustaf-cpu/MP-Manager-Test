@@ -29,10 +29,12 @@
 
 .field final max:I
 
+.field final value:Landroid/widget/TextView;
+
 
 # direct methods
-.method constructor <init>(Ljava/util/Map;Landroid/widget/ProgressBar;I)V
-    .registers 4
+.method constructor <init>(Ljava/util/Map;Landroid/widget/ProgressBar;ILandroid/widget/TextView;)V
+    .registers 5
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -41,7 +43,9 @@
             "Ljava/lang/Object;",
             ">;",
             "Landroid/widget/ProgressBar;",
-            "I)V"
+            "I",
+            "Landroid/widget/TextView;",
+            ")V"
         }
     .end annotation
 
@@ -52,6 +56,8 @@
     iput-object p2, p0, Lmpovl/engine/ContentController$ProgressView;->bar:Landroid/widget/ProgressBar;
 
     iput p3, p0, Lmpovl/engine/ContentController$ProgressView;->max:I
+
+    iput-object p4, p0, Lmpovl/engine/ContentController$ProgressView;->value:Landroid/widget/TextView;
 
     return-void
 .end method
