@@ -1629,6 +1629,8 @@ Strings are sent to the external service you configured.</string>
     <string name="animation_colors">Animation colors (tap to change, long press to remove)</string>
     <string name="animation_speed_ms">Animation speed ms</string>
     <string name="title_color">Title Color</string>
+    <string name="message_color">Message Color</string>
+    <string name="button_color">Button Text Color</string>
     <string name="cancelable">Cancelable</string>
     <string name="add_don_t_show_again_option">Add \'Don\'t show again\' option</string>
     <string name="show_mode">Display behavior</string>
@@ -1783,8 +1785,15 @@ Strings are sent to the external service you configured.</string>
     <string name="overlay_action_email">Send email</string>
     <string name="overlay_action_call">Call number</string>
     <string name="overlay_action_sms">Send SMS</string>
+    <string name="overlay_action_copy">Copy text</string>
+    <string name="overlay_action_share">Share text</string>
     <string name="overlay_action_target">URL, address, or phone number</string>
+    <string name="overlay_action_target_url">URL</string>
+    <string name="overlay_action_target_email">Email address</string>
+    <string name="overlay_action_target_phone">Phone number</string>
+    <string name="overlay_action_target_text">Text to copy or share</string>
     <string name="overlay_invalid_target">Enter a valid URL, address, or phone number.</string>
+    <string name="overlay_invalid_text">Enter text to copy or share.</string>
     <string name="url_for_open_url">URL (for Open URL)</string>
     <string name="tap_action">Tap action</string>
     <string name="text_html_allowed">Text (HTML allowed)</string>

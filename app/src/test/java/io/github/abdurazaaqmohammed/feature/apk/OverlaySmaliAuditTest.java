@@ -208,6 +208,24 @@ public class OverlaySmaliAuditTest {
     }
 
     @Test
+    public void interactiveContentDialog() {
+        OverlayInjectorUtil.DialogOptions o = new OverlayInjectorUtil.DialogOptions();
+        o.title = "Form";
+        o.message = "Fill it";
+        o.positive = "Save";
+        o.content = "{\"version\":2,\"pages\":[{\"id\":\"p1\",\"title\":\"Main\","
+                + "\"elements\":[{\"type\":\"field\",\"id\":\"name\",\"label\":\"Name\","
+                + "\"required\":true},{\"type\":\"result\",\"expr\":\"len(name)\"}]}]}";
+        String smali = OverlayInjectorUtil.dialogHelperSmali(
+                CLS, o, null, null, null, null, null, new HashMap<>(), null);
+        auditMethod(smali, "interactiveContentDialog");
+        assertTrue(smali, smali.contains("MpDialogEngine;->content"));
+        assertTrue(smali, smali.contains("AlertDialog$Builder;->setView"));
+        String config = OverlayInjectorUtil.dialogEngineConfig(o);
+        assertTrue(config, config.contains("\"content\":"));
+    }
+
+    @Test
     public void waveRgbBorder() {
         OverlayInjectorUtil.DialogOptions o = new OverlayInjectorUtil.DialogOptions();
         o.title = "T";
@@ -382,6 +400,48 @@ public class OverlaySmaliAuditTest {
         assertTrue(viewListener.contains("android.intent.action.SENDTO"));
         auditMethod(dialogListener, "urlListenerActions");
         auditMethod(viewListener, "urlViewListenerActions");
+    }
+
+    @Test
+    public void dialogCopyAndShareButtonActions() {
+        assertEquals("mpcopy:Hello ? world #1",
+                OverlayInjectorUtil.normalizeActionTarget("copy", "  Hello ? world #1  "));
+        assertEquals("mpcopy:Hello ? world #1",
+                OverlayInjectorUtil.normalizeActionTarget("copy", "mpcopy:Hello ? world #1"));
+        assertEquals("mpshare:https://example.com/a?b=c#d",
+                OverlayInjectorUtil.normalizeActionTarget("share", "https://example.com/a?b=c#d"));
+        assertEquals("copy", OverlayInjectorUtil.actionForTarget("mpcopy:Anything"));
+        assertEquals("share", OverlayInjectorUtil.actionForTarget("mpshare:Anything"));
+
+        try {
+            OverlayInjectorUtil.normalizeActionTarget("copy", "   ");
+            fail("Empty copy text must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("text"));
+        }
+
+        String dialogListener = OverlayInjectorUtil.urlListenerSmali(URL);
+        String viewListener = OverlayInjectorUtil.urlViewListenerSmali(URLVIEW);
+        for (String listener : new String[]{dialogListener, viewListener}) {
+            assertTrue(listener, listener.contains("mpcopy:"));
+            assertTrue(listener, listener.contains("ClipboardManager;->setPrimaryClip"));
+            assertTrue(listener, listener.contains("mpshare:"));
+            assertTrue(listener, listener.contains("Intent;->createChooser"));
+            auditMethod(listener, "copyShareListener");
+        }
+
+        OverlayInjectorUtil.DialogOptions o = new OverlayInjectorUtil.DialogOptions();
+        o.title = "T";
+        o.message = "M";
+        o.positive = "Copy";
+        o.positiveUrl = "mpcopy:Hello ? world #1";
+        o.negative = "Share";
+        o.negativeUrl = "mpshare:https://example.com/a?b=c#d";
+        String smali = OverlayInjectorUtil.dialogHelperSmali(
+                CLS, o, URL, null, null, null, null, new HashMap<>(), null);
+        assertTrue(smali, smali.contains("mpcopy:Hello ? world #1"));
+        assertTrue(smali, smali.contains("mpshare:https://example.com/a?b=c#d"));
+        auditMethod(smali, "copyShareDialog");
     }
 
     @Test

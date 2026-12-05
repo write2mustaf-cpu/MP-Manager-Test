@@ -19,6 +19,8 @@ import com.android.tools.smali.dexlib2.iface.MultiDexContainer;
 import com.android.tools.smali.dexlib2.DexFileFactory;
 import com.reandroid.apk.APKLogger;
 
+import mpovl.engine.MpJson;
+
 import net.lingala.zip4j.ZipFile;
 import net.lingala.zip4j.model.FileHeader;
 
@@ -136,6 +138,26 @@ public class OverlayInjectorUtil {
         public int countdownSeconds = 3;
         public String hookMethod = "onCreate";
         public boolean protectCode;
+        public String positiveWorkflow;
+        public String negativeWorkflow;
+        public String neutralWorkflow;
+        public String shownWorkflow;
+        public String dismissedWorkflow;
+        public String initialVars;
+        public String content;
+        public float titleSizeSp;
+        public float msgSizeSp;
+        public float btnSizeSp;
+        public int titleGravity = -1;
+        public int msgGravity = -1;
+        public boolean titleBold;
+        public boolean msgBold;
+        public boolean btnAllCaps;
+        public float dimAmount = -1f;
+        public int dialogGravity = -1;
+        public int dialogWidthDp;
+        public int dialogHeightDp;
+        public String iconBase64;
     }
 
     public static AdvWidget copyWidget(AdvWidget w) {
@@ -167,6 +189,18 @@ public class OverlayInjectorUtil {
     }
 
     static String normalizeActionTarget(String action, String value) {
+        if ("copy".equals(action) || "share".equals(action)) {
+            String text = value == null ? "" : value.trim();
+            if (text.regionMatches(true, 0, "mpcopy:", 0, 7)) {
+                text = text.substring(7).trim();
+            } else if (text.regionMatches(true, 0, "mpshare:", 0, 8)) {
+                text = text.substring(8).trim();
+            }
+            if (text.isEmpty()) {
+                throw new IllegalArgumentException("Enter text to copy or share");
+            }
+            return ("copy".equals(action) ? "mpcopy:" : "mpshare:") + text;
+        }
         String target = value == null ? "" : value.trim();
         if (target.isEmpty() || target.matches(".*[\\s\\p{Cntrl}].*")) {
             throw new IllegalArgumentException("Enter a valid URL, address, or phone number");
@@ -219,9 +253,12 @@ public class OverlayInjectorUtil {
 
     static String actionForTarget(String target) {
         if (target == null || target.trim().isEmpty()) return "dismiss";
+        String trimmed = target.trim();
+        if (trimmed.regionMatches(true, 0, "mpcopy:", 0, 7)) return "copy";
+        if (trimmed.regionMatches(true, 0, "mpshare:", 0, 8)) return "share";
         String scheme;
         try {
-            scheme = new URI(target.trim()).getScheme();
+            scheme = new URI(trimmed).getScheme();
         } catch (URISyntaxException e) {
             return "open_url";
         }
@@ -302,6 +339,7 @@ public class OverlayInjectorUtil {
                 }
                 BaksmaliOptions baksmaliOptions =
                         FastDexPatch.defaultBaksmaliOptions();
+                boolean engineEmitted = false;
                 for (String entry : targetEntries) {
                     byte[] origBytes = FastDexPatch.readDexBytes(inputApk, entry);
                     DexBackedDexFile dex =
@@ -329,6 +367,10 @@ public class OverlayInjectorUtil {
                         }
                     }
                     if (!changed) continue;
+                    if (!engineEmitted && (hasWorkflow(dialog) || hasStyle(dialog))) {
+                        emitEngineSmali(context, patchDir, logger, touched);
+                        engineEmitted = true;
+                    }
                     File miniDex = FastDexPatch.assembleMiniDex(context, patchDir, api, logger);
                     byte[] merged = FastDexPatch.mergeDex(dex, miniDex, api);
                     // entry can contain '/' (assets/lspatch/*.dex) - flatten
@@ -754,12 +796,14 @@ public class OverlayInjectorUtil {
         if (opts.animBorder && borderDp <= 0) borderDp = 2f;
         boolean useWave = opts.animBorder && borderDp > 0 && waveRgb != null;
         boolean useAnim = !useWave && opts.animBorder && blinkListener != null && borderDp > 0;
-        boolean useVideo = hasVideo(opts) && videoHelper != null;
-        boolean useImage = !useVideo && opts.imageBase64 != null && !opts.imageBase64.isEmpty();
-        boolean useAdvanced = opts.advanced && opts.widgets != null && !opts.widgets.isEmpty();
-        boolean useCountdown = !useAdvanced && opts.countdown && opts.countdownSeconds > 0 && countdownHelper != null;
+        boolean useContent = hasContent(opts);
+        boolean useVideo = !useContent && hasVideo(opts) && videoHelper != null;
+        boolean useImage = !useContent && !useVideo && opts.imageBase64 != null && !opts.imageBase64.isEmpty();
+        boolean useAdvanced = !useContent && opts.advanced && opts.widgets != null && !opts.widgets.isEmpty();
+        boolean useCountdown = !useContent && !useAdvanced && opts.countdown && opts.countdownSeconds > 0 && countdownHelper != null;
         boolean useDlgFont = needsFontWalk(opts);
         boolean useDrag = opts.draggable && dragListener != null;
+        String engineConfig = dialogEngineConfig(opts);
         StringBuilder sb = new StringBuilder();
         if (ps != null) {
             sb.append(".method public static ").append(helperMethodName).append("(Landroid/content/Context;)V\n");
@@ -895,16 +939,24 @@ public class OverlayInjectorUtil {
             sb.append("    invoke-virtual {v0, v2}, Landroid/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroid/app/AlertDialog$Builder;\n");
             sb.append("    move-result-object v0\n");
         }
-        sb.append("    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;\n");
-        boolean resultTaken = false;
-        if (useAdvanced && dismissListener != null) {
+        if (useContent) {
+            sb.append(loadStringSmali(ps, engineConfig, 1, 2));
+            sb.append("    invoke-static {p0, v1}, Lmpovl/engine/MpDialogEngine;->content(Landroid/content/Context;Ljava/lang/String;)Landroid/view/View;\n");
+            sb.append("    move-result-object v2\n");
+            sb.append("    if-eqz v2, :mp_content_skip\n");
+            sb.append("    invoke-virtual {v0, v2}, Landroid/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroid/app/AlertDialog$Builder;\n");
             sb.append("    move-result-object v0\n");
+            sb.append("    :mp_content_skip\n");
+        }
+        sb.append("    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;\n");
+        sb.append("    move-result-object v0\n");
+        if (engineConfig != null) {
+            sb.append(loadStringSmali(ps, engineConfig, 1, 2));
+            sb.append("    invoke-static {p0, v0, v1}, Lmpovl/engine/MpDialogEngine;->attach(Landroid/content/Context;Landroid/app/AlertDialog;Ljava/lang/String;)V\n");
+        }
+        if (useAdvanced && dismissListener != null) {
             sb.append("    move-object v5, v0\n");
             sb.append("    sput-object v5, ").append(dismissListener).append("->dlg:Landroid/content/DialogInterface;\n");
-            resultTaken = true;
-        }
-        if ((useDlgFont || useBg || useDrag || useCountdown) && !resultTaken) {
-            sb.append("    move-result-object v0\n");
         }
         if (useCountdown) {
             sb.append("    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;\n");
@@ -1142,15 +1194,56 @@ public class OverlayInjectorUtil {
                 + ".end method\n"
                 + "\n"
                 + ".method public onClick(Landroid/content/DialogInterface;I)V\n"
-                + "    .locals 5\n"
+                + "    .locals 8\n"
                 + "    iget-object v0, p0, " + listenerType + "->ctx:Landroid/content/Context;\n"
                 + "    iget-object v1, p0, " + listenerType + "->url:Ljava/lang/String;\n"
+                + actionShortcutSmali()
                 + "    invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n"
                 + "    move-result-object v1\n"
                 + uriIntentSmali()
                 + "    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V\n"
                 + "    return-void\n"
                 + ".end method\n";
+    }
+
+    private static String actionShortcutSmali() {
+        return "    const-string v4, \"mpcopy:\"\n"
+                + "    invoke-virtual {v1, v4}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z\n"
+                + "    move-result v4\n"
+                + "    if-eqz v4, :mp_url_not_copy\n"
+                + "    const/4 v4, 0x7\n"
+                + "    invoke-virtual {v1, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;\n"
+                + "    move-result-object v4\n"
+                + "    const-string v5, \"clipboard\"\n"
+                + "    invoke-virtual {v0, v5}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;\n"
+                + "    move-result-object v5\n"
+                + "    check-cast v5, Landroid/content/ClipboardManager;\n"
+                + "    const-string v6, \"MP Manager\"\n"
+                + "    invoke-static {v6, v4}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;\n"
+                + "    move-result-object v4\n"
+                + "    invoke-virtual {v5, v4}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V\n"
+                + "    return-void\n"
+                + "    :mp_url_not_copy\n"
+                + "    const-string v4, \"mpshare:\"\n"
+                + "    invoke-virtual {v1, v4}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z\n"
+                + "    move-result v4\n"
+                + "    if-eqz v4, :mp_url_not_share\n"
+                + "    const/16 v4, 0x8\n"
+                + "    invoke-virtual {v1, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;\n"
+                + "    move-result-object v4\n"
+                + "    new-instance v5, Landroid/content/Intent;\n"
+                + "    const-string v6, \"android.intent.action.SEND\"\n"
+                + "    invoke-direct {v5, v6}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V\n"
+                + "    const-string v6, \"text/plain\"\n"
+                + "    invoke-virtual {v5, v6}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;\n"
+                + "    const-string v6, \"android.intent.extra.TEXT\"\n"
+                + "    invoke-virtual {v5, v6, v4}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/CharSequence;)Landroid/content/Intent;\n"
+                + "    const/4 v6, 0x0\n"
+                + "    invoke-static {v5, v6}, Landroid/content/Intent;->createChooser(Landroid/content/Intent;Ljava/lang/CharSequence;)Landroid/content/Intent;\n"
+                + "    move-result-object v5\n"
+                + "    invoke-virtual {v0, v5}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V\n"
+                + "    return-void\n"
+                + "    :mp_url_not_share\n";
     }
 
     private static String uriIntentSmali() {
@@ -1212,9 +1305,10 @@ public class OverlayInjectorUtil {
                 + ".end method\n"
                 + "\n"
                 + ".method public onClick(Landroid/view/View;)V\n"
-                + "    .locals 5\n"
+                + "    .locals 8\n"
                 + "    iget-object v0, p0, " + listenerType + "->ctx:Landroid/content/Context;\n"
                 + "    iget-object v1, p0, " + listenerType + "->url:Ljava/lang/String;\n"
+                + actionShortcutSmali()
                 + "    invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n"
                 + "    move-result-object v1\n"
                 + uriIntentSmali()
@@ -2559,6 +2653,147 @@ public class OverlayInjectorUtil {
 
     private static boolean hasUrl(DialogOptions opts) {
         return notEmpty(opts.positiveUrl) || notEmpty(opts.negativeUrl) || notEmpty(opts.neutralUrl);
+    }
+
+    static boolean hasContent(DialogOptions opts) {
+        return opts != null && isJsonObject(opts.content);
+    }
+
+    static boolean hasWorkflow(DialogOptions opts) {
+        return opts != null && (isJsonObject(opts.positiveWorkflow)
+                || isJsonObject(opts.negativeWorkflow) || isJsonObject(opts.neutralWorkflow)
+                || isJsonObject(opts.shownWorkflow) || isJsonObject(opts.dismissedWorkflow));
+    }
+
+    static String dialogEngineConfig(DialogOptions opts) {
+        if (opts == null) return null;
+        boolean hasFlow = hasWorkflow(opts);
+        boolean hasLook = hasStyle(opts);
+        boolean hasContent = hasContent(opts);
+        if (!hasFlow && !hasLook && !hasContent) return null;
+        StringBuilder sb = new StringBuilder(1024);
+        sb.append("{\"vars\":");
+        String vars = opts.initialVars == null ? "" : opts.initialVars.trim();
+        sb.append(isJsonObject(vars) ? vars : "{}");
+        sb.append(",\"buttons\":{");
+        boolean first = true;
+        first = appendWorkflow(sb, first, "positive", opts.positiveWorkflow);
+        first = appendWorkflow(sb, first, "negative", opts.negativeWorkflow);
+        first = appendWorkflow(sb, first, "neutral", opts.neutralWorkflow);
+        if (hasContent && !isJsonObject(opts.positiveWorkflow)) {
+            if (!first) sb.append(',');
+            sb.append("\"positive\":{}");
+        }
+        sb.append("},\"events\":{");
+        first = true;
+        first = appendWorkflow(sb, first, "shown", opts.shownWorkflow);
+        appendWorkflow(sb, first, "dismissed", opts.dismissedWorkflow);
+        sb.append("},\"style\":{");
+        appendStyle(sb, opts);
+        sb.append("}");
+        if (hasContent) {
+            sb.append(",\"content\":").append(opts.content.trim());
+        }
+        sb.append("}");
+        return sb.toString();
+    }
+
+    static boolean hasStyle(DialogOptions opts) {
+        return opts != null && (opts.titleSizeSp > 0 || opts.msgSizeSp > 0 || opts.btnSizeSp > 0
+                || opts.titleGravity >= 0 || opts.msgGravity >= 0
+                || opts.titleBold || opts.msgBold || opts.btnAllCaps
+                || opts.dimAmount >= 0 || opts.dialogGravity >= 0
+                || opts.dialogWidthDp > 0 || opts.dialogHeightDp > 0
+                || notEmpty(opts.iconBase64));
+    }
+
+    private static void appendStyle(StringBuilder sb, DialogOptions opts) {
+        boolean first = true;
+        first = appendNum(sb, first, "titleSize", opts.titleSizeSp, 0);
+        first = appendNum(sb, first, "msgSize", opts.msgSizeSp, 0);
+        first = appendNum(sb, first, "btnSize", opts.btnSizeSp, 0);
+        first = appendNum(sb, first, "titleGravity", opts.titleGravity, -1);
+        first = appendNum(sb, first, "msgGravity", opts.msgGravity, -1);
+        first = appendNum(sb, first, "dim", opts.dimAmount, -1);
+        first = appendNum(sb, first, "gravity", opts.dialogGravity, -1);
+        first = appendNum(sb, first, "widthDp", opts.dialogWidthDp, 0);
+        first = appendNum(sb, first, "heightDp", opts.dialogHeightDp, 0);
+        first = appendBool(sb, first, "titleBold", opts.titleBold);
+        first = appendBool(sb, first, "msgBold", opts.msgBold);
+        first = appendBool(sb, first, "btnAllCaps", opts.btnAllCaps);
+        appendStr(sb, first, "icon", opts.iconBase64);
+    }
+
+    private static boolean appendNum(StringBuilder sb, boolean first, String name, double value,
+                                     double min) {
+        if (value <= min) return first;
+        if (!first) sb.append(',');
+        sb.append('"').append(name).append("\":").append(value);
+        return false;
+    }
+
+    private static boolean appendBool(StringBuilder sb, boolean first, String name, boolean value) {
+        if (!value) return first;
+        if (!first) sb.append(',');
+        sb.append('"').append(name).append("\":true");
+        return false;
+    }
+
+    private static boolean appendStr(StringBuilder sb, boolean first, String name, String value) {
+        if (value == null || value.isEmpty()) return first;
+        if (!first) sb.append(',');
+        sb.append('"').append(name).append("\":\"").append(value.replace("\\", "\\\\")
+                .replace("\"", "\\\"")).append('"');
+        return false;
+    }
+
+    private static boolean appendWorkflow(StringBuilder sb, boolean first, String name, String workflow) {
+        if (workflow == null || workflow.trim().isEmpty()) return first;
+        String value = workflow.trim();
+        if (!isJsonObject(value)) return first;
+        if (!first) sb.append(',');
+        sb.append('"').append(name).append("\":{\"workflow\":").append(value).append('}');
+        return false;
+    }
+
+    private static boolean isJsonObject(String value) {
+        if (value == null || value.trim().isEmpty()) return false;
+        try {
+            return MpJson.obj(MpJson.parse(value)) != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void emitEngineSmali(Context context, File patchDir, APKLogger logger,
+                                        List<File> touched) throws IOException {
+        String[] names = context.getAssets().list("overlay_engine/mpovl/engine");
+        if (names == null || names.length == 0) {
+            throw new IOException("Workflow engine assets are missing from this build");
+        }
+        File outDir = new File(patchDir, "mpovl/engine");
+        if (!outDir.isDirectory() && !outDir.mkdirs()) {
+            throw new IOException("Cannot create " + outDir);
+        }
+        for (String name : names) {
+            if (!name.endsWith(".smali")) continue;
+            File out = new File(outDir, name);
+            InputStream in = context.getAssets().open("overlay_engine/mpovl/engine/" + name);
+            try {
+                FileOutputStream fos = new FileOutputStream(out);
+                try {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) fos.write(buffer, 0, read);
+                } finally {
+                    fos.close();
+                }
+            } finally {
+                in.close();
+            }
+            if (touched != null) touched.add(out);
+        }
+        if (logger != null) logger.logMessage("Workflow engine injected");
     }
 
     private static boolean hasAdvButtonUrl(DialogOptions opts) {

@@ -7,4 +7,15 @@
     <dimen name="mp_content_padding">16dp</dimen>
     <dimen name="mp_toolbar_height">56dp</dimen>
     <dimen name="mp_elevation">4dp</dimen>
+    <dimen name="dialog_space_field">12dp</dimen>
+    <dimen name="dialog_space_switch">8dp</dimen>
+    <dimen name="dialog_space_section">12dp</dimen>
+    <dimen name="dialog_section_padding">16dp</dimen>
+    <dimen name="dialog_window_margin">16dp</dimen>
+    <dimen name="dialog_field_min_height">56dp</dimen>
+    <dimen name="dialog_multiline_min_height">96dp</dimen>
+    <dimen name="dialog_button_min_height">48dp</dimen>
+    <dimen name="dialog_content_bottom_padding">24dp</dimen>
+    <dimen name="dialog_corner_radius">28dp</dimen>
+    <dimen name="dialog_max_width">560dp</dimen>
 </resources>

@@ -298,6 +298,13 @@ public class ApkOverlayTools {
         MaterialSwitch dlgB64;
         LinearLayout toastSection;
         LinearLayout dialogSection;
+        DialogWorkflowConfig workflow;
+        DialogStyleConfig style;
+        DialogContentConfig content;
+        MaterialButton workflowBtn;
+        MaterialButton styleBtn;
+        MaterialButton contentBtn;
+        TextView workflowSummary;
         LinearLayout posBox;
         LinearLayout negBox;
         LinearLayout neuBox;
@@ -318,6 +325,11 @@ public class ApkOverlayTools {
         Runnable renderAnimChips;
         MaterialButton titleColorBtn;
         TextInputEditText titleColorHex;
+        MaterialButton msgColorBtn;
+        TextInputEditText msgColorHex;
+        MaterialButton btnColorBtn;
+        TextInputEditText btnColorHex;
+        LinearLayout dlgPreviewButtons;
         MaterialSwitch rainbowSwitch;
         View animBox;
         MaterialButton dlgFontBtn;
@@ -342,6 +354,8 @@ public class ApkOverlayTools {
         boolean animOn;
         int animMs = 500;
         int titleC;
+        int msgC;
+        int btnC;
         MaterialAutoCompleteTextView hookMethodTv;
         MaterialSwitch protectCodeSwitch;
     }
@@ -387,6 +401,47 @@ public class ApkOverlayTools {
         f.protectCodeSwitch = view.findViewById(R.id.overlayProtectCode);
         f.toastSection = view.findViewById(R.id.overlayToastSection);
         f.dialogSection = view.findViewById(R.id.overlayDialogSection);
+        f.workflow = new DialogWorkflowConfig();
+        f.style = new DialogStyleConfig();
+        f.content = new DialogContentConfig();
+        DialogUi dialogUi = new DialogUi(context);
+        f.workflowBtn = dialogUi.secondary("Workflows", v -> DialogWorkflowEditor.show(context,
+                f.workflow, () -> refreshWorkflowUi(f)));
+        f.styleBtn = dialogUi.secondary("Appearance", v -> DialogStyleEditor.show(context,
+                f.style, () -> overlayImageBase64, () -> refreshWorkflowUi(f)));
+        f.contentBtn = dialogUi.secondary("Content", v -> DialogContentEditor.show(context,
+                f.content, () -> refreshWorkflowUi(f)));
+        MaterialButton previewBtn = dialogUi.secondary("Preview",
+                v -> DialogStylePreview.show(context, f.style, () -> overlayImageBase64,
+                        textOf(f.titleInput), textOf(f.msgInput), textOf(f.posInput),
+                        textOf(f.negInput), textOf(f.neuInput)));
+        f.workflowSummary = dialogUi.caption("No workflows yet");
+        f.workflowSummary.setPadding(0, dp(4), 0, dp(8));
+        if (f.dialogSection != null) {
+            LinearLayout studio = dialogUi.column();
+            studio.setPadding(0, 0, 0, dp(2));
+            LinearLayout.LayoutParams full = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            full.topMargin = dp(4);
+            studio.addView(f.workflowBtn, full);
+            studio.addView(f.styleBtn, new LinearLayout.LayoutParams(full));
+            studio.addView(f.contentBtn, new LinearLayout.LayoutParams(full));
+            studio.addView(previewBtn, new LinearLayout.LayoutParams(full));
+            TextView studioTitle = dialogUi.title("Dialog studio");
+            studioTitle.setPadding(0, 0, 0, dp(2));
+            TextView studioHint = dialogUi.caption(
+                    "Content builds interactive fields and pages; Workflows run on tap; Appearance controls size, color and position.");
+            studioHint.setPadding(0, 0, 0, dp(4));
+            LinearLayout.LayoutParams wrap = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            f.dialogSection.addView(studioTitle, 0, wrap);
+            f.dialogSection.addView(studioHint, 1, new LinearLayout.LayoutParams(wrap));
+            f.dialogSection.addView(studio, 2, new LinearLayout.LayoutParams(wrap));
+            f.dialogSection.addView(f.workflowSummary, 3, new LinearLayout.LayoutParams(wrap));
+        }
+        refreshWorkflowUi(f);
         f.posBox = view.findViewById(R.id.overlayPosBox);
         f.negBox = view.findViewById(R.id.overlayNegBox);
         f.neuBox = view.findViewById(R.id.overlayNeuBox);
@@ -404,6 +459,11 @@ public class ApkOverlayTools {
         f.animColorsRow = view.findViewById(R.id.overlayAnimColorsRow);
         f.titleColorBtn = view.findViewById(R.id.overlayTitleColorBtn);
         f.titleColorHex = view.findViewById(R.id.overlayTitleColorHex);
+        f.msgColorBtn = view.findViewById(R.id.overlayMsgColorBtn);
+        f.msgColorHex = view.findViewById(R.id.overlayMsgColorHex);
+        f.btnColorBtn = view.findViewById(R.id.overlayBtnColorBtn);
+        f.btnColorHex = view.findViewById(R.id.overlayBtnColorHex);
+        f.dlgPreviewButtons = view.findViewById(R.id.overlayDlgPreviewButtons);
         f.rainbowSwitch = view.findViewById(R.id.overlayRainbowSwitch);
         f.animBox = view.findViewById(R.id.overlayAnimBox);
         f.dlgFontBtn = view.findViewById(R.id.overlayDlgFontBtn);
@@ -472,6 +532,9 @@ public class ApkOverlayTools {
         dlg.neutralUrl = f.neuBox.getVisibility() == View.VISIBLE ? actionUrl(f.neuAction, f.neuUrl, badUrl) : null;
         if (badUrl[0]) return null;
         dlg.cancelable = f.cancelSwitch.isChecked();
+        if (f.workflow != null) f.workflow.applyTo(dlg);
+        if (f.style != null) f.style.applyTo(dlg);
+        if (f.content != null) f.content.applyTo(dlg);
         dlg.countdown = f.countdownSwitch != null && f.countdownSwitch.isChecked();
         dlg.countdownSeconds = Math.max(1, Math.min(300, parseIntSafe(textOf(f.countdownSecInput), 3)));
         applyBehaviorToOptions(f, dlg);
@@ -499,7 +562,8 @@ public class ApkOverlayTools {
         dlg.dlgFont = f.dlgFont;
         dlg.dlgFontPath = f.dlgFontPath;
         boolean hasMedia = (dlg.imageBase64 != null && !dlg.imageBase64.isEmpty())
-                || (dlg.videoPath != null && !dlg.videoPath.isEmpty());
+                || (dlg.videoPath != null && !dlg.videoPath.isEmpty())
+                || OverlayInjectorUtil.hasContent(dlg);
         if (dlg.message.isEmpty() && dlg.title.isEmpty() && !hasMedia) {
             Extensions.showMessage(context, "Enter a title or message");
             return null;
@@ -533,7 +597,8 @@ public class ApkOverlayTools {
                     try {
                         copy.url = OverlayInjectorUtil.normalizeActionTarget(action, copy.url);
                     } catch (IllegalArgumentException e) {
-                        Extensions.showMessage(context, R.string.overlay_invalid_target);
+                        Extensions.showMessage(context, "copy".equals(action) || "share".equals(action)
+                                ? R.string.overlay_invalid_text : R.string.overlay_invalid_target);
                         return null;
                     }
                 }
@@ -548,6 +613,9 @@ public class ApkOverlayTools {
         dlg.dlgFont = f.advFont;
         dlg.dlgFontPath = f.advFontPath;
         dlg.cancelable = f.cancelSwitch.isChecked();
+        if (f.workflow != null) f.workflow.applyTo(dlg);
+        if (f.style != null) f.style.applyTo(dlg);
+        if (f.content != null) f.content.applyTo(dlg);
         boolean hasButton = false;
         for (OverlayInjectorUtil.AdvWidget w : dlg.widgets) {
             if (w != null && "button".equals(w.kind)) {
@@ -586,6 +654,8 @@ public class ApkOverlayTools {
         }
         dlg.rainbowAnim = f.rainbowSwitch != null && f.rainbowSwitch.isChecked();
         dlg.animSpeedMs = Math.max(100, parseIntSafe(textOf(f.speedInput), 2500));
+        dlg.msgColor = f.msgC;
+        dlg.btnColor = f.btnC;
     }
 
     private void applyAdvanced(OverlayForm f, List<OverlayInjectorUtil.AdvWidget> widgets,
@@ -671,6 +741,14 @@ public class ApkOverlayTools {
         if (f.titleColorHex != null) {
             f.titleColorHex.setText(o.titleColor == 0 ? "" : String.format("#%08X", o.titleColor));
         }
+        f.msgC = o.msgColor;
+        if (f.msgColorHex != null) {
+            f.msgColorHex.setText(o.msgColor == 0 ? "" : String.format("#%08X", o.msgColor));
+        }
+        f.btnC = o.btnColor;
+        if (f.btnColorHex != null) {
+            f.btnColorHex.setText(o.btnColor == 0 ? "" : String.format("#%08X", o.btnColor));
+        }
         f.dlgFont = o.dlgFont == null ? "" : o.dlgFont;
         f.dlgFontPath = o.dlgFontPath == null ? "" : o.dlgFontPath;
         f.radiusDp = o.cornerRadiusDp;
@@ -684,11 +762,49 @@ public class ApkOverlayTools {
                         ? context.rss.getString(R.string.media_picture)
                         : context.rss.getString(R.string.media_none);
         if (f.mediaTv != null) f.mediaTv.setText(mediaLabel, false);
+        if (f.workflow == null) f.workflow = new DialogWorkflowConfig();
+        f.workflow.copyFrom(o);
+        if (f.style == null) f.style = new DialogStyleConfig();
+        f.style.copyFrom(o);
+        if (f.content == null) f.content = new DialogContentConfig();
+        f.content.copyFrom(o);
+        refreshWorkflowUi(f);
         refreshStyleLabels(f);
         refreshFontLabels(f);
         syncMediaUi(f);
         updatePreviewImage(f);
         syncUrlBoxes(f);
+    }
+
+    private void refreshWorkflowUi(OverlayForm f) {
+        if (f == null) return;
+        int total = 0;
+        int active = 0;
+        if (f.workflow != null) {
+            String[] slots = {f.workflow.positive, f.workflow.negative, f.workflow.neutral,
+                    f.workflow.shown, f.workflow.dismissed};
+            for (String slot : slots) {
+                int count = f.workflow.stepCount(slot);
+                if (count > 0) {
+                    total += count;
+                    active++;
+                }
+            }
+        }
+        if (f.workflowSummary != null) {
+            f.workflowSummary.setText(DialogText.workflowsSummary(context, active, total));
+        }
+        if (f.workflowBtn != null) {
+            f.workflowBtn.setText(DialogText.workflowsButton(context, total));
+        }
+        if (f.styleBtn != null) {
+            f.styleBtn.setText(DialogText.appearanceButton(context,
+                    f.style != null && !f.style.isEmpty()));
+        }
+        if (f.contentBtn != null) {
+            f.contentBtn.setText(DialogText.contentButton(context,
+                    f.content != null && !f.content.isEmpty()));
+        }
     }
 
     private void setupButtonBox(LinearLayout box, int addBtnId, TextInputEditText textInput,
@@ -700,11 +816,20 @@ public class ApkOverlayTools {
         box.setVisibility(show ? View.VISIBLE : View.GONE);
         if (addBtn != null) addBtn.setVisibility(show ? View.GONE : View.VISIBLE);
         setText(textInput, text);
+        String action = OverlayInjectorUtil.actionForTarget(url);
         if (actionTv != null) {
-            String action = OverlayInjectorUtil.actionForTarget(url);
             actionTv.setText(actionLabel(action), false);
         }
-        setText(urlInput, url);
+        setText(urlInput, actionTargetDisplay(action, url));
+    }
+
+    private static String actionTargetDisplay(String action, String target) {
+        if (target == null) return "";
+        if ("copy".equals(action) || "share".equals(action)) {
+            if (target.regionMatches(true, 0, "mpcopy:", 0, 7)) return target.substring(7);
+            if (target.regionMatches(true, 0, "mpshare:", 0, 8)) return target.substring(8);
+        }
+        return target;
     }
 
     private String actionLabel(String action) {
@@ -712,6 +837,8 @@ public class ApkOverlayTools {
             case "email" -> context.rss.getString(R.string.overlay_action_email);
             case "call" -> context.rss.getString(R.string.overlay_action_call);
             case "sms" -> context.rss.getString(R.string.overlay_action_sms);
+            case "copy" -> context.rss.getString(R.string.overlay_action_copy);
+            case "share" -> context.rss.getString(R.string.overlay_action_share);
             case "open_url" -> context.rss.getString(R.string.open_url);
             default -> context.rss.getString(R.string.dismiss);
         };
@@ -721,8 +848,29 @@ public class ApkOverlayTools {
         if (context.rss.getString(R.string.overlay_action_email).equals(label)) return "email";
         if (context.rss.getString(R.string.overlay_action_call).equals(label)) return "call";
         if (context.rss.getString(R.string.overlay_action_sms).equals(label)) return "sms";
+        if (context.rss.getString(R.string.overlay_action_copy).equals(label)) return "copy";
+        if (context.rss.getString(R.string.overlay_action_share).equals(label)) return "share";
         if (context.rss.getString(R.string.open_url).equals(label)) return "open_url";
         return "dismiss";
+    }
+
+    private int actionTargetHint(String action) {
+        return switch (action) {
+            case "email" -> R.string.overlay_action_target_email;
+            case "call", "sms" -> R.string.overlay_action_target_phone;
+            case "copy", "share" -> R.string.overlay_action_target_text;
+            default -> R.string.overlay_action_target_url;
+        };
+    }
+
+    private int actionTargetInputType(String action) {
+        return switch (action) {
+            case "email" -> InputType.TYPE_CLASS_TEXT
+                    | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS;
+            case "call", "sms" -> InputType.TYPE_CLASS_PHONE;
+            case "copy", "share" -> InputType.TYPE_CLASS_TEXT;
+            default -> InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI;
+        };
     }
 
     private void refreshProfiles(OverlayForm f, boolean isToast) {
@@ -1036,6 +1184,24 @@ public class ApkOverlayTools {
                 }
             });
         }
+        bindColorRow(f, f.msgColorBtn, f.msgColorHex, new ColorSlot() {
+            public int get() {
+                return f.msgC;
+            }
+
+            public void set(int color) {
+                f.msgC = color;
+            }
+        }, updatePreview);
+        bindColorRow(f, f.btnColorBtn, f.btnColorHex, new ColorSlot() {
+            public int get() {
+                return f.btnC;
+            }
+
+            public void set(int color) {
+                f.btnC = color;
+            }
+        }, updatePreview);
         f.bgSwitch.setOnCheckedChangeListener((b, c) -> updatePreview.run());
         f.animSwitch.setOnCheckedChangeListener((b, c) -> {
             f.animOn = c;
@@ -1081,6 +1247,62 @@ public class ApkOverlayTools {
                 }
             } catch (Exception ignored) {
             }
+        }
+        applyColorSwatch(f.msgColorBtn, f.msgC);
+        applyColorSwatch(f.btnColorBtn, f.btnC);
+    }
+
+    private void applyColorSwatch(MaterialButton button, int color) {
+        if (button == null) return;
+        button.setText("");
+        try {
+            button.setBackgroundTintList(color == 0 ? null : ColorStateList.valueOf(color));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private interface ColorSlot {
+        int get();
+
+        void set(int color);
+    }
+
+    private void bindColorRow(OverlayForm f, MaterialButton button, TextInputEditText hexInput,
+                              ColorSlot slot, Runnable onChange) {
+        if (button == null) return;
+        button.setOnClickListener(v -> {
+            int current = slot.get();
+            showColorWheel(current == 0 ? -16777216 : current, (argb, hex) -> {
+                slot.set(argb);
+                if (hexInput != null) hexInput.setText(hex);
+                refreshStyleLabels(f);
+                onChange.run();
+            });
+        });
+        button.setOnLongClickListener(v -> {
+            slot.set(0);
+            if (hexInput != null) hexInput.setText("");
+            refreshStyleLabels(f);
+            onChange.run();
+            return true;
+        });
+        if (hexInput != null) {
+            hexInput.addTextChangedListener(new TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+                }
+
+                public void onTextChanged(CharSequence s, int a, int b, int c) {
+                    int parsed = parseHexColor(s.toString(), 0);
+                    if (parsed != 0 || s.toString().trim().isEmpty()) {
+                        slot.set(parsed);
+                        refreshStyleLabels(f);
+                        onChange.run();
+                    }
+                }
+
+                public void afterTextChanged(Editable s) {
+                }
+            });
         }
     }
 
@@ -1129,7 +1351,9 @@ public class ApkOverlayTools {
                     com.google.android.material.R.attr.colorOnSurface, 0xFF000000);
             if (f.titleC != 0) f.dlgPreviewTitle.setTextColor(f.titleC);
             else f.dlgPreviewTitle.setTextColor(onSurface);
-            f.dlgPreviewMsg.setTextColor(onSurface);
+            if (f.msgC != 0) f.dlgPreviewMsg.setTextColor(f.msgC);
+            else f.dlgPreviewMsg.setTextColor(onSurface);
+            renderPreviewButtons(f);
             boolean styled = f.bgSwitch.isChecked() || f.borderDp > 0;
             if (!styled) {
                 f.dlgPreviewBox.setBackground(null);
@@ -1156,6 +1380,40 @@ public class ApkOverlayTools {
             f.dlgPreviewBox.setBackground(gd);
         } catch (Exception ignored) {
         }
+    }
+
+    private void renderPreviewButtons(OverlayForm f) {
+        LinearLayout row = f.dlgPreviewButtons;
+        if (row == null) return;
+        row.removeAllViews();
+        boolean richText = f.dlgHtml.isChecked();
+        addPreviewButton(row, f.neuBox, f.neuInput, f.btnC, richText);
+        addPreviewButton(row, f.negBox, f.negInput, f.btnC, richText);
+        addPreviewButton(row, f.posBox, f.posInput, f.btnC, richText);
+        if (row.getChildCount() == 0) {
+            // collectDialog() falls back to a single OK button when none is configured.
+            addPreviewButtonText(row, "OK", f.btnC, false);
+        }
+    }
+
+    private void addPreviewButton(LinearLayout row, View box, EditText input,
+                                  int color, boolean richText) {
+        if (box == null || box.getVisibility() != View.VISIBLE) return;
+        addPreviewButtonText(row, textOf(input).trim(), color, richText);
+    }
+
+    private void addPreviewButtonText(LinearLayout row, String text, int color, boolean richText) {
+        if (text == null || text.trim().isEmpty()) return;
+        TextView button = new TextView(context);
+        button.setText(displayText(text, richText));
+        button.setTextSize(14);
+        button.setTypeface(null, Typeface.BOLD);
+        button.setTextColor(color != 0 ? color : MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorPrimary, 0xFF000000));
+        int padH = dp(10);
+        int padV = dp(6);
+        button.setPadding(padH, padV, padH, padV);
+        row.addView(button);
     }
 
     private static CharSequence displayText(String raw, boolean richText) {
@@ -1908,7 +2166,9 @@ public class ApkOverlayTools {
                         new String[]{dismiss, openUrl,
                                 context.rss.getString(R.string.overlay_action_email),
                                 context.rss.getString(R.string.overlay_action_call),
-                                context.rss.getString(R.string.overlay_action_sms)}));
+                                context.rss.getString(R.string.overlay_action_sms),
+                                context.rss.getString(R.string.overlay_action_copy),
+                                context.rss.getString(R.string.overlay_action_share)}));
                 String savedAction = w.btnAction == null ? dismiss : w.btnAction;
                 if (!TextUtils.isEmpty(w.url) && actionId(savedAction).equals("dismiss")) {
                     savedAction = actionLabel(OverlayInjectorUtil.actionForTarget(w.url));
@@ -1920,17 +2180,26 @@ public class ApkOverlayTools {
                 actionBox.addView(actionTv);
                 advProps.addView(actionBox);
                 EditText urlInput = new EditText(context);
-                urlInput.setText(w.url == null ? "" : w.url);
-                View urlBox = UiFields.wrap(context, urlInput, context.rss.getString(R.string.overlay_action_target), 0);
+                urlInput.setText(actionTargetDisplay(actionId(savedAction), w.url));
+                TextInputLayout urlBox = UiFields.wrap(context, urlInput,
+                        context.rss.getString(R.string.overlay_action_target), 0);
                 advProps.addView(urlBox);
-                Runnable syncUrlBox = () -> urlBox.setVisibility(
-                        actionTv.getText() != null && !actionId(actionTv.getText().toString()).equals("dismiss")
-                                ? View.VISIBLE : View.GONE);
+                Runnable syncUrlBox = () -> {
+                    String action = actionTv.getText() == null
+                            ? "dismiss" : actionId(actionTv.getText().toString());
+                    boolean needsTarget = !"dismiss".equals(action);
+                    urlBox.setVisibility(needsTarget ? View.VISIBLE : View.GONE);
+                    if (!needsTarget) return;
+                    urlBox.setHint(context.getString(actionTargetHint(action)));
+                    urlInput.setInputType(actionTargetInputType(action));
+                };
                 actionTv.setOnItemClickListener((p, vv, pos, id) -> {
                     String selected = pos == 1 ? openUrl
                             : pos == 2 ? context.rss.getString(R.string.overlay_action_email)
                             : pos == 3 ? context.rss.getString(R.string.overlay_action_call)
                             : pos == 4 ? context.rss.getString(R.string.overlay_action_sms)
+                            : pos == 5 ? context.rss.getString(R.string.overlay_action_copy)
+                            : pos == 6 ? context.rss.getString(R.string.overlay_action_share)
                             : dismiss;
                     w.btnAction = selected;
                     syncUrlBox.run();
@@ -2165,7 +2434,9 @@ public class ApkOverlayTools {
                 context.rss.getString(R.string.open_url),
                 context.rss.getString(R.string.overlay_action_email),
                 context.rss.getString(R.string.overlay_action_call),
-                context.rss.getString(R.string.overlay_action_sms)
+                context.rss.getString(R.string.overlay_action_sms),
+                context.rss.getString(R.string.overlay_action_copy),
+                context.rss.getString(R.string.overlay_action_share)
         };
         ArrayAdapter<String> actionAdapter = new ArrayAdapter<>(context,
                 android.R.layout.simple_dropdown_item_1line, buttonActions);
@@ -2244,6 +2515,9 @@ public class ApkOverlayTools {
         messageInput.addTextChangedListener(previewWatcher);
         dlgTitleInput.addTextChangedListener(previewWatcher);
         dlgMsgInput.addTextChangedListener(previewWatcher);
+        dlgPosInput.addTextChangedListener(previewWatcher);
+        dlgNegInput.addTextChangedListener(previewWatcher);
+        dlgNeuInput.addTextChangedListener(previewWatcher);
         toastHtmlSwitch.setOnCheckedChangeListener((b, c) -> updatePreview.run());
         form.countdownSecInput.addTextChangedListener(previewWatcher);
         form.countdownSwitch.setOnCheckedChangeListener((b, c) -> {
@@ -2449,26 +2723,32 @@ public class ApkOverlayTools {
         view.findViewById(R.id.overlayPosAddBtn).setOnClickListener(v -> {
             posBox.setVisibility(View.VISIBLE);
             v.setVisibility(View.GONE);
+            updatePreview.run();
         });
         view.findViewById(R.id.overlayNegAddBtn).setOnClickListener(v -> {
             negBox.setVisibility(View.VISIBLE);
             v.setVisibility(View.GONE);
+            updatePreview.run();
         });
         view.findViewById(R.id.overlayNeuAddBtn).setOnClickListener(v -> {
             neuBox.setVisibility(View.VISIBLE);
             v.setVisibility(View.GONE);
+            updatePreview.run();
         });
         view.findViewById(R.id.overlayPosRemoveBtn).setOnClickListener(v -> {
             posBox.setVisibility(View.GONE);
             view.findViewById(R.id.overlayPosAddBtn).setVisibility(View.VISIBLE);
+            updatePreview.run();
         });
         view.findViewById(R.id.overlayNegRemoveBtn).setOnClickListener(v -> {
             negBox.setVisibility(View.GONE);
             view.findViewById(R.id.overlayNegAddBtn).setVisibility(View.VISIBLE);
+            updatePreview.run();
         });
         view.findViewById(R.id.overlayNeuRemoveBtn).setOnClickListener(v -> {
             neuBox.setVisibility(View.GONE);
             view.findViewById(R.id.overlayNeuAddBtn).setVisibility(View.VISIBLE);
+            updatePreview.run();
         });
 
         if (form.hookMethodTv != null) {
@@ -2484,9 +2764,15 @@ public class ApkOverlayTools {
         view.findViewById(R.id.overlaySignSettings).setOnClickListener(uiHelper.showSignSettingsDialog());
         activeOverlayForm = form;
 
+        DialogUi.MaxHeightScrollView editorScroll = new DialogUi.MaxHeightScrollView(context);
+        editorScroll.setMaxHeightFraction(0.82f);
+        editorScroll.setClipToPadding(false);
+        editorScroll.addView(view, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         AlertDialog overlayDialog = dialogUtil.getDialogBuilder()
                 .setTitle(R.string.toast_dialog)
-                .setView(view)
+                .setView(editorScroll)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     OverlayInjectorUtil.ToastOptions to = null;
                     OverlayInjectorUtil.DialogOptions dlg = null;
@@ -2515,9 +2801,15 @@ public class ApkOverlayTools {
 
     private void syncUrlBox(MaterialAutoCompleteTextView actionTv, TextInputEditText urlInput) {
         if (actionTv == null || urlInput == null || !(urlInput.getParent() instanceof View)) return;
-        boolean needsTarget = actionTv.getText() != null
-                && !"dismiss".equals(actionId(actionTv.getText().toString()));
-        ((View) urlInput.getParent()).setVisibility(needsTarget ? View.VISIBLE : View.GONE);
+        String action = actionTv.getText() == null ? "dismiss" : actionId(actionTv.getText().toString());
+        boolean needsTarget = !"dismiss".equals(action);
+        View container = (View) urlInput.getParent();
+        container.setVisibility(needsTarget ? View.VISIBLE : View.GONE);
+        if (!needsTarget) return;
+        if (container instanceof TextInputLayout) {
+            ((TextInputLayout) container).setHint(context.getString(actionTargetHint(action)));
+        }
+        urlInput.setInputType(actionTargetInputType(action));
     }
 
     private void syncUrlBoxes(OverlayForm f) {
@@ -2543,7 +2835,8 @@ public class ApkOverlayTools {
         try {
             return OverlayInjectorUtil.normalizeActionTarget(action, textOf(urlInput));
         } catch (IllegalArgumentException e) {
-            Extensions.showMessage(context, R.string.overlay_invalid_target);
+            Extensions.showMessage(context, "copy".equals(action) || "share".equals(action)
+                    ? R.string.overlay_invalid_text : R.string.overlay_invalid_target);
             badUrl[0] = true;
             return null;
         }

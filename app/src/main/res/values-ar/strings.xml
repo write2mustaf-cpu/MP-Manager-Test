@@ -1347,6 +1347,8 @@
     <string name="animation_colors">ألوان الحركة (اضغط للتغيير، اضغط مطولاً للإزالة)</string>
     <string name="animation_speed_ms">سرعة الحركة (بالمللي ثانية ms)</string>
     <string name="title_color">لون العنوان</string>
+    <string name="message_color">لون الرسالة</string>
+    <string name="button_color">لون نص الأزرار</string>
     <string name="cancelable">قابل للإلغاء</string>
     <string name="add_don_t_show_again_option">إضافة خيار \'عدم الإظهار مرة أخرى\'</string>
     <string name="show_mode">سلوك العرض</string>
@@ -1501,8 +1503,15 @@
     <string name="overlay_action_email">إرسال بريد إلكتروني</string>
     <string name="overlay_action_call">الاتصال برقم</string>
     <string name="overlay_action_sms">إرسال رسالة SMS</string>
+    <string name="overlay_action_copy">نسخ النص</string>
+    <string name="overlay_action_share">مشاركة النص</string>
     <string name="overlay_action_target">رابط أو عنوان بريد أو رقم هاتف</string>
+    <string name="overlay_action_target_url">الرابط</string>
+    <string name="overlay_action_target_email">عنوان البريد الإلكتروني</string>
+    <string name="overlay_action_target_phone">رقم الهاتف</string>
+    <string name="overlay_action_target_text">النص المراد نسخه أو مشاركته</string>
     <string name="overlay_invalid_target">أدخل رابطاً أو عنواناً أو رقم هاتف صالحاً.</string>
+    <string name="overlay_invalid_text">أدخل النص المراد نسخه أو مشاركته.</string>
     <string name="url_for_open_url">الرابط (لفتح الرابط)</string>
     <string name="tap_action">إجراء النقر</string>
     <string name="text_html_allowed">النص (يسمح بـ HTML)</string>

@@ -94,6 +94,7 @@
 -keep class io.github.abdurazaaqmohammed.util.io.RecycleBin$Meta { *; }
 -keep class io.github.abdurazaaqmohammed.feature.apk.OverlayInjectorUtil$ToastOptions { *; }
 -keep class io.github.abdurazaaqmohammed.feature.apk.OverlayInjectorUtil$DialogOptions { *; }
+-keep class io.github.abdurazaaqmohammed.feature.apk.DialogContentConfig { *; }
 -keep class io.github.abdurazaaqmohammed.data.prefs.** { *; }
 -keep class modder.hub.dexeditor.utils.EditorPositionManager$Position { *; }
 
