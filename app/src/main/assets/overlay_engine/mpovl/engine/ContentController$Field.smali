@@ -31,6 +31,8 @@
 
 .field copyButton:Landroid/widget/Button;
 
+.field counter:Landroid/widget/TextView;
+
 .field edit:Landroid/widget/EditText;
 
 .field error:Landroid/widget/TextView;
@@ -557,17 +559,19 @@
     move-result p1
 
     invoke-virtual {v0, p1}, Landroid/view/View;->setBackgroundColor(I)V
-    :try_end_123
-    .catchall {:try_start_e .. :try_end_123} :catchall_127
 
     :cond_123
+    invoke-virtual {p0}, Lmpovl/engine/ContentController$Field;->updateCounter()V
+    :try_end_126
+    .catchall {:try_start_e .. :try_end_126} :catchall_12a
+
     iput-boolean p2, p0, Lmpovl/engine/ContentController$Field;->updating:Z
 
     nop
 
     return-void
 
-    :catchall_127
+    :catchall_12a
     move-exception p1
 
     iput-boolean p2, p0, Lmpovl/engine/ContentController$Field;->updating:Z
@@ -607,6 +611,83 @@
     invoke-virtual {p1, v0}, Landroid/widget/TextView;->setVisibility(I)V
 
     :goto_19
+    return-void
+.end method
+
+.method updateCounter()V
+    .registers 6
+
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->counter:Landroid/widget/TextView;
+
+    if-nez v0, :cond_5
+
+    return-void
+
+    :cond_5
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    if-nez v0, :cond_b
+
+    const/4 v0, 0x0
+
+    goto :goto_11
+
+    :cond_b
+    iget-object v0, p0, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    :goto_11
+    iget-object v1, p0, Lmpovl/engine/ContentController$Field;->cfg:Ljava/util/Map;
+
+    const-string v2, "maxLength"
+
+    const-wide/16 v3, 0x0
+
+    invoke-static {v1, v2, v3, v4}, Lmpovl/engine/MpJson;->num(Ljava/util/Map;Ljava/lang/String;J)J
+
+    move-result-wide v1
+
+    long-to-int v1, v1
+
+    iget-object v2, p0, Lmpovl/engine/ContentController$Field;->counter:Landroid/widget/TextView;
+
+    if-lez v1, :cond_38
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v3, "/"
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_3c
+
+    :cond_38
+    invoke-static {v0}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_3c
+    invoke-virtual {v2, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
     return-void
 .end method
 

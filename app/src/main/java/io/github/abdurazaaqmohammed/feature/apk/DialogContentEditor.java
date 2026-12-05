@@ -375,6 +375,8 @@ final class DialogContentEditor {
                     MpJson.bool(element, "resetable", false));
             MaterialSwitch copyable = ui.switchRow("Copy button",
                     MpJson.bool(element, "copyable", false));
+            MaterialSwitch counter = ui.switchRow("Character counter",
+                    MpJson.bool(element, "counter", false));
             DialogUi.Field minDate = ui.textField("Min date (YYYY-MM-DD)",
                     MpJson.str(element, "minDate", ""));
             DialogUi.Field maxDate = ui.textField("Max date (YYYY-MM-DD)",
@@ -405,6 +407,7 @@ final class DialogContentEditor {
             form.addView(clearable);
             form.addView(resetable);
             form.addView(copyable);
+            form.addView(counter);
             form.addView(minDate.layout);
             form.addView(maxDate.layout);
             form.addView(minTime.layout);
@@ -429,6 +432,7 @@ final class DialogContentEditor {
             props.put("clearable", clearable);
             props.put("resetable", resetable);
             props.put("copyable", copyable);
+            props.put("counter", counter);
             props.put("minDate", minDate);
             props.put("maxDate", maxDate);
             props.put("minTime", minTime);
@@ -561,6 +565,8 @@ final class DialogContentEditor {
                     MpJson.bool(element, "hideLabels", false));
             DialogUi.Field emptyText = ui.textField("Empty value text",
                     MpJson.str(element, "emptyText", ""));
+            DialogUi.Field format = ui.textField("Format template (e.g. {name})",
+                    MpJson.str(element, "format", ""));
             form.addView(title.layout);
             form.addView(exclude.layout);
             form.addView(separator.layout);
@@ -568,6 +574,7 @@ final class DialogContentEditor {
             form.addView(onlyVisible);
             form.addView(hideLabels);
             form.addView(emptyText.layout);
+            form.addView(format.layout);
             props.put("title", title);
             props.put("exclude", exclude);
             props.put("separator", separator);
@@ -575,6 +582,7 @@ final class DialogContentEditor {
             props.put("onlyVisible", onlyVisible);
             props.put("hideLabels", hideLabels);
             props.put("emptyText", emptyText);
+            props.put("format", format);
         }
         if ("progress".equals(type)) {
             DialogUi.Field expr = ui.textField("Value expression",

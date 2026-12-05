@@ -766,6 +766,15 @@ public final class ContentController {
             boolean hideLabels = MpJson.bool(summary.cfg, "hideLabels", false);
             String emptyText = MpJson.str(summary.cfg, "emptyText", "");
             String separator = MpJson.str(summary.cfg, "separator", "\n");
+            String format = MpJson.str(summary.cfg, "format", "");
+            if (format.length() > 0) {
+                String rendered = format;
+                for (Field field : fields.values()) {
+                    rendered = rendered.replace("{" + field.id + "}", field.value);
+                }
+                summary.view.setText(rendered);
+                continue;
+            }
             for (Field field : fields.values()) {
                 if (exclude != null && exclude.contains(field.id)) continue;
                 if (!includeEmpty && field.value.trim().isEmpty()) continue;
@@ -908,6 +917,17 @@ public final class ContentController {
         return field;
     }
 
+    private void addCounter(Field field) {
+        if (!MpJson.bool(field.cfg, "counter", false)) return;
+        TextView counter = new TextView(context);
+        counter.setTextSize(11);
+        counter.setTextColor(0xFF777777);
+        counter.setGravity(Gravity.END);
+        field.counter = counter;
+        field.wrap.addView(counter);
+        field.updateCounter();
+    }
+
     private void addFieldInput(Field field) {
         String prefix = MpJson.str(field.cfg, "prefix", "");
         String suffix = MpJson.str(field.cfg, "suffix", "");
@@ -919,6 +939,7 @@ public final class ContentController {
                 && !resetable && !copyable) {
             field.wrap.addView(field.input, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            addCounter(field);
             return;
         }
         LinearLayout row = new LinearLayout(context);
@@ -1003,6 +1024,7 @@ public final class ContentController {
         }
         field.wrap.addView(row, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        addCounter(field);
     }
 
     private View createInput(Field field) {
@@ -1836,6 +1858,7 @@ public final class ContentController {
             if (field.updating) return;
             field.value = s.toString();
             field.touched = true;
+            field.updateCounter();
             if (!refreshing) refresh();
         }
     }
@@ -1871,6 +1894,7 @@ public final class ContentController {
             if (field.updating) return;
             field.value = formatted;
             field.touched = true;
+            field.updateCounter();
             if (!refreshing) refresh();
         }
     }
@@ -1909,6 +1933,7 @@ public final class ContentController {
         Button clearButton;
         Button resetButton;
         Button copyButton;
+        TextView counter;
         CheckBox check;
         RadioGroup radio;
         LinearLayout multiBox;
@@ -1985,9 +2010,17 @@ public final class ContentController {
                 if (rangeValue != null) rangeValue.setText(next);
                 if (readonly != null) readonly.setText(next);
                 if (swatch != null) swatch.setBackgroundColor(color(next, 0xFFFFFFFF));
+                updateCounter();
             } finally {
                 updating = false;
             }
+        }
+
+        void updateCounter() {
+            if (counter == null) return;
+            int length = value == null ? 0 : value.length();
+            int max = (int) MpJson.num(cfg, "maxLength", 0);
+            counter.setText(max > 0 ? length + "/" + max : String.valueOf(length));
         }
 
         String checkedCsv() {

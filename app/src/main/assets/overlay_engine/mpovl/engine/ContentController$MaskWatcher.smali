@@ -131,6 +131,10 @@
 
     iput-boolean v1, p1, Lmpovl/engine/ContentController$Field;->touched:Z
 
+    iget-object p1, p0, Lmpovl/engine/ContentController$MaskWatcher;->field:Lmpovl/engine/ContentController$Field;
+
+    invoke-virtual {p1}, Lmpovl/engine/ContentController$Field;->updateCounter()V
+
     iget-object p1, p0, Lmpovl/engine/ContentController$MaskWatcher;->this$0:Lmpovl/engine/ContentController;
 
     # getter for: Lmpovl/engine/ContentController;->refreshing:Z
@@ -138,13 +142,13 @@
 
     move-result p1
 
-    if-nez p1, :cond_45
+    if-nez p1, :cond_4a
 
     iget-object p1, p0, Lmpovl/engine/ContentController$MaskWatcher;->this$0:Lmpovl/engine/ContentController;
 
     invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
 
-    :cond_45
+    :cond_4a
     return-void
 .end method
 
