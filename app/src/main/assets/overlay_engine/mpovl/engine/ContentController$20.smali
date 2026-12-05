@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/app/DatePickerDialog$OnDateSetListener;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->showDate(Lmpovl/engine/ContentController$Field;)V
+    value = Lmpovl/engine/ContentController;->createInput(Lmpovl/engine/ContentController$Field;)Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -19,18 +19,22 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
+.field final synthetic val$cfg:Ljava/util/Map;
+
 .field final synthetic val$field:Lmpovl/engine/ContentController$Field;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
-    .registers 3
+.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Map;Lmpovl/engine/ContentController$Field;)V
+    .registers 4
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
+            0x1010,
             0x1010
         }
         names = {
+            null,
             null,
             null
         }
@@ -44,7 +48,9 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$20;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$20;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p2, p0, Lmpovl/engine/ContentController$20;->val$cfg:Ljava/util/Map;
+
+    iput-object p3, p0, Lmpovl/engine/ContentController$20;->val$field:Lmpovl/engine/ContentController$Field;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -53,48 +59,42 @@
 
 
 # virtual methods
-.method public onDateSet(Landroid/widget/DatePicker;III)V
-    .registers 8
+.method public onClick(Landroid/view/View;)V
+    .registers 7
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$20;->val$cfg:Ljava/util/Map;
+
+    const-string v0, "step"
+
+    const-wide/high16 v1, 0x3ff0000000000000L    # 1.0
+
+    invoke-static {p1, v0, v1, v2}, Lmpovl/engine/MpJson;->dbl(Ljava/util/Map;Ljava/lang/String;D)D
+
+    move-result-wide v0
 
     iget-object p1, p0, Lmpovl/engine/ContentController$20;->val$field:Lmpovl/engine/ContentController$Field;
 
-    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    iget-object v2, p0, Lmpovl/engine/ContentController$20;->val$field:Lmpovl/engine/ContentController$Field;
 
-    move-result-object p2
+    iget-object v2, v2, Lmpovl/engine/ContentController$Field;->value:Ljava/lang/String;
 
-    const/4 v0, 0x1
+    const-wide/16 v3, 0x0
 
-    add-int/2addr p3, v0
+    invoke-static {v2, v3, v4}, Lmpovl/engine/ContentExpr;->number(Ljava/lang/Object;D)D
 
-    invoke-static {p3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-wide v2
 
-    move-result-object p3
+    add-double/2addr v2, v0
 
-    invoke-static {p4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    invoke-static {v2, v3}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
 
-    move-result-object p4
+    move-result-object v0
 
-    const/4 v1, 0x3
+    invoke-static {v0}, Lmpovl/engine/ContentExpr;->text(Ljava/lang/Object;)Ljava/lang/String;
 
-    new-array v1, v1, [Ljava/lang/Object;
+    move-result-object v0
 
-    const/4 v2, 0x0
-
-    aput-object p2, v1, v2
-
-    aput-object p3, v1, v0
-
-    const/4 p2, 0x2
-
-    aput-object p4, v1, p2
-
-    const-string p2, "%04d-%02d-%02d"
-
-    invoke-static {p2, v1}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-virtual {p1, p2}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
+    invoke-virtual {p1, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
 
     iget-object p1, p0, Lmpovl/engine/ContentController$20;->this$0:Lmpovl/engine/ContentController;
 

@@ -1116,7 +1116,32 @@ public final class ContentController {
                 return button;
             }
             LinearLayout box = column();
-            field.multiBox = box;
+            if (MpJson.bool(cfg, "selectAll", false)) {
+                LinearLayout actions = new LinearLayout(context);
+                actions.setOrientation(LinearLayout.HORIZONTAL);
+                Button all = new Button(context);
+                all.setAllCaps(false);
+                all.setText(localized("Select all", "تحديد الكل"));
+                all.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        setAllMulti(field, true);
+                    }
+                });
+                Button none = new Button(context);
+                none.setAllCaps(false);
+                none.setText(localized("Clear all", "مسح الكل"));
+                none.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        setAllMulti(field, false);
+                    }
+                });
+                actions.addView(all);
+                actions.addView(none);
+                box.addView(actions);
+            }
+            LinearLayout checks = column();
+            field.multiBox = checks;
+            box.addView(checks);
             List<String> options = options(cfg);
             for (String option : options) {
                 CheckBox check = new CheckBox(context);
@@ -1129,7 +1154,7 @@ public final class ContentController {
                         refresh();
                     }
                 });
-                box.addView(check);
+                checks.addView(check);
             }
             return box;
         }
@@ -1360,6 +1385,18 @@ public final class ContentController {
                 }, hour, minute, true).show();
     }
 
+    private void setAllMulti(Field field, boolean checked) {
+        if (field.multiBox == null) return;
+        field.updating = true;
+        for (int i = 0; i < field.multiBox.getChildCount(); i++) {
+            View child = field.multiBox.getChildAt(i);
+            if (child instanceof CheckBox) ((CheckBox) child).setChecked(checked);
+        }
+        field.updating = false;
+        field.setValue(field.checkedCsv(), false);
+        refresh();
+    }
+
     private void showMultiSearch(final Field field) {
         final List<String> options = resolvedOptions(field);
         if (options.isEmpty()) return;
@@ -1391,6 +1428,32 @@ public final class ContentController {
             }
         };
         list.setAdapter(adapter);
+        if (MpJson.bool(field.cfg, "selectAll", false)) {
+            LinearLayout actions = new LinearLayout(context);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
+            Button all = new Button(context);
+            all.setAllCaps(false);
+            all.setText(localized("Select all", "تحديد الكل"));
+            all.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    selected.clear();
+                    selected.addAll(options);
+                    adapter.notifyDataSetChanged();
+                }
+            });
+            Button none = new Button(context);
+            none.setAllCaps(false);
+            none.setText(localized("Clear all", "مسح الكل"));
+            none.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    selected.clear();
+                    adapter.notifyDataSetChanged();
+                }
+            });
+            actions.addView(all);
+            actions.addView(none);
+            box.addView(actions);
+        }
         filter.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }

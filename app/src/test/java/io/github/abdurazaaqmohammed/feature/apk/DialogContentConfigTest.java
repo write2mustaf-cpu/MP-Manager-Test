@@ -36,7 +36,8 @@ public class DialogContentConfigTest {
         config.json = "{\"version\":2,\"nav\":{\"back\":\"Back\"},\"pages\":[{\"elements\":["
                 + "{\"type\":\"field\",\"id\":\"x\",\"requiredIf\":\"y\","
                 + "\"searchable\":true,\"clearable\":true,\"resetable\":true,"
-                + "\"copyable\":true,\"counter\":true,\"prefix\":\"$\","
+                + "\"copyable\":true,\"counter\":true,\"selectAll\":true,"
+                + "\"prefix\":\"$\","
                 + "\"minDate\":\"2026-01-01\"},"
                 + "{\"type\":\"text\",\"textExpr\":\"x\"},"
                 + "{\"type\":\"table\",\"rowsExpr\":\"A,1;B,2\"},"
@@ -58,6 +59,7 @@ public class DialogContentConfigTest {
         assertTrue(emitted.contains("resetable"));
         assertTrue(emitted.contains("copyable"));
         assertTrue(emitted.contains("counter"));
+        assertTrue(emitted.contains("selectAll"));
         assertTrue(emitted.contains("resetAll"));
         assertTrue(emitted.contains("hideLabels"));
         assertTrue(emitted.contains("format"));

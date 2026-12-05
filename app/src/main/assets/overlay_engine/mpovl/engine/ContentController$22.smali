@@ -1,10 +1,13 @@
 .class Lmpovl/engine/ContentController$22;
-.super Landroid/widget/ArrayAdapter;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/app/DatePickerDialog$OnDateSetListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->showMultiSearch(Lmpovl/engine/ContentController$Field;)V
+    value = Lmpovl/engine/ContentController;->showDate(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -12,97 +15,90 @@
     name = null
 .end annotation
 
-.annotation system Ldalvik/annotation/Signature;
-    value = {
-        "Landroid/widget/ArrayAdapter<",
-        "Ljava/lang/String;",
-        ">;"
-    }
-.end annotation
-
 
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$selected:Ljava/util/Set;
+.field final synthetic val$field:Lmpovl/engine/ContentController$Field;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Landroid/content/Context;ILjava/util/List;Ljava/util/Set;)V
-    .registers 6
+.method constructor <init>(Lmpovl/engine/ContentController;Lmpovl/engine/ContentController$Field;)V
+    .registers 3
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
-            0x0,
-            0x0,
-            0x0,
             0x1010
         }
         names = {
-            null,
-            null,
-            null,
             null,
             null
         }
     .end annotation
 
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
     iput-object p1, p0, Lmpovl/engine/ContentController$22;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p5, p0, Lmpovl/engine/ContentController$22;->val$selected:Ljava/util/Set;
+    iput-object p2, p0, Lmpovl/engine/ContentController$22;->val$field:Lmpovl/engine/ContentController$Field;
 
-    invoke-direct {p0, p2, p3, p4}, Landroid/widget/ArrayAdapter;-><init>(Landroid/content/Context;ILjava/util/List;)V
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
-    .registers 4
+.method public onDateSet(Landroid/widget/DatePicker;III)V
+    .registers 8
 
-    instance-of p3, p2, Landroid/widget/CheckBox;
+    iget-object p1, p0, Lmpovl/engine/ContentController$22;->val$field:Lmpovl/engine/ContentController$Field;
 
-    if-eqz p3, :cond_7
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    check-cast p2, Landroid/widget/CheckBox;
+    move-result-object p2
 
-    goto :goto_12
+    const/4 v0, 0x1
 
-    :cond_7
-    new-instance p2, Landroid/widget/CheckBox;
+    add-int/2addr p3, v0
 
-    iget-object p3, p0, Lmpovl/engine/ContentController$22;->this$0:Lmpovl/engine/ContentController;
-
-    # getter for: Lmpovl/engine/ContentController;->context:Landroid/content/Context;
-    invoke-static {p3}, Lmpovl/engine/ContentController;->access$300(Lmpovl/engine/ContentController;)Landroid/content/Context;
+    invoke-static {p3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p3
 
-    invoke-direct {p2, p3}, Landroid/widget/CheckBox;-><init>(Landroid/content/Context;)V
+    invoke-static {p4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    :goto_12
-    invoke-virtual {p0, p1}, Lmpovl/engine/ContentController$22;->getItem(I)Ljava/lang/Object;
+    move-result-object p4
 
-    move-result-object p1
+    const/4 v1, 0x3
 
-    check-cast p1, Ljava/lang/String;
+    new-array v1, v1, [Ljava/lang/Object;
 
-    invoke-virtual {p2, p1}, Landroid/widget/CheckBox;->setText(Ljava/lang/CharSequence;)V
+    const/4 v2, 0x0
 
-    iget-object p3, p0, Lmpovl/engine/ContentController$22;->val$selected:Ljava/util/Set;
+    aput-object p2, v1, v2
 
-    invoke-interface {p3, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    aput-object p3, v1, v0
 
-    move-result p1
+    const/4 p2, 0x2
 
-    invoke-virtual {p2, p1}, Landroid/widget/CheckBox;->setChecked(Z)V
+    aput-object p4, v1, p2
 
-    const/4 p1, 0x0
+    const-string p2, "%04d-%02d-%02d"
 
-    invoke-virtual {p2, p1}, Landroid/widget/CheckBox;->setClickable(Z)V
+    invoke-static {p2, v1}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
-    invoke-virtual {p2, p1}, Landroid/widget/CheckBox;->setFocusable(Z)V
+    move-result-object p2
 
-    return-object p2
+    invoke-virtual {p1, p2}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$22;->this$0:Lmpovl/engine/ContentController;
+
+    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+
+    return-void
 .end method

@@ -377,6 +377,8 @@ final class DialogContentEditor {
                     MpJson.bool(element, "copyable", false));
             MaterialSwitch counter = ui.switchRow("Character counter",
                     MpJson.bool(element, "counter", false));
+            MaterialSwitch selectAll = ui.switchRow("Select all buttons",
+                    MpJson.bool(element, "selectAll", false));
             DialogUi.Field minDate = ui.textField("Min date (YYYY-MM-DD)",
                     MpJson.str(element, "minDate", ""));
             DialogUi.Field maxDate = ui.textField("Max date (YYYY-MM-DD)",
@@ -408,6 +410,7 @@ final class DialogContentEditor {
             form.addView(resetable);
             form.addView(copyable);
             form.addView(counter);
+            form.addView(selectAll);
             form.addView(minDate.layout);
             form.addView(maxDate.layout);
             form.addView(minTime.layout);
@@ -433,6 +436,7 @@ final class DialogContentEditor {
             props.put("resetable", resetable);
             props.put("copyable", copyable);
             props.put("counter", counter);
+            props.put("selectAll", selectAll);
             props.put("minDate", minDate);
             props.put("maxDate", maxDate);
             props.put("minTime", minTime);

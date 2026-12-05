@@ -71,6 +71,9 @@ final class DialogText {
         AR.put("Default", "الافتراضي");
         AR.put("Enabled if (expression)", "مفعّل إذا (تعبير)");
         AR.put("Required", "إلزامي");
+        AR.put("Select all buttons", "أزرار تحديد الكل");
+        AR.put("Select all", "تحديد الكل");
+        AR.put("Clear all", "مسح الكل");
         AR.put("Reset all fields", "إعادة تعيين كل الحقول");
         AR.put("Character counter", "عداد الأحرف");
         AR.put("Format template (e.g. {name})", "قالب التنسيق (مثال {name})");

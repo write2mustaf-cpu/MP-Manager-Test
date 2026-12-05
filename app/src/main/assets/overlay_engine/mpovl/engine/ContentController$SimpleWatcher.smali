@@ -80,7 +80,7 @@
     iget-object p1, p0, Lmpovl/engine/ContentController$SimpleWatcher;->this$0:Lmpovl/engine/ContentController;
 
     # getter for: Lmpovl/engine/ContentController;->refreshing:Z
-    invoke-static {p1}, Lmpovl/engine/ContentController;->access$900(Lmpovl/engine/ContentController;)Z
+    invoke-static {p1}, Lmpovl/engine/ContentController;->access$1000(Lmpovl/engine/ContentController;)Z
 
     move-result p1
 

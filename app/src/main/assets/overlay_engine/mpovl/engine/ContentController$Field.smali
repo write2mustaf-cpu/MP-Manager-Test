@@ -433,7 +433,7 @@
     if-eqz v0, :cond_d2
 
     # invokes: Lmpovl/engine/ContentController;->splitOptions(Ljava/lang/String;)Ljava/util/List;
-    invoke-static {p1}, Lmpovl/engine/ContentController;->access$1100(Ljava/lang/String;)Ljava/util/List;
+    invoke-static {p1}, Lmpovl/engine/ContentController;->access$1200(Ljava/lang/String;)Ljava/util/List;
 
     move-result-object v0
 
@@ -554,7 +554,7 @@
     const/4 v1, -0x1
 
     # invokes: Lmpovl/engine/ContentController;->color(Ljava/lang/String;I)I
-    invoke-static {p1, v1}, Lmpovl/engine/ContentController;->access$1200(Ljava/lang/String;I)I
+    invoke-static {p1, v1}, Lmpovl/engine/ContentController;->access$1300(Ljava/lang/String;I)I
 
     move-result p1
 
@@ -768,7 +768,7 @@
     iget-object v5, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
     # invokes: Lmpovl/engine/ContentController;->eval(Ljava/lang/String;)Ljava/lang/Object;
-    invoke-static {v5, v4}, Lmpovl/engine/ContentController;->access$1300(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v5, v4}, Lmpovl/engine/ContentController;->access$1400(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v4
 
@@ -1592,7 +1592,7 @@
     iget-object v2, p0, Lmpovl/engine/ContentController$Field;->this$0:Lmpovl/engine/ContentController;
 
     # invokes: Lmpovl/engine/ContentController;->eval(Ljava/lang/String;)Ljava/lang/Object;
-    invoke-static {v2, v0}, Lmpovl/engine/ContentController;->access$1300(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v2, v0}, Lmpovl/engine/ContentController;->access$1400(Lmpovl/engine/ContentController;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
 

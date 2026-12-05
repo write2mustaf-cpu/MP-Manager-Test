@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/AdapterView$OnItemClickListener;
+.implements Landroid/text/TextWatcher;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->showSearch(Lmpovl/engine/ContentController$Field;)V
+    value = Lmpovl/engine/ContentController;->showMultiSearch(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -21,24 +21,16 @@
 
 .field final synthetic val$adapter:Landroid/widget/ArrayAdapter;
 
-.field final synthetic val$dialog:Landroid/app/AlertDialog;
-
-.field final synthetic val$field:Lmpovl/engine/ContentController$Field;
-
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;Lmpovl/engine/ContentController$Field;Landroid/app/AlertDialog;)V
-    .registers 5
+.method constructor <init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;)V
+    .registers 3
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
-            0x1010,
-            0x1010,
             0x1010
         }
         names = {
-            null,
-            null,
             null,
             null
         }
@@ -54,10 +46,6 @@
 
     iput-object p2, p0, Lmpovl/engine/ContentController$27;->val$adapter:Landroid/widget/ArrayAdapter;
 
-    iput-object p3, p0, Lmpovl/engine/ContentController$27;->val$field:Lmpovl/engine/ContentController$Field;
-
-    iput-object p4, p0, Lmpovl/engine/ContentController$27;->val$dialog:Landroid/app/AlertDialog;
-
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -65,40 +53,28 @@
 
 
 # virtual methods
-.method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
-    .registers 6
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "(",
-            "Landroid/widget/AdapterView<",
-            "*>;",
-            "Landroid/view/View;",
-            "IJ)V"
-        }
-    .end annotation
+.method public afterTextChanged(Landroid/text/Editable;)V
+    .registers 2
 
-    iget-object p1, p0, Lmpovl/engine/ContentController$27;->val$adapter:Landroid/widget/ArrayAdapter;
+    return-void
+.end method
 
-    invoke-virtual {p1, p3}, Landroid/widget/ArrayAdapter;->getItem(I)Ljava/lang/Object;
+.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
 
-    move-result-object p1
+    return-void
+.end method
 
-    check-cast p1, Ljava/lang/String;
+.method public onTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
 
-    if-eqz p1, :cond_f
+    iget-object p2, p0, Lmpovl/engine/ContentController$27;->val$adapter:Landroid/widget/ArrayAdapter;
 
-    iget-object p2, p0, Lmpovl/engine/ContentController$27;->val$field:Lmpovl/engine/ContentController$Field;
+    invoke-virtual {p2}, Landroid/widget/ArrayAdapter;->getFilter()Landroid/widget/Filter;
 
-    invoke-virtual {p2, p1}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;)V
+    move-result-object p2
 
-    :cond_f
-    iget-object p1, p0, Lmpovl/engine/ContentController$27;->this$0:Lmpovl/engine/ContentController;
-
-    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
-
-    iget-object p1, p0, Lmpovl/engine/ContentController$27;->val$dialog:Landroid/app/AlertDialog;
-
-    invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
+    invoke-virtual {p2, p1}, Landroid/widget/Filter;->filter(Ljava/lang/CharSequence;)V
 
     return-void
 .end method

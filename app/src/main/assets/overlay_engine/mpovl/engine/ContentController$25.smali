@@ -2,7 +2,7 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
@@ -19,7 +19,7 @@
 # instance fields
 .field final synthetic this$0:Lmpovl/engine/ContentController;
 
-.field final synthetic val$field:Lmpovl/engine/ContentController$Field;
+.field final synthetic val$adapter:Landroid/widget/ArrayAdapter;
 
 .field final synthetic val$options:Ljava/util/List;
 
@@ -27,7 +27,7 @@
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/List;Ljava/util/Set;Lmpovl/engine/ContentController$Field;)V
+.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Set;Ljava/util/List;Landroid/widget/ArrayAdapter;)V
     .registers 5
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
@@ -52,11 +52,11 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$25;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$25;->val$options:Ljava/util/List;
+    iput-object p2, p0, Lmpovl/engine/ContentController$25;->val$selected:Ljava/util/Set;
 
-    iput-object p3, p0, Lmpovl/engine/ContentController$25;->val$selected:Ljava/util/Set;
+    iput-object p3, p0, Lmpovl/engine/ContentController$25;->val$options:Ljava/util/List;
 
-    iput-object p4, p0, Lmpovl/engine/ContentController$25;->val$field:Lmpovl/engine/ContentController$Field;
+    iput-object p4, p0, Lmpovl/engine/ContentController$25;->val$adapter:Landroid/widget/ArrayAdapter;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -65,72 +65,22 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
-    .registers 5
+.method public onClick(Landroid/view/View;)V
+    .registers 3
 
-    new-instance p1, Ljava/lang/StringBuilder;
+    iget-object p1, p0, Lmpovl/engine/ContentController$25;->val$selected:Ljava/util/Set;
 
-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-interface {p1}, Ljava/util/Set;->clear()V
 
-    iget-object p2, p0, Lmpovl/engine/ContentController$25;->val$options:Ljava/util/List;
+    iget-object p1, p0, Lmpovl/engine/ContentController$25;->val$selected:Ljava/util/Set;
 
-    invoke-interface {p2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    iget-object v0, p0, Lmpovl/engine/ContentController$25;->val$options:Ljava/util/List;
 
-    move-result-object p2
+    invoke-interface {p1, v0}, Ljava/util/Set;->addAll(Ljava/util/Collection;)Z
 
-    :goto_b
-    invoke-interface {p2}, Ljava/util/Iterator;->hasNext()Z
+    iget-object p1, p0, Lmpovl/engine/ContentController$25;->val$adapter:Landroid/widget/ArrayAdapter;
 
-    move-result v0
-
-    if-eqz v0, :cond_2f
-
-    invoke-interface {p2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Ljava/lang/String;
-
-    iget-object v1, p0, Lmpovl/engine/ContentController$25;->val$selected:Ljava/util/Set;
-
-    invoke-interface {v1, v0}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_20
-
-    goto :goto_b
-
-    :cond_20
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->length()I
-
-    move-result v1
-
-    if-lez v1, :cond_2b
-
-    const/16 v1, 0x2c
-
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
-
-    :cond_2b
-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    goto :goto_b
-
-    :cond_2f
-    iget-object p2, p0, Lmpovl/engine/ContentController$25;->val$field:Lmpovl/engine/ContentController$Field;
-
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    const/4 v0, 0x0
-
-    invoke-virtual {p2, p1, v0}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
-
-    iget-object p1, p0, Lmpovl/engine/ContentController$25;->this$0:Lmpovl/engine/ContentController;
-
-    invoke-virtual {p1}, Lmpovl/engine/ContentController;->refresh()V
+    invoke-virtual {p1}, Landroid/widget/ArrayAdapter;->notifyDataSetChanged()V
 
     return-void
 .end method

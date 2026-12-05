@@ -2,12 +2,12 @@
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/text/TextWatcher;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lmpovl/engine/ContentController;->showSearch(Lmpovl/engine/ContentController$Field;)V
+    value = Lmpovl/engine/ContentController;->showMultiSearch(Lmpovl/engine/ContentController$Field;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -21,16 +21,20 @@
 
 .field final synthetic val$adapter:Landroid/widget/ArrayAdapter;
 
+.field final synthetic val$selected:Ljava/util/Set;
+
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Landroid/widget/ArrayAdapter;)V
-    .registers 3
+.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Set;Landroid/widget/ArrayAdapter;)V
+    .registers 4
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
+            0x1010,
             0x1010
         }
         names = {
+            null,
             null,
             null
         }
@@ -44,7 +48,9 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$26;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$26;->val$adapter:Landroid/widget/ArrayAdapter;
+    iput-object p2, p0, Lmpovl/engine/ContentController$26;->val$selected:Ljava/util/Set;
+
+    iput-object p3, p0, Lmpovl/engine/ContentController$26;->val$adapter:Landroid/widget/ArrayAdapter;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -53,28 +59,16 @@
 
 
 # virtual methods
-.method public afterTextChanged(Landroid/text/Editable;)V
+.method public onClick(Landroid/view/View;)V
     .registers 2
 
-    return-void
-.end method
+    iget-object p1, p0, Lmpovl/engine/ContentController$26;->val$selected:Ljava/util/Set;
 
-.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
-    .registers 5
+    invoke-interface {p1}, Ljava/util/Set;->clear()V
 
-    return-void
-.end method
+    iget-object p1, p0, Lmpovl/engine/ContentController$26;->val$adapter:Landroid/widget/ArrayAdapter;
 
-.method public onTextChanged(Ljava/lang/CharSequence;III)V
-    .registers 5
-
-    iget-object p2, p0, Lmpovl/engine/ContentController$26;->val$adapter:Landroid/widget/ArrayAdapter;
-
-    invoke-virtual {p2}, Landroid/widget/ArrayAdapter;->getFilter()Landroid/widget/Filter;
-
-    move-result-object p2
-
-    invoke-virtual {p2, p1}, Landroid/widget/Filter;->filter(Ljava/lang/CharSequence;)V
+    invoke-virtual {p1}, Landroid/widget/ArrayAdapter;->notifyDataSetChanged()V
 
     return-void
 .end method
