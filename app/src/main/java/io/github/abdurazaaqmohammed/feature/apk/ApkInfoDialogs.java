@@ -134,6 +134,7 @@ import io.github.abdurazaaqmohammed.util.io.CopyUtil;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
 import io.github.abdurazaaqmohammed.ui.main.FileIconLoader;
+import io.github.abdurazaaqmohammed.feature.clonestudio.CloneStudioActivity;
 import mt.modder.hub.apkCloner.util.ApkCloner;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
@@ -900,6 +901,11 @@ public class ApkInfoDialogs {
                             }
                         });
                     }).create());
+        } else if (ApkMoreMenuOrder.CLONE_STUDIO.equals(actionId)) {
+            Intent studio = new Intent(context, CloneStudioActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(CloneStudioActivity.EXTRA_APK_PATH, filePath);
+            context.startActivity(studio);
         } else if (ApkMoreMenuOrder.CLONE.equals(actionId)) {
             View ll = LayoutInflater.from(context).inflate(R.layout.dialog_clone, null);
             TextInputLayout packageLayout = ll.findViewById(R.id.package_name_layout);

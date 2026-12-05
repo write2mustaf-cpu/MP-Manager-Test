@@ -241,6 +241,13 @@
             </intent-filter>
         </activity>
         <activity
+            android:name="io.github.abdurazaaqmohammed.feature.clonestudio.CloneStudioActivity"
+            android:exported="false"
+            android:label="@string/clone_studio_title"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|layoutDirection" />
+        <activity
             android:theme="@style/Theme.Material3.DayNight.NoActionBar"
             android:name="io.github.abdurazaaqmohammed.feature.system.StorageManagerActivity"
             android:exported="false">

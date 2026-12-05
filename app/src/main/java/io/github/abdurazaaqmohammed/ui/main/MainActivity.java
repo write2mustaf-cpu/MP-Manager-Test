@@ -15,6 +15,7 @@ import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
+import io.github.abdurazaaqmohammed.feature.apk.ApkOverlayTools;
 import io.github.abdurazaaqmohammed.feature.apk.SignWrapper;
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.util.misc.EditorTasks;
@@ -4086,6 +4087,31 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                     Extensions.showMessage(this, rss.getString(R.string.loaded_X, archive.getName()));
                 } else {
                     Extensions.showMessage(this, rss.getString(R.string.cannot_open_item));
+                }
+            }
+            String openManifest = getIntent() == null ? null : getIntent().getStringExtra("openManifestPath");
+            if (openManifest != null && !openManifest.isEmpty()) {
+                try { getIntent().removeExtra("openManifestPath"); } catch (Exception ignored) {}
+                File target = new File(openManifest);
+                if (target.isFile()) {
+                    new ApkManifestEditor(this, dialogUtil, uiHelper).showEditManifestDialog(target);
+                }
+            }
+            String openIcon = getIntent() == null ? null : getIntent().getStringExtra("openIconPath");
+            if (openIcon != null && !openIcon.isEmpty()) {
+                try { getIntent().removeExtra("openIconPath"); } catch (Exception ignored) {}
+                File target = new File(openIcon);
+                if (target.isFile()) {
+                    new ApkManifestEditor(this, dialogUtil, uiHelper).editLauncherIcon(target);
+                }
+            }
+            String openOverlay = getIntent() == null ? null : getIntent().getStringExtra("openOverlayPath");
+            if (openOverlay != null && !openOverlay.isEmpty()) {
+                try { getIntent().removeExtra("openOverlayPath"); } catch (Exception ignored) {}
+                File target = new File(openOverlay);
+                if (target.isFile()) {
+                    new ApkOverlayTools(this, dialogUtil, uiHelper, true)
+                            .showAddToastDialog(target, target.getAbsolutePath());
                 }
             }
             String locate = getIntent() == null || getIntent().hasExtra(BookmarkShortcuts.EXTRA_PATH)
