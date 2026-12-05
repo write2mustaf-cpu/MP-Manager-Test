@@ -1495,6 +1495,8 @@
     <string name="protect_reandroid_apkeditor">حماية (REAndroid APKEditor)</string>
     <string name="clone_apk">استنساخ APK</string>
     <string name="clone_original_package">اسم الحزمة الأصلي: %1$s</string>
+    <string name="clone_app_name">اسم التطبيق (اختياري)</string>
+    <string name="clone_app_name_hint">اتركه فارغاً للاحتفاظ بالاسم الأصلي</string>
     <string name="clone_output_name">اسم ملف الإخراج</string>
     <string name="clone_suggest">اقتراح</string>
     <string name="clone_naming_mode">طريقة التسمية</string>

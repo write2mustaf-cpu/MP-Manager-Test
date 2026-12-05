@@ -905,6 +905,7 @@ public class ApkInfoDialogs {
             TextInputLayout packageLayout = ll.findViewById(R.id.package_name_layout);
             TextInputLayout outputLayout = ll.findViewById(R.id.output_name_layout);
             EditText pkgNameView = ll.findViewById(R.id.package_name_input);
+            EditText appNameView = ll.findViewById(R.id.app_name_input);
             EditText outputNameView = ll.findViewById(R.id.output_name_input);
             TextView originalPackageView = ll.findViewById(R.id.clone_original_package);
             TextView outputPreview = ll.findViewById(R.id.output_path_preview);
@@ -1030,12 +1031,14 @@ public class ApkInfoDialogs {
                                     .setPositiveButton(R.string.replace, (d, w) -> {
                                         dialog.dismiss();
                                         runClone(sourceApk, output, sourcePackage,
-                                                newPackage, sign[0]);
+                                                newPackage, sign[0],
+                                                appNameView.getText().toString());
                                     }).show();
                             return;
                         }
                         dialog.dismiss();
-                        runClone(sourceApk, output, sourcePackage, newPackage, sign[0]);
+                        runClone(sourceApk, output, sourcePackage, newPackage, sign[0],
+                                appNameView.getText().toString());
                     }));
             dialog.show();
         } else if (ApkMoreMenuOrder.ADD_TOAST.equals(actionId)) {
@@ -1940,7 +1943,7 @@ public class ApkInfoDialogs {
     }
 
     private void runClone(File source, File output, String oldPackage,
-                          String newPackage, boolean sign) {
+                          String newPackage, boolean sign, String appLabel) {
         ProgressManager pm = new ProgressManager(context, false).show();
         APKLogger logger = pm.getLogger();
         SignWrapper[] wrapper = new SignWrapper[1];
@@ -1951,6 +1954,7 @@ public class ApkInfoDialogs {
             });
             apkCloner.setPath(source.getAbsolutePath(), oldPackage, newPackage);
             apkCloner.setOutputPath(output.getAbsolutePath());
+            apkCloner.setAppLabel(appLabel);
             try {
                 apkCloner.processApk();
                 if (sign) wrapper[0].signApk(output);

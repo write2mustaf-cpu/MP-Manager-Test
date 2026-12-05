@@ -69,6 +69,7 @@ public class ApkCloner {
 	private final String processing = "Processing ";
 	private String OldPackageName;
 	private String newPackageName;
+	private String newAppLabel;
 	private final Context mContext;
 
     public static String changeEndCharacter(final String text) {
@@ -112,6 +113,10 @@ public class ApkCloner {
 		outApk = output;
 	}
 
+	public void setAppLabel(String label) {
+		newAppLabel = label;
+	}
+
 	// Main method to process the APK
 	public void processApk() throws Exception {
 		// Delete existing output APK file
@@ -151,7 +156,7 @@ public class ApkCloner {
 				ZipEntry manifestEntry = zipFile.getEntry(AndroidManifest);
 				// Modify the AndroidManifest binary XML data
 				mCallBack.onMessage(processing + AndroidManifest);
-				byte[] manifestData = getModifiedBinXmlData(zipFile.getInputStream(manifestEntry), mContext, OldPackageName, newPackageName);
+				byte[] manifestData = getModifiedBinXmlData(zipFile.getInputStream(manifestEntry), mContext, OldPackageName, newPackageName, newAppLabel);
 				
 				// Add the modified AndroidManifest to the output APK
 				zos.putNextEntry(AndroidManifest);
@@ -225,6 +230,12 @@ public class ApkCloner {
 
 	// Method to modify AndroidManifest binary XML data
 	public static byte[] getModifiedBinXmlData(InputStream inputStream, Context context, String oldPackageName, String newPackageName)
+	throws IOException, XmlPullParserException {
+		return getModifiedBinXmlData(inputStream, context, oldPackageName, newPackageName, null);
+	}
+
+	public static byte[] getModifiedBinXmlData(InputStream inputStream, Context context, String oldPackageName,
+	                                            String newPackageName, String newAppLabel)
 	throws IOException, XmlPullParserException {
         /*AXMLPrinter axmlPrinter = new AXMLPrinter();
         axmlPrinter.setEnableID2Name(false);
@@ -399,10 +410,32 @@ public class ApkCloner {
         }
         activityAliasSB.append(modifiedRelativeClassNameString.substring(lastActivityAliasMatchEnd));
 
-        return new aXMLEncoder().encodeString(activityAliasSB.toString(), context);
+        String modifiedXml = activityAliasSB.toString();
+        if (newAppLabel != null && !newAppLabel.trim().isEmpty()) {
+            modifiedXml = replaceApplicationLabel(modifiedXml, newAppLabel.trim());
+        }
+        return new aXMLEncoder().encodeString(modifiedXml, context);
         //return new AXMLCompiler().axml2Xml(context, activityAliasSB.toString());
     }
 	
+
+
+	public static String replaceApplicationLabel(String xml, String label) {
+		String escaped = label.replace("&", "&amp;").replace("<", "&lt;")
+				.replace(">", "&gt;").replace("\"", "&quot;");
+		Matcher matcher = Pattern.compile("<application\\b[^>]*>").matcher(xml);
+		if (!matcher.find()) return xml;
+		String tag = matcher.group();
+		String replacement;
+		if (tag.contains("android:label=\"")) {
+			replacement = tag.replaceFirst("android:label=\"[^\"]*\"",
+					Matcher.quoteReplacement("android:label=\"" + escaped + "\""));
+		} else {
+			replacement = tag.substring(0, tag.length() - 1)
+					+ " android:label=\"" + escaped + "\">";
+		}
+		return xml.substring(0, matcher.start()) + replacement + xml.substring(matcher.end());
+	}
 
 	// Callback interface for progress and messages
 	public interface ApkClonerCallBack {
