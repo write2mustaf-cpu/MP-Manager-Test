@@ -135,6 +135,12 @@
     <string name="clone_original_package">Original package: %1$s</string>
     <string name="clone_output_name">Output file name</string>
     <string name="clone_suggest">Suggest</string>
+    <string name="clone_naming_mode">Naming mode</string>
+    <string name="clone_mode_last">Change last character</string>
+    <string name="clone_mode_append">Append .clone</string>
+    <string name="clone_mode_random">Append random suffix</string>
+    <string name="clone_copy_package">Copy package</string>
+    <string name="clone_package_installed">This package is already installed; choose another name</string>
     <string name="clone_output_preview">Output: %1$s</string>
     <string name="clone_same_package">New package must differ from the original</string>
     <string name="clone_invalid_output">Enter a valid .apk file name</string>

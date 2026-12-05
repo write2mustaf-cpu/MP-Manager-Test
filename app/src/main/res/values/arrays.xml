@@ -153,4 +153,9 @@
         <item>1.75</item>
         <item>2.0</item>
     </string-array>
+    <string-array name="clone_package_modes">
+        <item>@string/clone_mode_last</item>
+        <item>@string/clone_mode_append</item>
+        <item>@string/clone_mode_random</item>
+    </string-array>
 </resources>

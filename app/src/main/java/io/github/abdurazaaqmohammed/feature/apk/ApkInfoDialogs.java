@@ -52,10 +52,12 @@ import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -906,6 +908,7 @@ public class ApkInfoDialogs {
             EditText outputNameView = ll.findViewById(R.id.output_name_input);
             TextView originalPackageView = ll.findViewById(R.id.clone_original_package);
             TextView outputPreview = ll.findViewById(R.id.output_path_preview);
+            Spinner packageMode = ll.findViewById(R.id.package_mode);
             String pkgNameFromApk = overlay.getPackageNameFromApk(filePath);
             if (pkgNameFromApk == null) pkgNameFromApk = "";
             final File sourceApk = new File(filePath);
@@ -916,7 +919,28 @@ public class ApkInfoDialogs {
 
             originalPackageView.setText(context.rss.getString(
                     R.string.clone_original_package, sourcePackage));
-            pkgNameView.setText(ApkCloneOptions.suggestedPackage(sourcePackage));
+            ll.findViewById(R.id.copy_original_package).setOnClickListener(
+                    v -> CopyUtil.copyToClipboard(context, sourcePackage));
+            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
+            ArrayAdapter<CharSequence> modeAdapter = ArrayAdapter.createFromResource(
+                    context, R.array.clone_package_modes,
+                    android.R.layout.simple_spinner_item);
+            modeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            packageMode.setAdapter(modeAdapter);
+            packageMode.setSelection(settings.getInt("clone_package_mode", 0));
+            packageMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override public void onItemSelected(AdapterView<?> parent, View view,
+                                                     int position, long id) {
+                    settings.edit().putInt("clone_package_mode", position).apply();
+                    pkgNameView.setText(ApkCloneOptions.suggestedPackage(
+                            sourcePackage, position));
+                    packageLayout.setError(null);
+                }
+                @Override public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+            pkgNameView.setText(ApkCloneOptions.suggestedPackage(
+                    sourcePackage, packageMode.getSelectedItemPosition()));
             outputNameView.setText(ApkCloneOptions.defaultOutputName(filePath));
             final Runnable updatePreview = () -> {
                 String name = ApkCloneOptions.normalizeOutputName(outputNameView.getText().toString());
@@ -945,12 +969,16 @@ public class ApkInfoDialogs {
                 }
             });
             ll.findViewById(R.id.suggest_package).setOnClickListener(v -> {
-                pkgNameView.setText(ApkCloneOptions.suggestedPackage(sourcePackage));
+                int mode = packageMode.getSelectedItemPosition();
+                String candidate = ApkCloneOptions.suggestedPackage(sourcePackage, mode);
+                for (int i = 2; i < 100 && ApkInfoUtil.isInstalled(context, candidate); i++) {
+                    candidate = sourcePackage + ".clone" + i;
+                }
+                pkgNameView.setText(candidate);
                 packageLayout.setError(null);
             });
 
             final boolean[] sign = new boolean[1];
-            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
             CheckBox autosign = ll.findViewById(R.id.autosign);
             autosign.setChecked(sign[0] = settings.getBoolean("autosign", true));
             autosign.setOnCheckedChangeListener((buttonView, isChecked) -> settings.edit().putBoolean("autosign", sign[0] = isChecked).apply());
@@ -970,6 +998,12 @@ public class ApkInfoDialogs {
                         }
                         if (newPackage.equals(sourcePackage)) {
                             packageLayout.setError(context.rss.getString(R.string.clone_same_package));
+                            pkgNameView.requestFocus();
+                            return;
+                        }
+                        if (ApkInfoUtil.isInstalled(context, newPackage)) {
+                            packageLayout.setError(context.rss.getString(
+                                    R.string.clone_package_installed));
                             pkgNameView.requestFocus();
                             return;
                         }
@@ -1943,12 +1977,28 @@ public class ApkInfoDialogs {
                 .setTitle(R.string.clone_success)
                 .setMessage(context.rss.getString(
                         R.string.clone_success_msg, apk.getAbsolutePath()))
-                .setPositiveButton(R.string.close, null);
+                .setPositiveButton(R.string.close, null)
+                .setNeutralButton(R.string.share_apk, (d, w) -> shareClone(apk));
         if (signed) {
-            builder.setNeutralButton(R.string.install,
+            builder.setNegativeButton(R.string.install,
                     (d, w) -> InstallUtil.installApkWithDialog(context, apk));
         }
         builder.show();
+    }
+
+    private void shareClone(File apk) {
+        try {
+            Uri uri = FileProvider.getUriForFile(context,
+                    "io.github.abdurazaaqmohammed.MPManager.provider", apk);
+            Intent share = new Intent(Intent.ACTION_SEND)
+                    .setType("application/vnd.android.package-archive")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            context.startActivity(Intent.createChooser(
+                    share, context.rss.getString(R.string.share_apk)));
+        } catch (Exception e) {
+            new ErrorUtil(context).showError(e);
+        }
     }
 
 

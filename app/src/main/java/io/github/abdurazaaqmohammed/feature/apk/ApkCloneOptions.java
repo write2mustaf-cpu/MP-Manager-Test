@@ -21,7 +21,15 @@ public final class ApkCloneOptions {
     }
 
     public static String suggestedPackage(String originalPackage) {
+        return suggestedPackage(originalPackage, 0);
+    }
+
+    public static String suggestedPackage(String originalPackage, int mode) {
         if (originalPackage == null || originalPackage.isEmpty()) return "com.example.clone";
+        if (mode == 1) return originalPackage + ".clone";
+        if (mode == 2) {
+            return originalPackage + ".clone" + ((System.nanoTime() & Long.MAX_VALUE) % 1000);
+        }
         String suggested = ApkCloner.changeEndCharacter(originalPackage);
         return suggested.equals(originalPackage) ? originalPackage + ".clone" : suggested;
     }

@@ -30,6 +30,15 @@ public class ApkCloneOptionsTest {
     }
 
     @Test
+    public void supportsNamingModes() {
+        String original = "com.example.app";
+        assertEquals(original + ".clone", ApkCloneOptions.suggestedPackage(original, 1));
+        String random = ApkCloneOptions.suggestedPackage(original, 2);
+        assertTrue(random.startsWith(original + ".clone"));
+        assertTrue(ApkCloneOptions.isValidPackage(random));
+    }
+
+    @Test
     public void buildsDefaultOutputName() {
         assertEquals("base_clone.apk", ApkCloneOptions.defaultOutputName("/tmp/base.apk"));
         assertEquals("base_clone.apk", ApkCloneOptions.defaultOutputName("/tmp/base.APK"));

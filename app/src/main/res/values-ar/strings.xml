@@ -1497,6 +1497,12 @@
     <string name="clone_original_package">اسم الحزمة الأصلي: %1$s</string>
     <string name="clone_output_name">اسم ملف الإخراج</string>
     <string name="clone_suggest">اقتراح</string>
+    <string name="clone_naming_mode">طريقة التسمية</string>
+    <string name="clone_mode_last">تغيير الحرف الأخير</string>
+    <string name="clone_mode_append">إضافة ‎.clone</string>
+    <string name="clone_mode_random">إضافة لاحقة عشوائية</string>
+    <string name="clone_copy_package">نسخ اسم الحزمة</string>
+    <string name="clone_package_installed">هذه الحزمة مثبّتة بالفعل؛ اختر اسماً آخر</string>
     <string name="clone_output_preview">الإخراج: %1$s</string>
     <string name="clone_same_package">يجب أن يختلف اسم الحزمة الجديد عن الأصلي</string>
     <string name="clone_invalid_output">أدخل اسم ملف ‎.apk‎ صالحاً</string>
