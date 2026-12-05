@@ -525,6 +525,8 @@ final class DialogContentEditor {
             DialogUi.Field textSize = ui.textField("Text size (sp)",
                     numberText(element.get("textSize")));
             MaterialSwitch bold = ui.switchRow("Bold", MpJson.bool(element, "bold", false));
+            MaterialSwitch resetAll = ui.switchRow("Reset all fields",
+                    MpJson.bool(element, "resetAll", false));
             form.addView(textExpr.layout);
             form.addView(workflow.layout);
             form.addView(enabled.layout);
@@ -533,6 +535,7 @@ final class DialogContentEditor {
             form.addView(radius.layout);
             form.addView(textSize.layout);
             form.addView(bold);
+            form.addView(resetAll);
             props.put("textExpr", textExpr);
             props.put("workflow", workflow);
             props.put("enabledIf", enabled);
@@ -541,6 +544,7 @@ final class DialogContentEditor {
             props.put("radius", radius);
             props.put("textSize", textSize);
             props.put("bold", bold);
+            props.put("resetAll", resetAll);
         }
         if ("result".equals(type)) {
             DialogUi.Field expr = ui.textField("Expression", MpJson.str(element, "expr", ""));

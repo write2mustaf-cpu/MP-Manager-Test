@@ -464,7 +464,7 @@
 .end method
 
 .method private addButton(Landroid/widget/LinearLayout;Ljava/util/Map;)Landroid/view/View;
-    .registers 7
+    .registers 8
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -487,77 +487,83 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/Button;->setAllCaps(Z)V
 
-    const-string v1, "label"
+    const-string v2, "label"
 
-    const-string v2, "Button"
+    const-string v3, "Button"
 
-    invoke-static {p2, v1, v2}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    const-string v2, "text"
-
-    invoke-static {p2, v2, v1}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v0, v1}, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
-
-    const/16 v1, 0x2c
-
-    invoke-direct {p0, v1}, Lmpovl/engine/ContentController;->dp(I)I
-
-    move-result v1
-
-    invoke-virtual {v0, v1}, Landroid/widget/Button;->setMinHeight(I)V
-
-    invoke-direct {p0, v0, p2}, Lmpovl/engine/ContentController;->styleButton(Landroid/widget/Button;Ljava/util/Map;)V
-
-    const-string v1, "workflow"
-
-    invoke-interface {p2, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
-
-    move-result-object v1
-
-    invoke-static {v1}, Lmpovl/engine/MpJson;->obj(Ljava/lang/Object;)Ljava/util/Map;
-
-    move-result-object v1
-
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v3, "button"
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {p2, v2, v3}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
-    iget v3, p0, Lmpovl/engine/ContentController;->generatedIds:I
-
-    add-int/lit8 v3, v3, 0x1
-
-    iput v3, p0, Lmpovl/engine/ContentController;->generatedIds:I
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v2
-
-    const-string v3, "id"
+    const-string v3, "text"
 
     invoke-static {p2, v3, v2}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
-    new-instance v3, Lmpovl/engine/ContentController$6;
+    invoke-virtual {v0, v2}, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
 
-    invoke-direct {v3, p0, v1, v2}, Lmpovl/engine/ContentController$6;-><init>(Lmpovl/engine/ContentController;Ljava/util/Map;Ljava/lang/String;)V
+    const/16 v2, 0x2c
 
-    invoke-virtual {v0, v3}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-direct {p0, v2}, Lmpovl/engine/ContentController;->dp(I)I
+
+    move-result v2
+
+    invoke-virtual {v0, v2}, Landroid/widget/Button;->setMinHeight(I)V
+
+    invoke-direct {p0, v0, p2}, Lmpovl/engine/ContentController;->styleButton(Landroid/widget/Button;Ljava/util/Map;)V
+
+    const-string v2, "workflow"
+
+    invoke-interface {p2, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lmpovl/engine/MpJson;->obj(Ljava/lang/Object;)Ljava/util/Map;
+
+    move-result-object v2
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "button"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    iget v4, p0, Lmpovl/engine/ContentController;->generatedIds:I
+
+    add-int/lit8 v4, v4, 0x1
+
+    iput v4, p0, Lmpovl/engine/ContentController;->generatedIds:I
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "id"
+
+    invoke-static {p2, v4, v3}, Lmpovl/engine/MpJson;->str(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "resetAll"
+
+    invoke-static {p2, v4, v1}, Lmpovl/engine/MpJson;->bool(Ljava/util/Map;Ljava/lang/String;Z)Z
+
+    move-result v1
+
+    new-instance v4, Lmpovl/engine/ContentController$6;
+
+    invoke-direct {v4, p0, v1, v2, v3}, Lmpovl/engine/ContentController$6;-><init>(Lmpovl/engine/ContentController;ZLjava/util/Map;Ljava/lang/String;)V
+
+    invoke-virtual {v0, v4}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
@@ -10026,6 +10032,80 @@
 
     :cond_3a
     :goto_3a
+    return-void
+.end method
+
+.method public resetAllFields()V
+    .registers 5
+
+    iget-object v0, p0, Lmpovl/engine/ContentController;->fields:Ljava/util/Map;
+
+    invoke-interface {v0}, Ljava/util/Map;->values()Ljava/util/Collection;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :goto_a
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    const/4 v2, 0x0
+
+    if-eqz v1, :cond_25
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Lmpovl/engine/ContentController$Field;
+
+    invoke-virtual {v1}, Lmpovl/engine/ContentController$Field;->initialValue()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v1, v3, v2}, Lmpovl/engine/ContentController$Field;->setValue(Ljava/lang/Object;Z)V
+
+    iput-boolean v2, v1, Lmpovl/engine/ContentController$Field;->touched:Z
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v1, v2}, Lmpovl/engine/ContentController$Field;->showError(Ljava/lang/String;)V
+
+    goto :goto_a
+
+    :cond_25
+    iget-object v0, p0, Lmpovl/engine/ContentController;->pages:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :goto_2b
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3d
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Lmpovl/engine/ContentController$PageView;
+
+    iput-boolean v2, v1, Lmpovl/engine/ContentController$PageView;->invalid:Z
+
+    invoke-direct {p0, v1}, Lmpovl/engine/ContentController;->updatePageTab(Lmpovl/engine/ContentController$PageView;)V
+
+    goto :goto_2b
+
+    :cond_3d
+    invoke-virtual {p0}, Lmpovl/engine/ContentController;->refresh()V
+
     return-void
 .end method
 

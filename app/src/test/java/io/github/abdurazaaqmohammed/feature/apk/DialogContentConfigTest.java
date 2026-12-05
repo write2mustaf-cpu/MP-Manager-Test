@@ -43,7 +43,8 @@ public class DialogContentConfigTest {
                 + "{\"type\":\"summary\",\"title\":\"Review\",\"onlyVisible\":true,"
                 + "\"hideLabels\":true,\"emptyText\":\"—\","
                 + "\"format\":\"{x}\"},"
-                + "{\"type\":\"progress\",\"expr\":\"x\",\"showValue\":true}]}]}";
+                + "{\"type\":\"progress\",\"expr\":\"x\",\"showValue\":true},"
+                + "{\"type\":\"button\",\"resetAll\":true}]}]}";
         OverlayInjectorUtil.DialogOptions options = new OverlayInjectorUtil.DialogOptions();
         config.applyTo(options);
         String emitted = OverlayInjectorUtil.dialogEngineConfig(options);
@@ -57,6 +58,7 @@ public class DialogContentConfigTest {
         assertTrue(emitted.contains("resetable"));
         assertTrue(emitted.contains("copyable"));
         assertTrue(emitted.contains("counter"));
+        assertTrue(emitted.contains("resetAll"));
         assertTrue(emitted.contains("hideLabels"));
         assertTrue(emitted.contains("format"));
         assertTrue(emitted.contains("emptyText"));

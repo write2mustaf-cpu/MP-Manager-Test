@@ -174,6 +174,19 @@ public final class ContentController {
         return ok;
     }
 
+    public void resetAllFields() {
+        for (Field field : fields.values()) {
+            field.setValue(field.initialValue(), false);
+            field.touched = false;
+            field.showError(null);
+        }
+        for (PageView page : pages) {
+            page.invalid = false;
+            updatePageTab(page);
+        }
+        refresh();
+    }
+
     public void refresh() {
         if (refreshing || root == null) return;
         refreshing = true;
@@ -849,8 +862,13 @@ public final class ContentController {
         styleButton(button, cfg);
         final Map<String, Object> workflow = MpJson.obj(cfg.get("workflow"));
         final String id = MpJson.str(cfg, "id", "button" + (++generatedIds));
+        final boolean resetAll = MpJson.bool(cfg, "resetAll", false);
         button.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
+                if (resetAll) {
+                    resetAllFields();
+                    return;
+                }
                 if (workflow == null || runner == null) return;
                 if (!validate()) return;
                 syncVars();

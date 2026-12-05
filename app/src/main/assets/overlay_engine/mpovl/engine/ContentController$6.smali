@@ -21,19 +21,23 @@
 
 .field final synthetic val$id:Ljava/lang/String;
 
+.field final synthetic val$resetAll:Z
+
 .field final synthetic val$workflow:Ljava/util/Map;
 
 
 # direct methods
-.method constructor <init>(Lmpovl/engine/ContentController;Ljava/util/Map;Ljava/lang/String;)V
-    .registers 4
+.method constructor <init>(Lmpovl/engine/ContentController;ZLjava/util/Map;Ljava/lang/String;)V
+    .registers 5
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
             0x1010,
+            0x1010,
             0x1010
         }
         names = {
+            null,
             null,
             null,
             null
@@ -48,9 +52,11 @@
 
     iput-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
 
-    iput-object p2, p0, Lmpovl/engine/ContentController$6;->val$workflow:Ljava/util/Map;
+    iput-boolean p2, p0, Lmpovl/engine/ContentController$6;->val$resetAll:Z
 
-    iput-object p3, p0, Lmpovl/engine/ContentController$6;->val$id:Ljava/lang/String;
+    iput-object p3, p0, Lmpovl/engine/ContentController$6;->val$workflow:Ljava/util/Map;
+
+    iput-object p4, p0, Lmpovl/engine/ContentController$6;->val$id:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -62,9 +68,20 @@
 .method public onClick(Landroid/view/View;)V
     .registers 5
 
+    iget-boolean p1, p0, Lmpovl/engine/ContentController$6;->val$resetAll:Z
+
+    if-eqz p1, :cond_a
+
+    iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
+
+    invoke-virtual {p1}, Lmpovl/engine/ContentController;->resetAllFields()V
+
+    return-void
+
+    :cond_a
     iget-object p1, p0, Lmpovl/engine/ContentController$6;->val$workflow:Ljava/util/Map;
 
-    if-eqz p1, :cond_3c
+    if-eqz p1, :cond_46
 
     iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
 
@@ -73,22 +90,22 @@
 
     move-result-object p1
 
-    if-nez p1, :cond_d
+    if-nez p1, :cond_17
 
-    goto :goto_3c
+    goto :goto_46
 
-    :cond_d
+    :cond_17
     iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
 
     invoke-virtual {p1}, Lmpovl/engine/ContentController;->validate()Z
 
     move-result p1
 
-    if-nez p1, :cond_16
+    if-nez p1, :cond_20
 
     return-void
 
-    :cond_16
+    :cond_20
     iget-object p1, p0, Lmpovl/engine/ContentController$6;->this$0:Lmpovl/engine/ContentController;
 
     invoke-virtual {p1}, Lmpovl/engine/ContentController;->syncVars()V
@@ -126,7 +143,7 @@
 
     return-void
 
-    :cond_3c
-    :goto_3c
+    :cond_46
+    :goto_46
     return-void
 .end method
