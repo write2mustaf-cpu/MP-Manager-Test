@@ -3093,4 +3093,16 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="unescape_xml">XML unescape</string>
     <string name="escape_json">JSON escape</string>
     <string name="unescape_json">JSON unescape</string>
+    <string name="reverse_lines">Reverse line order</string>
+    <string name="sort_lines_by_length">Sort lines by length</string>
+    <string name="number_lines">Number lines</string>
+    <string name="join_lines">Join lines</string>
+    <string name="surround_tools">Surround selection</string>
+    <string name="surround_double_quotes">With double quotes</string>
+    <string name="surround_single_quotes">With single quotes</string>
+    <string name="surround_parentheses">With parentheses</string>
+    <string name="surround_brackets">With brackets</string>
+    <string name="surround_braces">With braces</string>
+    <string name="surround_angles">With angle brackets</string>
+    <string name="strip_surround">Remove surrounding</string>
 </resources>

@@ -1598,6 +1598,10 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         textTools.add(0, EDIT_ACTION_SPACES_TO_TABS, 0, R.string.spaces_to_tabs);
         textTools.add(0, EDIT_ACTION_BASE64_ENCODE, 0, R.string.base64_encode);
         textTools.add(0, EDIT_ACTION_BASE64_DECODE, 0, R.string.base64_decode);
+        textTools.add(0, EDIT_ACTION_REVERSE_LINES, 0, R.string.reverse_lines);
+        textTools.add(0, EDIT_ACTION_SORT_LENGTH, 0, R.string.sort_lines_by_length);
+        textTools.add(0, EDIT_ACTION_NUMBER_LINES, 0, R.string.number_lines);
+        textTools.add(0, EDIT_ACTION_JOIN_LINES, 0, R.string.join_lines);
         textTools.add(0, EDIT_ACTION_STATS, 0, R.string.text_statistics);
         SubMenu caseTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_CASE_TOOLS, 0, R.string.case_tools);
         caseTools.add(0, EDIT_ACTION_CASE_PASCAL, 0, R.string.case_pascal);
@@ -1611,6 +1615,14 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         escapeTools.add(0, EDIT_ACTION_UNESCAPE_XML, 0, R.string.unescape_xml);
         escapeTools.add(0, EDIT_ACTION_ESCAPE_JSON, 0, R.string.escape_json);
         escapeTools.add(0, EDIT_ACTION_UNESCAPE_JSON, 0, R.string.unescape_json);
+        SubMenu surroundTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_SURROUND_TOOLS, 0, R.string.surround_tools);
+        surroundTools.add(0, EDIT_ACTION_SURROUND_DOUBLE, 0, R.string.surround_double_quotes);
+        surroundTools.add(0, EDIT_ACTION_SURROUND_SINGLE, 0, R.string.surround_single_quotes);
+        surroundTools.add(0, EDIT_ACTION_SURROUND_PAREN, 0, R.string.surround_parentheses);
+        surroundTools.add(0, EDIT_ACTION_SURROUND_BRACKET, 0, R.string.surround_brackets);
+        surroundTools.add(0, EDIT_ACTION_SURROUND_BRACE, 0, R.string.surround_braces);
+        surroundTools.add(0, EDIT_ACTION_SURROUND_ANGLE, 0, R.string.surround_angles);
+        surroundTools.add(0, EDIT_ACTION_STRIP_SURROUND, 0, R.string.strip_surround);
         popupMenu.getMenu().add(0, EDIT_ACTION_TOGGLE_COMMENT, 0, R.string.toggle_comment).setIcon(R.drawable.ic_hash_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_COMPRESS_CODE, 0, R.string.compress_code).setIcon(R.drawable.ic_compress_code_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_FORMAT_CODE, 0, R.string.format_code).setIcon(R.drawable.ic_format_code_mt);
@@ -1649,6 +1661,18 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_UNESCAPE_XML = 36;
     private static final int EDIT_ACTION_ESCAPE_JSON = 37;
     private static final int EDIT_ACTION_UNESCAPE_JSON = 38;
+    private static final int EDIT_ACTION_REVERSE_LINES = 39;
+    private static final int EDIT_ACTION_SORT_LENGTH = 40;
+    private static final int EDIT_ACTION_NUMBER_LINES = 41;
+    private static final int EDIT_ACTION_JOIN_LINES = 42;
+    private static final int EDIT_ACTION_SURROUND_TOOLS = 43;
+    private static final int EDIT_ACTION_SURROUND_DOUBLE = 44;
+    private static final int EDIT_ACTION_SURROUND_SINGLE = 45;
+    private static final int EDIT_ACTION_SURROUND_PAREN = 46;
+    private static final int EDIT_ACTION_SURROUND_BRACKET = 47;
+    private static final int EDIT_ACTION_SURROUND_BRACE = 48;
+    private static final int EDIT_ACTION_SURROUND_ANGLE = 49;
+    private static final int EDIT_ACTION_STRIP_SURROUND = 50;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1801,6 +1825,39 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             case EDIT_ACTION_UNESCAPE_JSON:
                 transformSelection(EditorTextTools::jsonUnescape);
                 break;
+            case EDIT_ACTION_REVERSE_LINES:
+                transformSelectedBlock(EditorTextTools::reverseLines);
+                break;
+            case EDIT_ACTION_SORT_LENGTH:
+                transformSelectedBlock(EditorTextTools::sortLinesByLength);
+                break;
+            case EDIT_ACTION_NUMBER_LINES:
+                transformSelectedBlock(EditorTextTools::numberLines);
+                break;
+            case EDIT_ACTION_JOIN_LINES:
+                transformSelectedBlock(EditorTextTools::joinLines);
+                break;
+            case EDIT_ACTION_SURROUND_DOUBLE:
+                surroundSelection("\"", "\"");
+                break;
+            case EDIT_ACTION_SURROUND_SINGLE:
+                surroundSelection("'", "'");
+                break;
+            case EDIT_ACTION_SURROUND_PAREN:
+                surroundSelection("(", ")");
+                break;
+            case EDIT_ACTION_SURROUND_BRACKET:
+                surroundSelection("[", "]");
+                break;
+            case EDIT_ACTION_SURROUND_BRACE:
+                surroundSelection("{", "}");
+                break;
+            case EDIT_ACTION_SURROUND_ANGLE:
+                surroundSelection("<", ">");
+                break;
+            case EDIT_ACTION_STRIP_SURROUND:
+                transformSelection(EditorTextTools::stripSurround);
+                break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
                 else if (which == R.id.format_code) formatCurrentDocument();
@@ -1835,6 +1892,32 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         }
         content.replace(startLine, startColumn, endLine, endColumn, result);
         if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_done));
+    }
+
+    private void transformSelectedBlock(TextTransform transform) {
+        if (editor == null) return;
+        Activity act = getActivity();
+        if (!editor.isEditable()) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.read_only));
+            return;
+        }
+        Content content = editor.getText();
+        Cursor cursor = editor.getCursor();
+        int startLine = cursor.getLeftLine();
+        int endLine = cursor.getRightLine();
+        int endColumn = content.getColumnCount(endLine);
+        String block = content.subContent(startLine, 0, endLine, endColumn).toString();
+        String result = transform.apply(block);
+        if (result.equals(block)) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_no_change));
+            return;
+        }
+        content.replace(startLine, 0, endLine, endColumn, result);
+        if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_done));
+    }
+
+    private void surroundSelection(String left, String right) {
+        transformSelection(text -> EditorTextTools.surround(text, left, right));
     }
 
     private void transformCaseSelection(EditorTextTools.CaseStyle style) {

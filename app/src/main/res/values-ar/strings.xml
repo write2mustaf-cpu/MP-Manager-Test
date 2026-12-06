@@ -3020,4 +3020,16 @@
     <string name="unescape_xml">فك هروب XML</string>
     <string name="escape_json">هروب JSON</string>
     <string name="unescape_json">فك هروب JSON</string>
+    <string name="reverse_lines">عكس ترتيب الأسطر</string>
+    <string name="sort_lines_by_length">ترتيب الأسطر حسب الطول</string>
+    <string name="number_lines">ترقيم الأسطر</string>
+    <string name="join_lines">دمج الأسطر</string>
+    <string name="surround_tools">إحاطة التحديد</string>
+    <string name="surround_double_quotes">بعلامات اقتباس مزدوجة</string>
+    <string name="surround_single_quotes">بعلامات اقتباس مفردة</string>
+    <string name="surround_parentheses">بأقواس دائرية</string>
+    <string name="surround_brackets">بأقواس مربعة</string>
+    <string name="surround_braces">بأقواس معقوفة</string>
+    <string name="surround_angles">بأقواس زاوية</string>
+    <string name="strip_surround">إزالة الإحاطة</string>
 </resources>

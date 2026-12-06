@@ -18,6 +18,23 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void reversesSortsNumbersAndJoinsLines() {
+        assertEquals("c\nb\na", EditorTextTools.reverseLines("a\nb\nc"));
+        assertEquals("a\ncc\nbbb", EditorTextTools.sortLinesByLength("bbb\na\ncc"));
+        assertEquals("  1. a\n2. b", EditorTextTools.numberLines("  a\nb"));
+        assertEquals("  a b c", EditorTextTools.joinLines("  a\n  b\n\n c"));
+    }
+
+    @Test
+    public void surroundsAndStripsSelection() {
+        assertEquals("    \"value\"", EditorTextTools.surround("    value", "\"", "\""));
+        assertEquals("    value", EditorTextTools.stripSurround("    \"value\""));
+        assertEquals("    (value)", EditorTextTools.surround("    value", "(", ")"));
+        assertEquals("    value", EditorTextTools.stripSurround("    (value)"));
+        assertEquals("    value", EditorTextTools.stripSurround("    value"));
+    }
+
+    @Test
     public void escapesAndUnescapesXml() {
         String raw = "a < b && c > \"d\" 'e'";
         String escaped = EditorTextTools.xmlEscape(raw);

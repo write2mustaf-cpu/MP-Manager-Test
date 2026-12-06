@@ -44,6 +44,70 @@ public final class EditorTextTools {
         return out.toString();
     }
 
+    public static String reverseLines(String text) {
+        String[] lines = text.split("\n", -1);
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = lines.length - 1; i >= 0; i--) {
+            out.append(lines[i]);
+            if (i > 0) out.append('\n');
+        }
+        return out.toString();
+    }
+
+    public static String sortLinesByLength(String text) {
+        String[] lines = text.split("\n", -1);
+        java.util.Arrays.sort(lines, (a, b) -> Integer.compare(a.length(), b.length()));
+        return join(lines);
+    }
+
+    public static String numberLines(String text) {
+        String[] lines = text.split("\n", -1);
+        StringBuilder out = new StringBuilder(text.length() + lines.length * 4);
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) out.append('\n');
+            String line = lines[i];
+            int indent = leadingWhitespace(line);
+            out.append(line, 0, indent).append(i + 1).append(". ").append(line.substring(indent));
+        }
+        return out.toString();
+    }
+
+    public static String joinLines(String text) {
+        String[] lines = text.split("\n", -1);
+        int indent = lines.length == 0 ? 0 : leadingWhitespace(lines[0]);
+        StringBuilder out = new StringBuilder(text.length());
+        if (lines.length > 0) out.append(lines[0], 0, indent);
+        boolean first = true;
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            if (!first) out.append(' ');
+            out.append(trimmed);
+            first = false;
+        }
+        return out.toString();
+    }
+
+    public static String surround(String text, String left, String right) {
+        int indent = leadingWhitespace(text);
+        return text.substring(0, indent) + left + text.substring(indent) + right;
+    }
+
+    public static String stripSurround(String text) {
+        int indent = leadingWhitespace(text);
+        String core = text.substring(indent);
+        if (core.length() < 2) return text;
+        char first = core.charAt(0);
+        char last = core.charAt(core.length() - 1);
+        boolean pair = (first == '"' && last == '"')
+                || (first == '\'' && last == '\'')
+                || (first == '(' && last == ')')
+                || (first == '[' && last == ']')
+                || (first == '{' && last == '}')
+                || (first == '<' && last == '>');
+        return pair ? text.substring(0, indent) + core.substring(1, core.length() - 1) : text;
+    }
+
     public static String xmlEscape(String text) {
         return text.replace("&", "&amp;")
                 .replace("<", "&lt;")
@@ -128,6 +192,24 @@ public final class EditorTextTools {
             if (!word.isEmpty()) result.add(word);
         }
         return result;
+    }
+
+    private static String join(String[] lines) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) out.append('\n');
+            out.append(lines[i]);
+        }
+        return out.toString();
+    }
+
+    private static int leadingWhitespace(String line) {
+        int indent = 0;
+        while (indent < line.length()
+                && (line.charAt(indent) == ' ' || line.charAt(indent) == '\t')) {
+            indent++;
+        }
+        return indent;
     }
 
     private static String capitalize(String word) {
