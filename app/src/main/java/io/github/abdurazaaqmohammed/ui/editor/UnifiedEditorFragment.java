@@ -15,8 +15,10 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
@@ -32,6 +34,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
@@ -1588,6 +1591,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         for (int i = 0; i < baseOptions.length; i++) {
             popupMenu.getMenu().add(0, i, 0, baseOptions[i]).setIcon(baseIcons[i]);
         }
+        popupMenu.getMenu().add(0, EDIT_ACTION_TOOL_PALETTE, 0, R.string.tool_palette).setIcon(R.drawable.tools_24px);
         SubMenu textTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_TEXT_TOOLS, 0, R.string.text_tools);
         textTools.add(0, EDIT_ACTION_SORT_ASC, 0, R.string.sort_lines_asc);
         textTools.add(0, EDIT_ACTION_SORT_DESC, 0, R.string.sort_lines_desc);
@@ -1687,6 +1691,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_HEX_DECODE = 55;
     private static final int EDIT_ACTION_UNICODE_ESCAPE = 56;
     private static final int EDIT_ACTION_UNICODE_UNESCAPE = 57;
+    private static final int EDIT_ACTION_TOOL_PALETTE = 58;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1889,6 +1894,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
             case EDIT_ACTION_UNICODE_UNESCAPE:
                 transformSelection(EditorTextTools::unicodeUnescape);
+                break;
+            case EDIT_ACTION_TOOL_PALETTE:
+                showToolPalette();
                 break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
@@ -2160,6 +2168,96 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 });
             }
         });
+    }
+
+    private void showToolPalette() {
+        int[] actions = {
+                EDIT_ACTION_SORT_ASC, EDIT_ACTION_SORT_DESC, EDIT_ACTION_REMOVE_DUPLICATES,
+                EDIT_ACTION_REMOVE_BLANK, EDIT_ACTION_TRIM_TRAILING, EDIT_ACTION_TABS_TO_SPACES,
+                EDIT_ACTION_SPACES_TO_TABS, EDIT_ACTION_BASE64_ENCODE, EDIT_ACTION_BASE64_DECODE,
+                EDIT_ACTION_REVERSE_LINES, EDIT_ACTION_SORT_LENGTH, EDIT_ACTION_NUMBER_LINES,
+                EDIT_ACTION_JOIN_LINES, EDIT_ACTION_STATS,
+                EDIT_ACTION_CASE_PASCAL, EDIT_ACTION_CASE_CAMEL, EDIT_ACTION_CASE_SNAKE,
+                EDIT_ACTION_CASE_KEBAB, EDIT_ACTION_CASE_CONSTANT, EDIT_ACTION_CASE_DOT,
+                EDIT_ACTION_ESCAPE_XML, EDIT_ACTION_UNESCAPE_XML, EDIT_ACTION_ESCAPE_JSON,
+                EDIT_ACTION_UNESCAPE_JSON,
+                EDIT_ACTION_SURROUND_DOUBLE, EDIT_ACTION_SURROUND_SINGLE, EDIT_ACTION_SURROUND_PAREN,
+                EDIT_ACTION_SURROUND_BRACKET, EDIT_ACTION_SURROUND_BRACE, EDIT_ACTION_SURROUND_ANGLE,
+                EDIT_ACTION_STRIP_SURROUND,
+                EDIT_ACTION_URL_ENCODE, EDIT_ACTION_URL_DECODE, EDIT_ACTION_HEX_ENCODE,
+                EDIT_ACTION_HEX_DECODE, EDIT_ACTION_UNICODE_ESCAPE, EDIT_ACTION_UNICODE_UNESCAPE,
+                EDIT_ACTION_TOGGLE_COMMENT, EDIT_ACTION_COMPRESS_CODE, EDIT_ACTION_FORMAT_CODE
+        };
+        int[] labels = {
+                R.string.sort_lines_asc, R.string.sort_lines_desc, R.string.remove_duplicate_lines,
+                R.string.remove_blank_lines, R.string.trim_trailing_spaces, R.string.tabs_to_spaces,
+                R.string.spaces_to_tabs, R.string.base64_encode, R.string.base64_decode,
+                R.string.reverse_lines, R.string.sort_lines_by_length, R.string.number_lines,
+                R.string.join_lines, R.string.text_statistics,
+                R.string.case_pascal, R.string.case_camel, R.string.case_snake,
+                R.string.case_kebab, R.string.case_constant, R.string.case_dot,
+                R.string.escape_xml, R.string.unescape_xml, R.string.escape_json,
+                R.string.unescape_json,
+                R.string.surround_double_quotes, R.string.surround_single_quotes, R.string.surround_parentheses,
+                R.string.surround_brackets, R.string.surround_braces, R.string.surround_angles,
+                R.string.strip_surround,
+                R.string.url_encode, R.string.url_decode, R.string.hex_encode,
+                R.string.hex_decode, R.string.unicode_escape, R.string.unicode_unescape,
+                R.string.toggle_comment, R.string.compress_code, R.string.format_code
+        };
+        final List<Integer> allIds = new ArrayList<>(actions.length);
+        final List<String> allNames = new ArrayList<>(actions.length);
+        for (int i = 0; i < actions.length; i++) {
+            allIds.add(actions[i]);
+            allNames.add(getString(labels[i]));
+        }
+        final List<Integer> shownIds = new ArrayList<>(allIds);
+        final List<String> shownNames = new ArrayList<>(allNames);
+        EditText input = new EditText(requireContext());
+        input.setHint(R.string.tool_palette_hint);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        ListView list = new ListView(requireContext());
+        list.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (int) (getResources().getDisplayMetrics().heightPixels * 0.6f)));
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_list_item_1, shownNames);
+        list.setAdapter(adapter);
+        LinearLayout layout = new LinearLayout(requireContext());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (getResources().getDisplayMetrics().density * 16);
+        layout.setPadding(pad, pad / 2, pad, 0);
+        layout.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        layout.addView(list);
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.tool_palette)
+                .setView(layout)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                String query = s.toString().trim().toLowerCase(Locale.ROOT);
+                shownIds.clear();
+                shownNames.clear();
+                for (int i = 0; i < allNames.size(); i++) {
+                    if (query.isEmpty() || allNames.get(i).toLowerCase(Locale.ROOT).contains(query)) {
+                        shownIds.add(allIds.get(i));
+                        shownNames.add(allNames.get(i));
+                    }
+                }
+                adapter.notifyDataSetChanged();
+            }
+        });
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            int action = shownIds.get(position);
+            dialog.dismiss();
+            executeEditAction(action);
+        });
+        dialog.show();
     }
 
     private void toggleComment() {
