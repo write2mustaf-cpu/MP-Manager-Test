@@ -278,47 +278,32 @@
         <item name="android:minHeight">44dp</item>
         <item name="android:insetTop">4dp</item>
         <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">18dp</item>
-        <item name="android:paddingEnd">18dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:ellipsize">end</item>
-    </style>
-
-    <style name="Widget.MPManager.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">42dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="Widget.MPManager.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">42dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:ellipsize">end</item>
+    <style name="Widget.MPManager.Button.Tonal" parent="Widget.MPManager.Button">
+        <item name="backgroundTint">?attr/colorSecondaryContainer</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
     </style>
 
-    <style name="Widget.MPManager.Button.Text" parent="Widget.Material3.Button.TextButton">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:ellipsize">end</item>
+    <style name="Widget.MPManager.Button.Outlined" parent="Widget.MPManager.Button">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="strokeColor">?attr/colorOutline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Widget.MPManager.Button.Text" parent="Widget.MPManager.Button">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
     </style>
 
     <style name="Widget.MPManager.IconButton" parent="">
@@ -329,29 +314,11 @@
         <item name="android:scaleType">centerInside</item>
     </style>
 
-    <style name="Widget.MPManager.Dialog.PositiveButton" parent="Widget.Material3.Button.TonalButton">
-        <item name="cornerRadius">20dp</item>
-        <item name="android:minHeight">42dp</item>
+    <style name="Widget.MPManager.Dialog.PositiveButton" parent="Widget.MPManager.Button.Tonal">
         <item name="android:minWidth">64dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">18dp</item>
-        <item name="android:paddingEnd">18dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="Widget.MPManager.Dialog.SecondaryButton" parent="Widget.Material3.Button.TextButton.Dialog">
-        <item name="cornerRadius">20dp</item>
-        <item name="android:minHeight">42dp</item>
-        <item name="android:minWidth">56dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:ellipsize">end</item>
+    <style name="Widget.MPManager.Dialog.SecondaryButton" parent="Widget.MPManager.Button.Text">
+        <item name="android:minWidth">64dp</item>
     </style>
 </resources>

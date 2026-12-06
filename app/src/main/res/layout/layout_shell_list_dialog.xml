@@ -48,7 +48,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end|bottom"
-        style="@style/Widget.Material3.Button.TonalButton"
+        style="@style/Widget.MPManager.Button.Tonal"
         android:layout_margin="12dp"
         app:icon="@drawable/ic_cancel"
         android:text="@android:string/cancel" />

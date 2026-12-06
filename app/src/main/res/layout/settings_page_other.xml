@@ -48,10 +48,9 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnResetBottomBarButtons"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.MPManager.Button.Text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="36dp"
                         android:text="@string/bottom_bar_reset" />
                 </LinearLayout>
 
@@ -71,11 +70,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddBottomBarButton"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.MPManager.Button.Text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:minHeight="48dp"
                     android:text="@string/bottom_bar_add_button"
                     app:icon="@drawable/add_24px"
                     app:iconGravity="textStart" />
@@ -117,7 +115,6 @@
                         style="@style/Widget.MPManager.Button.Text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="36dp"
                         android:text="@string/shortcut_reset_all" />
                 </LinearLayout>
 

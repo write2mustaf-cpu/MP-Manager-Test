@@ -142,7 +142,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_change_icon"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -173,7 +173,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="@string/clone_studio_internals"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/studio_open_resources"
@@ -181,7 +181,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/clone_studio_resources"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/studio_open_manifest"
@@ -189,7 +189,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/clone_studio_manifest"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/studio_open_dex"
@@ -197,7 +197,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/clone_studio_dex"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/studio_open_xml"
@@ -205,7 +205,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/clone_studio_xml"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/studio_open_dialogs"
@@ -213,7 +213,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/clone_studio_dialogs"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/studio_scan_ui"
@@ -221,7 +221,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/clone_studio_scan_ui"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -258,7 +258,7 @@
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_snapshot"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/studio_undo"
@@ -267,7 +267,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_undo"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -283,7 +283,7 @@
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_compare"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/studio_validate"
@@ -292,7 +292,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_validate"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -308,7 +308,7 @@
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_backup"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/studio_import"
@@ -317,7 +317,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_import"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -326,7 +326,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/clone_studio_projects"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
+                        style="@style/Widget.MPManager.Button.Outlined" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -341,7 +341,7 @@
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_export"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/studio_delete"
@@ -350,7 +350,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:text="@string/clone_studio_delete"
-                            style="@style/Widget.Material3.Button.OutlinedButton" />
+                            style="@style/Widget.MPManager.Button.Outlined" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton

@@ -63,7 +63,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/grant_shizuku"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/Widget.MPManager.Button.Outlined"
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
 
@@ -86,7 +86,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/grant_dhizuku"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/Widget.MPManager.Button.Outlined"
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
 
@@ -286,7 +286,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/reboot_options"
                         android:visibility="gone"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/Widget.MPManager.Button.Outlined"
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
 

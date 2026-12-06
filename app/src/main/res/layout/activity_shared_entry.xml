@@ -142,7 +142,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryLocate"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.MPManager.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/ic_locate"
@@ -161,7 +161,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryText"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.MPManager.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/ic_edit_mt"
@@ -180,7 +180,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryWebPreview"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.MPManager.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
@@ -200,7 +200,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryImage"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.MPManager.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/image_24px"
@@ -219,7 +219,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryMedia"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.MPManager.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/play_24px"
@@ -238,7 +238,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryHex"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.MPManager.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/code_24px"
@@ -257,7 +257,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryCompareDex"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.MPManager.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
@@ -268,7 +268,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntryArchive"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.MPManager.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/archive_24px"
@@ -287,7 +287,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/sharedEntrySave"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.MPManager.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/save_24px"
