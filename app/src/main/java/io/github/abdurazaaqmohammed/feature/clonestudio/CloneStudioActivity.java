@@ -20,7 +20,10 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
+import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -93,6 +96,7 @@ public class CloneStudioActivity extends BaseActivity {
         findViewById(R.id.studio_scan_ui).setOnClickListener(v -> scanUi());
         findViewById(R.id.studio_snapshot).setOnClickListener(v -> takeSnapshot());
         findViewById(R.id.studio_undo).setOnClickListener(v -> undo());
+        findViewById(R.id.studio_snapshots).setOnClickListener(v -> showSnapshots());
         findViewById(R.id.studio_compare).setOnClickListener(v -> compare());
         findViewById(R.id.studio_validate).setOnClickListener(v -> validate());
         findViewById(R.id.studio_backup).setOnClickListener(v -> exportBackup());
@@ -119,7 +123,7 @@ public class CloneStudioActivity extends BaseActivity {
                 R.id.studio_open_internals, R.id.studio_open_resources,
                 R.id.studio_open_manifest, R.id.studio_open_dex,
                 R.id.studio_open_xml, R.id.studio_open_dialogs, R.id.studio_scan_ui,
-                R.id.studio_snapshot, R.id.studio_undo,
+                R.id.studio_snapshot, R.id.studio_undo, R.id.studio_snapshots,
                 R.id.studio_compare, R.id.studio_validate, R.id.studio_build,
                 R.id.studio_projects, R.id.studio_export, R.id.studio_delete,
                 R.id.studio_backup, R.id.studio_import, R.id.studio_rename,
@@ -299,6 +303,134 @@ public class CloneStudioActivity extends BaseActivity {
                 AppExecutors.runOnUiIfAlive(this, () -> {
                     busy = false;
                     status.setText(getString(R.string.clone_studio_snapshot_failed) + "\n" + e.getMessage());
+                });
+            }
+        });
+    }
+
+    private void showSnapshots() {
+        if (project == null || busy) return;
+        List<CloneProject.Snapshot> ordered = new ArrayList<>(project.snapshots());
+        Collections.reverse(ordered);
+        long total = 0;
+        for (CloneProject.Snapshot snap : ordered) {
+            File file = new File(project.snapshotsDir, snap.file);
+            if (file.isFile()) total += file.length();
+        }
+        View content = getLayoutInflater().inflate(R.layout.dialog_snapshots, null);
+        TextView summary = content.findViewById(R.id.snapshots_summary);
+        ListView list = content.findViewById(R.id.snapshots_list);
+        TextView empty = content.findViewById(R.id.snapshots_empty);
+        summary.setText(getString(R.string.clone_studio_snapshots_summary,
+                ordered.size(), CloneStudioEngine.formatSize(total)));
+        DateFormat format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT,
+                Locale.getDefault());
+        String[] labels = new String[ordered.size()];
+        for (int i = 0; i < ordered.size(); i++) {
+            CloneProject.Snapshot snap = ordered.get(i);
+            String label = snap.label == null || snap.label.trim().isEmpty()
+                    ? getString(R.string.clone_studio_snapshot_unknown) : snap.label;
+            File file = new File(project.snapshotsDir, snap.file);
+            labels[i] = getString(R.string.clone_studio_snapshot_item, label,
+                    format.format(new Date(snap.createdAt)),
+                    CloneStudioEngine.formatSize(file.isFile() ? file.length() : 0));
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, labels);
+        list.setAdapter(adapter);
+        empty.setVisibility(ordered.isEmpty() ? View.VISIBLE : View.GONE);
+        list.setVisibility(ordered.isEmpty() ? View.GONE : View.VISIBLE);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.clone_studio_snapshots_title)
+                .setView(content)
+                .setNegativeButton(android.R.string.cancel, null);
+        if (!ordered.isEmpty()) {
+            builder.setNeutralButton(R.string.clone_studio_delete_all_snapshots,
+                    (d, w) -> confirmDeleteAllSnapshots());
+        }
+        AlertDialog dialog = builder.create();
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < 0 || position >= ordered.size()) return;
+            CloneProject.Snapshot selected = ordered.get(position);
+            dialog.dismiss();
+            confirmRestore(selected);
+        });
+        dialog.show();
+    }
+
+    private void confirmRestore(CloneProject.Snapshot snap) {
+        String label = snap.label == null || snap.label.trim().isEmpty()
+                ? getString(R.string.clone_studio_snapshot_unknown) : snap.label;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.clone_studio_restore_title)
+                .setMessage(getString(R.string.clone_studio_restore_message) + "\n\n" + label)
+                .setPositiveButton(R.string.clone_studio_restore, (d, w) -> restoreSnapshot(snap))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void restoreSnapshot(CloneProject.Snapshot snap) {
+        if (project == null || busy) return;
+        busy = true;
+        setEnabled(false);
+        status.setText(R.string.clone_studio_restore_running);
+        AppExecutors.io().execute(() -> {
+            try {
+                project.restore(snap);
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    lastWorkingStamp = project.workingApk.lastModified();
+                    packageInput.setText(project.getTargetPackage());
+                    labelInput.setText(project.getAppLabel());
+                    status.setText(R.string.clone_studio_restore_done);
+                    refreshHistory();
+                    refreshAsync();
+                });
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(getString(R.string.clone_studio_restore_failed) + "\n" + e.getMessage());
+                });
+            }
+        });
+    }
+
+    private void confirmDeleteAllSnapshots() {
+        if (project == null || busy) return;
+        if (project.snapshots().isEmpty()) {
+            status.setText(R.string.clone_studio_snapshots_empty);
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.clone_studio_delete_all_snapshots_title)
+                .setMessage(R.string.clone_studio_delete_all_snapshots_message)
+                .setPositiveButton(R.string.clone_studio_delete_all_snapshots,
+                        (d, w) -> deleteAllSnapshots())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void deleteAllSnapshots() {
+        if (project == null || busy) return;
+        busy = true;
+        setEnabled(false);
+        AppExecutors.io().execute(() -> {
+            try {
+                project.deleteAllSnapshots();
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(R.string.clone_studio_delete_all_snapshots_done);
+                    refreshHistory();
+                });
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(getString(R.string.clone_studio_delete_all_snapshots_failed)
+                            + "\n" + e.getMessage());
                 });
             }
         });

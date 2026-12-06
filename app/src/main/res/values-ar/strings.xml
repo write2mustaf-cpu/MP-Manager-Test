@@ -2976,4 +2976,21 @@
     <string name="clone_studio_projects_search">بحث بالاسم أو الحزمة</string>
     <string name="clone_studio_projects_summary">المشاريع: %1$d — الحجم: %2$s</string>
     <string name="clone_studio_projects_no_match">لا توجد نتائج</string>
+    <string name="clone_studio_snapshots">اللقطات</string>
+    <string name="clone_studio_snapshots_title">اللقطات</string>
+    <string name="clone_studio_snapshots_summary">اللقطات: %1$d — الحجم: %2$s</string>
+    <string name="clone_studio_snapshots_empty">لا توجد لقطات بعد</string>
+    <string name="clone_studio_snapshot_item">%1$s — %2$s — %3$s</string>
+    <string name="clone_studio_snapshot_unknown">بدون وصف</string>
+    <string name="clone_studio_restore">استعادة</string>
+    <string name="clone_studio_restore_title">استعادة اللقطة</string>
+    <string name="clone_studio_restore_message">سيتم استبدال نسخة العمل بهذه اللقطة وحذف اللقطات الأحدث. هل تريد المتابعة؟</string>
+    <string name="clone_studio_restore_running">جارٍ استعادة اللقطة…</string>
+    <string name="clone_studio_restore_done">تمت استعادة اللقطة</string>
+    <string name="clone_studio_restore_failed">فشل استعادة اللقطة</string>
+    <string name="clone_studio_delete_all_snapshots">حذف الكل</string>
+    <string name="clone_studio_delete_all_snapshots_title">حذف كل اللقطات</string>
+    <string name="clone_studio_delete_all_snapshots_message">سيتم حذف كل اللقطات نهائياً. لن تتأثر نسخة العمل الحالية.</string>
+    <string name="clone_studio_delete_all_snapshots_done">تم حذف كل اللقطات</string>
+    <string name="clone_studio_delete_all_snapshots_failed">فشل حذف اللقطات</string>
 </resources>

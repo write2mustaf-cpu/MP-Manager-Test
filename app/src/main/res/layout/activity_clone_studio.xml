@@ -270,6 +270,14 @@
                             style="@style/Widget.MPManager.Button.Outlined" />
                     </LinearLayout>
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/studio_snapshots"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/clone_studio_snapshots"
+                        style="@style/Widget.MPManager.Button.Outlined" />
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

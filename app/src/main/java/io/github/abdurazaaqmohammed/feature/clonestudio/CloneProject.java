@@ -226,6 +226,46 @@ public final class CloneProject {
         return false;
     }
 
+    public void restore(Snapshot target) throws IOException {
+        int index = -1;
+        for (int i = 0; i < snapshots.size(); i++) {
+            if (snapshots.get(i).file.equals(target.file)) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) throw new IOException("Snapshot not found");
+        File snap = new File(snapshotsDir, target.file);
+        if (!snap.isFile()) throw new IOException("Snapshot file is missing");
+        copy(snap, workingApk);
+        int removed = 0;
+        while (snapshots.size() > index) {
+            Snapshot old = snapshots.remove(snapshots.size() - 1);
+            File oldFile = new File(snapshotsDir, old.file);
+            if (oldFile.isFile()) oldFile.delete();
+            removed++;
+        }
+        editCount = Math.max(0, editCount - removed);
+        try {
+            save();
+        } catch (Exception e) {
+            throw new IOException(e);
+        }
+    }
+
+    public void deleteAllSnapshots() throws IOException {
+        for (Snapshot snap : snapshots) {
+            File file = new File(snapshotsDir, snap.file);
+            if (file.isFile()) file.delete();
+        }
+        snapshots.clear();
+        try {
+            save();
+        } catch (Exception e) {
+            throw new IOException(e);
+        }
+    }
+
     public void adopt(File result, String label) throws IOException {
         if (result == null || !result.isFile()) throw new IOException("Result APK is missing");
         snapshot(label);

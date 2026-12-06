@@ -3049,4 +3049,21 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="clone_studio_projects_search">Search by name or package</string>
     <string name="clone_studio_projects_summary">Projects: %1$d — Size: %2$s</string>
     <string name="clone_studio_projects_no_match">No matching projects</string>
+    <string name="clone_studio_snapshots">Snapshots</string>
+    <string name="clone_studio_snapshots_title">Snapshots</string>
+    <string name="clone_studio_snapshots_summary">Snapshots: %1$d — Size: %2$s</string>
+    <string name="clone_studio_snapshots_empty">No snapshots yet</string>
+    <string name="clone_studio_snapshot_item">%1$s — %2$s — %3$s</string>
+    <string name="clone_studio_snapshot_unknown">No description</string>
+    <string name="clone_studio_restore">Restore</string>
+    <string name="clone_studio_restore_title">Restore snapshot</string>
+    <string name="clone_studio_restore_message">The working APK will be replaced by this snapshot and newer snapshots will be removed. Continue?</string>
+    <string name="clone_studio_restore_running">Restoring snapshot…</string>
+    <string name="clone_studio_restore_done">Snapshot restored</string>
+    <string name="clone_studio_restore_failed">Restore failed</string>
+    <string name="clone_studio_delete_all_snapshots">Delete all</string>
+    <string name="clone_studio_delete_all_snapshots_title">Delete all snapshots</string>
+    <string name="clone_studio_delete_all_snapshots_message">All snapshots will be deleted permanently. The current working APK is not affected.</string>
+    <string name="clone_studio_delete_all_snapshots_done">All snapshots deleted</string>
+    <string name="clone_studio_delete_all_snapshots_failed">Failed to delete snapshots</string>
 </resources>
