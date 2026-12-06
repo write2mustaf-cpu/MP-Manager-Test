@@ -3139,4 +3139,7 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="sort_lines_natural_desc">Natural sort descending</string>
     <string name="html_to_text">HTML to plain text</string>
 
+    <string name="join_with_delimiter">Join lines with delimiter</string>
+    <string name="split_by_delimiter">Split text by delimiter</string>
+    <string name="delimiter_hint">Delimiter</string>
 </resources>

@@ -3066,4 +3066,7 @@
     <string name="sort_lines_natural_desc">ترتيب طبيعي تنازلي</string>
     <string name="html_to_text">تحويل HTML إلى نص عادي</string>
 
+    <string name="join_with_delimiter">دمج الأسطر بفاصل</string>
+    <string name="split_by_delimiter">تقسيم النص بفاصل</string>
+    <string name="delimiter_hint">الفاصل</string>
 </resources>

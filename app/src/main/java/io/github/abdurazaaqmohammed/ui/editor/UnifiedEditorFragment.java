@@ -1622,6 +1622,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         textTools.add(0, EDIT_ACTION_SORT_LENGTH, 0, R.string.sort_lines_by_length);
         textTools.add(0, EDIT_ACTION_NUMBER_LINES, 0, R.string.number_lines);
         textTools.add(0, EDIT_ACTION_JOIN_LINES, 0, R.string.join_lines);
+        textTools.add(0, EDIT_ACTION_JOIN_WITH_DELIMITER, 0, R.string.join_with_delimiter);
+        textTools.add(0, EDIT_ACTION_SPLIT_BY_DELIMITER, 0, R.string.split_by_delimiter);
         textTools.add(0, EDIT_ACTION_STATS, 0, R.string.text_statistics);
         SubMenu caseTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_CASE_TOOLS, 0, R.string.case_tools);
         caseTools.add(0, EDIT_ACTION_CASE_PASCAL, 0, R.string.case_pascal);
@@ -1738,6 +1740,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_HTML_TO_TEXT = 79;
     private static final int EDIT_ACTION_INCREASE_INDENT = 80;
     private static final int EDIT_ACTION_DECREASE_INDENT = 81;
+    private static final int EDIT_ACTION_JOIN_WITH_DELIMITER = 82;
+    private static final int EDIT_ACTION_SPLIT_BY_DELIMITER = 83;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1910,6 +1914,12 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
             case EDIT_ACTION_JOIN_LINES:
                 transformSelectedBlock(EditorTextTools::joinLines);
+                break;
+            case EDIT_ACTION_JOIN_WITH_DELIMITER:
+                showDelimiterDialog(true);
+                break;
+            case EDIT_ACTION_SPLIT_BY_DELIMITER:
+                showDelimiterDialog(false);
                 break;
             case EDIT_ACTION_SURROUND_DOUBLE:
                 surroundSelection("\"", "\"");
@@ -2282,6 +2292,33 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         });
     }
 
+    private void showDelimiterDialog(boolean join) {
+        EditText input = new EditText(requireContext());
+        input.setHint(R.string.delimiter_hint);
+        input.setSingleLine(true);
+        input.setText(",");
+        input.setSelection(input.getText().length());
+        LinearLayout box = new LinearLayout(requireContext());
+        int pad = (int) (getResources().getDisplayMetrics().density * 16);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(join ? R.string.join_with_delimiter : R.string.split_by_delimiter)
+                .setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String delimiter = input.getText().toString();
+                    if (delimiter.isEmpty()) return;
+                    if (join) {
+                        transformSelectedBlock(text -> EditorTextTools.joinLinesWithDelimiter(text, delimiter));
+                    } else {
+                        transformSelection(text -> EditorTextTools.splitByDelimiter(text, delimiter));
+                    }
+                })
+                .show();
+    }
+
     private int editorTabSize() {
         int tabSize = 4;
         Context ctx = getContext();
@@ -2380,7 +2417,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_REMOVE_BLANK, EDIT_ACTION_TRIM_TRAILING, EDIT_ACTION_TABS_TO_SPACES,
                 EDIT_ACTION_SPACES_TO_TABS, EDIT_ACTION_BASE64_ENCODE, EDIT_ACTION_BASE64_DECODE,
                 EDIT_ACTION_REVERSE_LINES, EDIT_ACTION_SORT_LENGTH, EDIT_ACTION_NUMBER_LINES,
-                EDIT_ACTION_JOIN_LINES, EDIT_ACTION_STATS,
+                EDIT_ACTION_JOIN_LINES, EDIT_ACTION_JOIN_WITH_DELIMITER, EDIT_ACTION_SPLIT_BY_DELIMITER,
+                EDIT_ACTION_STATS,
                 EDIT_ACTION_CASE_PASCAL, EDIT_ACTION_CASE_CAMEL, EDIT_ACTION_CASE_SNAKE,
                 EDIT_ACTION_CASE_KEBAB, EDIT_ACTION_CASE_CONSTANT, EDIT_ACTION_CASE_DOT,
                 EDIT_ACTION_ESCAPE_XML, EDIT_ACTION_UNESCAPE_XML, EDIT_ACTION_ESCAPE_JSON,
@@ -2408,7 +2446,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 R.string.remove_blank_lines, R.string.trim_trailing_spaces, R.string.tabs_to_spaces,
                 R.string.spaces_to_tabs, R.string.base64_encode, R.string.base64_decode,
                 R.string.reverse_lines, R.string.sort_lines_by_length, R.string.number_lines,
-                R.string.join_lines, R.string.text_statistics,
+                R.string.join_lines, R.string.join_with_delimiter, R.string.split_by_delimiter,
+                R.string.text_statistics,
                 R.string.case_pascal, R.string.case_camel, R.string.case_snake,
                 R.string.case_kebab, R.string.case_constant, R.string.case_dot,
                 R.string.escape_xml, R.string.unescape_xml, R.string.escape_json,

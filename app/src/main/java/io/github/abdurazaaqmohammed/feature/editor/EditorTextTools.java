@@ -130,6 +130,35 @@ public final class EditorTextTools {
         return Integer.compare(a.length() - i, b.length() - j);
     }
 
+    public static String joinLinesWithDelimiter(String text, String delimiter) {
+        String[] lines = text.split("\n", -1);
+        StringBuilder out = new StringBuilder();
+        boolean first = true;
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            if (!first) out.append(delimiter);
+            out.append(trimmed);
+            first = false;
+        }
+        return out.toString();
+    }
+
+    public static String splitByDelimiter(String text, String delimiter) {
+        if (delimiter.isEmpty()) return text;
+        String[] parts = text.split(Pattern.quote(delimiter), -1);
+        StringBuilder out = new StringBuilder();
+        boolean first = true;
+        for (String part : parts) {
+            String trimmed = part.trim();
+            if (trimmed.isEmpty()) continue;
+            if (!first) out.append('\n');
+            out.append(trimmed);
+            first = false;
+        }
+        return out.toString();
+    }
+
     public static String numberLines(String text) {
         String[] lines = text.split("\n", -1);
         StringBuilder out = new StringBuilder(text.length() + lines.length * 4);

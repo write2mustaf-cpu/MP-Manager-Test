@@ -35,6 +35,13 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void joinsAndSplitsOnDelimiter() {
+        assertEquals("a, b, c", EditorTextTools.joinLinesWithDelimiter(" a \n\nb\nc ", ", "));
+        assertEquals("a\nb\nc", EditorTextTools.splitByDelimiter(" a , b ,, c ", ","));
+        assertEquals("a|b", EditorTextTools.joinLinesWithDelimiter("a\nb", "|"));
+    }
+
+    @Test
     public void indentsAndUnindentsLines() {
         assertEquals("  a\n\n  b", EditorTextTools.indentLines("a\n\nb", "  "));
         assertEquals("a\nb\nc", EditorTextTools.unindentLines("    a\n\tb\n c", 4));
