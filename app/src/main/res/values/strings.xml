@@ -3035,4 +3035,15 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="clone_studio_import_done">Project imported</string>
     <string name="clone_studio_import_failed">Import failed</string>
     <string name="clone_studio_import_canceled">Import canceled</string>
+    <string name="clone_studio_rename">Rename</string>
+    <string name="clone_studio_duplicate">Duplicate</string>
+    <string name="clone_studio_rename_title">Rename project</string>
+    <string name="clone_studio_rename_hint">Project name</string>
+    <string name="clone_studio_rename_empty">Enter a project name</string>
+    <string name="clone_studio_rename_done">Project renamed</string>
+    <string name="clone_studio_rename_failed">Rename failed</string>
+    <string name="clone_studio_duplicate_running">Duplicating project…</string>
+    <string name="clone_studio_duplicate_done">Project duplicated</string>
+    <string name="clone_studio_duplicate_failed">Duplicate failed</string>
+    <string name="clone_studio_copy_name">%1$s (copy)</string>
 </resources>

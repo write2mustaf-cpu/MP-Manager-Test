@@ -90,6 +90,8 @@ public class CloneStudioActivity extends BaseActivity {
         findViewById(R.id.studio_validate).setOnClickListener(v -> validate());
         findViewById(R.id.studio_backup).setOnClickListener(v -> exportBackup());
         findViewById(R.id.studio_import).setOnClickListener(v -> importProject());
+        findViewById(R.id.studio_rename).setOnClickListener(v -> renameProject());
+        findViewById(R.id.studio_duplicate).setOnClickListener(v -> duplicateProject());
         findViewById(R.id.studio_projects).setOnClickListener(v -> openProjects());
         findViewById(R.id.studio_export).setOnClickListener(v -> exportWorking());
         findViewById(R.id.studio_delete).setOnClickListener(v -> deleteProject());
@@ -113,7 +115,8 @@ public class CloneStudioActivity extends BaseActivity {
                 R.id.studio_snapshot, R.id.studio_undo,
                 R.id.studio_compare, R.id.studio_validate, R.id.studio_build,
                 R.id.studio_projects, R.id.studio_export, R.id.studio_delete,
-                R.id.studio_backup, R.id.studio_import
+                R.id.studio_backup, R.id.studio_import, R.id.studio_rename,
+                R.id.studio_duplicate
         };
         for (int id : ids) {
             View v = findViewById(id);
@@ -176,7 +179,7 @@ public class CloneStudioActivity extends BaseActivity {
 
     private void bind() {
         if (project == null) return;
-        appName.setText(project.getAppName() == null ? project.getAppLabel() : project.getAppName());
+        appName.setText(project.getName());
         sourcePackage.setText(project.getOriginalPackage() + "  →  " + project.getTargetPackage());
         analysisView.setText(analysis == null ? "" : analysis.summary());
         packageInput.setText(project.getTargetPackage());
@@ -203,7 +206,7 @@ public class CloneStudioActivity extends BaseActivity {
                 AppExecutors.runOnUiIfAlive(this, () -> {
                     analysis = a;
                     analysisView.setText(a.summary());
-                    appName.setText(a.label == null ? project.getAppLabel() : a.label);
+                    appName.setText(project.getName());
                     sourcePackage.setText(project.getOriginalPackage() + "  →  " + project.getTargetPackage());
                     icon.setImageDrawable(ApkIconHelper.getApkIcon(this, project.workingApk.getAbsolutePath()));
                     lastWorkingStamp = project.workingApk.lastModified();
@@ -617,6 +620,70 @@ public class CloneStudioActivity extends BaseActivity {
         });
     }
 
+    private void renameProject() {
+        if (project == null || busy) return;
+        View content = getLayoutInflater().inflate(R.layout.dialog_rename_project, null);
+        TextInputEditText input = content.findViewById(R.id.rename_input);
+        input.setText(project.getName());
+        input.setSelection(input.length());
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.clone_studio_rename_title)
+                .setView(content)
+                .setPositiveButton(R.string.clone_studio_rename, (d, w) -> {
+                    String name = input.getText() == null ? "" : input.getText().toString().trim();
+                    if (name.isEmpty()) {
+                        status.setText(R.string.clone_studio_rename_empty);
+                        return;
+                    }
+                    busy = true;
+                    setEnabled(false);
+                    AppExecutors.io().execute(() -> {
+                        try {
+                            project.rename(name);
+                            AppExecutors.runOnUiIfAlive(this, () -> {
+                                busy = false;
+                                setEnabled(true);
+                                appName.setText(project.getName());
+                                status.setText(R.string.clone_studio_rename_done);
+                                refreshHistory();
+                            });
+                        } catch (Exception e) {
+                            AppExecutors.runOnUiIfAlive(this, () -> {
+                                busy = false;
+                                setEnabled(true);
+                                status.setText(getString(R.string.clone_studio_rename_failed) + "\n" + e.getMessage());
+                            });
+                        }
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void duplicateProject() {
+        if (project == null || busy) return;
+        busy = true;
+        setEnabled(false);
+        status.setText(R.string.clone_studio_duplicate_running);
+        AppExecutors.io().execute(() -> {
+            try {
+                CloneProject copy = project.duplicate(this,
+                        getString(R.string.clone_studio_copy_name, project.getName()));
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    status.setText(R.string.clone_studio_duplicate_done);
+                    openProject(copy);
+                });
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(getString(R.string.clone_studio_duplicate_failed) + "\n" + e.getMessage());
+                });
+            }
+        });
+    }
+
     private void exportBackup() {
         if (project == null || busy) return;
         busy = true;
@@ -691,9 +758,7 @@ public class CloneStudioActivity extends BaseActivity {
                 String[] items = new String[projects.size()];
                 for (int i = 0; i < projects.size(); i++) {
                     CloneProject p = projects.get(i);
-                    String name = p.getAppName() == null || p.getAppName().isEmpty()
-                            ? p.getAppLabel() : p.getAppName();
-                    items[i] = getString(R.string.clone_studio_project_item, name,
+                    items[i] = getString(R.string.clone_studio_project_item, p.getName(),
                             p.getTargetPackage(), CloneStudioEngine.formatSize(p.totalSize()));
                 }
                 new MaterialAlertDialogBuilder(this)
@@ -713,8 +778,7 @@ public class CloneStudioActivity extends BaseActivity {
 
     private void deleteProject() {
         if (project == null || busy) return;
-        String name = project.getAppName() == null || project.getAppName().isEmpty()
-                ? project.getAppLabel() : project.getAppName();
+        String name = project.getName();
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.clone_studio_delete_title)
                 .setMessage(getString(R.string.clone_studio_delete_message, name))

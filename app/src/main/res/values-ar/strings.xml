@@ -2962,4 +2962,15 @@
     <string name="clone_studio_import_done">تم استيراد المشروع</string>
     <string name="clone_studio_import_failed">فشل استيراد المشروع</string>
     <string name="clone_studio_import_canceled">أُلغي الاستيراد</string>
+    <string name="clone_studio_rename">إعادة تسمية</string>
+    <string name="clone_studio_duplicate">نسخ المشروع</string>
+    <string name="clone_studio_rename_title">إعادة تسمية المشروع</string>
+    <string name="clone_studio_rename_hint">اسم المشروع</string>
+    <string name="clone_studio_rename_empty">أدخل اسماً للمشروع</string>
+    <string name="clone_studio_rename_done">تمت إعادة التسمية</string>
+    <string name="clone_studio_rename_failed">فشل تغيير الاسم</string>
+    <string name="clone_studio_duplicate_running">جارٍ نسخ المشروع…</string>
+    <string name="clone_studio_duplicate_done">تم نسخ المشروع</string>
+    <string name="clone_studio_duplicate_failed">فشل نسخ المشروع</string>
+    <string name="clone_studio_copy_name">%1$s (نسخة)</string>
 </resources>

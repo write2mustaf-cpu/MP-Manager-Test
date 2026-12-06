@@ -56,6 +56,7 @@ public final class CloneProject {
     private String targetPackage;
     private String appLabel;
     private String appName;
+    private String displayName;
     private String originalSha256;
     private long createdAt;
     private long updatedAt;
@@ -142,6 +143,7 @@ public final class CloneProject {
         targetPackage = o.optString("targetPackage", originalPackage);
         appLabel = o.optString("appLabel", "");
         appName = o.optString("appName", "");
+        displayName = o.optString("displayName", "");
         originalSha256 = o.optString("originalSha256", "");
         createdAt = o.optLong("createdAt", 0);
         updatedAt = o.optLong("updatedAt", 0);
@@ -168,6 +170,7 @@ public final class CloneProject {
         o.put("targetPackage", targetPackage);
         o.put("appLabel", appLabel);
         o.put("appName", appName);
+        o.put("displayName", displayName == null ? "" : displayName);
         o.put("originalSha256", originalSha256);
         o.put("createdAt", createdAt);
         o.put("updatedAt", updatedAt = System.currentTimeMillis());
@@ -343,6 +346,54 @@ public final class CloneProject {
 
     public long totalSize() {
         return sizeOf(directory);
+    }
+
+    public String getName() {
+        if (displayName != null && !displayName.trim().isEmpty()) return displayName;
+        if (appName != null && !appName.trim().isEmpty()) return appName;
+        if (appLabel != null && !appLabel.trim().isEmpty()) return appLabel;
+        return currentPackage == null ? "Project" : currentPackage;
+    }
+
+    public void rename(String name) throws Exception {
+        String trimmed = name == null ? "" : name.trim();
+        if (trimmed.isEmpty()) throw new IOException("Project name is empty");
+        displayName = trimmed;
+        save();
+    }
+
+    public CloneProject duplicate(Context context, String name) throws Exception {
+        File root = root(context);
+        File dir = new File(root, "copy-" + System.currentTimeMillis());
+        if (!dir.mkdirs()) throw new IOException("Cannot create copy folder");
+        try {
+            CloneProject duplicate = new CloneProject(dir, null);
+            duplicate.sourcePath = sourcePath;
+            duplicate.originalPackage = originalPackage;
+            duplicate.currentPackage = currentPackage;
+            duplicate.targetPackage = targetPackage;
+            duplicate.appLabel = appLabel;
+            duplicate.appName = appName;
+            duplicate.displayName = name == null ? getName() : name.trim();
+            duplicate.originalSha256 = originalSha256;
+            duplicate.createdAt = duplicate.updatedAt = System.currentTimeMillis();
+            duplicate.editCount = 0;
+            duplicate.snapshots.addAll(snapshots);
+            duplicate.snapshotsDir.mkdirs();
+            duplicate.buildDir.mkdirs();
+            duplicate.cacheDir.mkdirs();
+            copy(originalApk, duplicate.originalApk);
+            copy(workingApk, duplicate.workingApk);
+            for (Snapshot s : snapshots) {
+                File from = new File(snapshotsDir, s.file);
+                if (from.isFile()) copy(from, new File(duplicate.snapshotsDir, s.file));
+            }
+            duplicate.save();
+            return duplicate;
+        } catch (Exception e) {
+            deleteTree(dir);
+            throw e;
+        }
     }
 
     private static void deleteTree(File file) {
