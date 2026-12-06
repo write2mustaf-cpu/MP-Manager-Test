@@ -3128,4 +3128,11 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="move_line_down">Move down</string>
     <string name="select_current_line">Select current line</string>
     <string name="select_all">Select all</string>
+    <string name="prefix_suffix_tools">Prefix and suffix</string>
+    <string name="add_prefix">Add prefix to lines</string>
+    <string name="add_suffix">Add suffix to lines</string>
+    <string name="remove_prefix">Remove prefix from lines</string>
+    <string name="remove_suffix">Remove suffix from lines</string>
+    <string name="prefix_hint">Enter prefix</string>
+    <string name="suffix_hint">Enter suffix</string>
 </resources>

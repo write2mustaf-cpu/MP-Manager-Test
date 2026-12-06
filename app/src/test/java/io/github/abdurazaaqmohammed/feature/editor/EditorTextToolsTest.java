@@ -35,6 +35,15 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void addsAndRemovesLineAffixes() {
+        assertEquals("> a\n> b", EditorTextTools.addPrefix("a\nb", "> "));
+        assertEquals("a;\nb;", EditorTextTools.addSuffix("a\nb", ";"));
+        assertEquals("> a\n\n> b", EditorTextTools.addPrefix("a\n\nb", "> "));
+        assertEquals("a\nb", EditorTextTools.removePrefix("> a\n> b", "> "));
+        assertEquals("a\nb", EditorTextTools.removeSuffix("a;\nb;", ";"));
+    }
+
+    @Test
     public void cleansAndNormalizesArabicText() {
         assertEquals("محمد", EditorTextTools.stripArabicDiacritics("مُحَمَّد"));
         assertEquals("محمد", EditorTextTools.removeTatweel("مـحـمـد"));

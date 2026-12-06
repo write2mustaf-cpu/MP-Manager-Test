@@ -112,6 +112,42 @@ public final class EditorTextTools {
         return pair ? text.substring(0, indent) + core.substring(1, core.length() - 1) : text;
     }
 
+    public static String addPrefix(String text, String prefix) {
+        if (prefix.isEmpty()) return text;
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (!lines[i].isEmpty()) lines[i] = prefix + lines[i];
+        }
+        return String.join("\n", lines);
+    }
+
+    public static String addSuffix(String text, String suffix) {
+        if (suffix.isEmpty()) return text;
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (!lines[i].isEmpty()) lines[i] = lines[i] + suffix;
+        }
+        return String.join("\n", lines);
+    }
+
+    public static String removePrefix(String text, String prefix) {
+        if (prefix.isEmpty()) return text;
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith(prefix)) lines[i] = lines[i].substring(prefix.length());
+        }
+        return String.join("\n", lines);
+    }
+
+    public static String removeSuffix(String text, String suffix) {
+        if (suffix.isEmpty()) return text;
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].endsWith(suffix)) lines[i] = lines[i].substring(0, lines[i].length() - suffix.length());
+        }
+        return String.join("\n", lines);
+    }
+
     public static String stripArabicDiacritics(String text) {
         return text.replaceAll("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]", "");
     }

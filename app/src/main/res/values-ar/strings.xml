@@ -3055,4 +3055,11 @@
     <string name="move_line_down">تحريك لأسفل</string>
     <string name="select_current_line">تحديد السطر الحالي</string>
     <string name="select_all">تحديد الكل</string>
+    <string name="prefix_suffix_tools">البادئة واللاحقة</string>
+    <string name="add_prefix">إضافة بادئة لكل سطر</string>
+    <string name="add_suffix">إضافة لاحقة لكل سطر</string>
+    <string name="remove_prefix">إزالة بادئة من الأسطر</string>
+    <string name="remove_suffix">إزالة لاحقة من الأسطر</string>
+    <string name="prefix_hint">أدخل البادئة</string>
+    <string name="suffix_hint">أدخل اللاحقة</string>
 </resources>

@@ -1599,6 +1599,11 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         lineEditTools.add(0, EDIT_ACTION_MOVE_LINE_DOWN, 0, R.string.move_line_down);
         lineEditTools.add(0, EDIT_ACTION_SELECT_CURRENT_LINE, 0, R.string.select_current_line);
         lineEditTools.add(0, EDIT_ACTION_SELECT_ALL, 0, R.string.select_all);
+        SubMenu affixTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_PREFIX_SUFFIX_TOOLS, 0, R.string.prefix_suffix_tools);
+        affixTools.add(0, EDIT_ACTION_ADD_PREFIX, 0, R.string.add_prefix);
+        affixTools.add(0, EDIT_ACTION_ADD_SUFFIX, 0, R.string.add_suffix);
+        affixTools.add(0, EDIT_ACTION_REMOVE_PREFIX, 0, R.string.remove_prefix);
+        affixTools.add(0, EDIT_ACTION_REMOVE_SUFFIX, 0, R.string.remove_suffix);
         SubMenu textTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_TEXT_TOOLS, 0, R.string.text_tools);
         textTools.add(0, EDIT_ACTION_SORT_ASC, 0, R.string.sort_lines_asc);
         textTools.add(0, EDIT_ACTION_SORT_DESC, 0, R.string.sort_lines_desc);
@@ -1718,6 +1723,11 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_MOVE_LINE_DOWN = 69;
     private static final int EDIT_ACTION_SELECT_CURRENT_LINE = 70;
     private static final int EDIT_ACTION_SELECT_ALL = 71;
+    private static final int EDIT_ACTION_PREFIX_SUFFIX_TOOLS = 72;
+    private static final int EDIT_ACTION_ADD_PREFIX = 73;
+    private static final int EDIT_ACTION_ADD_SUFFIX = 74;
+    private static final int EDIT_ACTION_REMOVE_PREFIX = 75;
+    private static final int EDIT_ACTION_REMOVE_SUFFIX = 76;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1956,6 +1966,18 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
             case EDIT_ACTION_SELECT_ALL:
                 selectAllText();
+                break;
+            case EDIT_ACTION_ADD_PREFIX:
+                showAffixDialog(true, true);
+                break;
+            case EDIT_ACTION_ADD_SUFFIX:
+                showAffixDialog(false, true);
+                break;
+            case EDIT_ACTION_REMOVE_PREFIX:
+                showAffixDialog(true, false);
+                break;
+            case EDIT_ACTION_REMOVE_SUFFIX:
+                showAffixDialog(false, false);
                 break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
@@ -2229,6 +2251,35 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         });
     }
 
+    private void showAffixDialog(boolean prefix, boolean add) {
+        EditText input = new EditText(requireContext());
+        input.setHint(prefix ? R.string.prefix_hint : R.string.suffix_hint);
+        input.setSingleLine(true);
+        LinearLayout box = new LinearLayout(requireContext());
+        int pad = (int) (getResources().getDisplayMetrics().density * 16);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        int title = add ? (prefix ? R.string.add_prefix : R.string.add_suffix)
+                : (prefix ? R.string.remove_prefix : R.string.remove_suffix);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(title)
+                .setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String value = input.getText().toString();
+                    if (value.isEmpty()) return;
+                    if (add) {
+                        if (prefix) transformSelection(text -> EditorTextTools.addPrefix(text, value));
+                        else transformSelection(text -> EditorTextTools.addSuffix(text, value));
+                    } else {
+                        if (prefix) transformSelection(text -> EditorTextTools.removePrefix(text, value));
+                        else transformSelection(text -> EditorTextTools.removeSuffix(text, value));
+                    }
+                })
+                .show();
+    }
+
     private void insertBlankLine(boolean above) {
         Content content = editor.getText();
         Cursor cursor = editor.getCursor();
@@ -2300,6 +2351,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_INSERT_LINE_ABOVE, EDIT_ACTION_INSERT_LINE_BELOW,
                 EDIT_ACTION_MOVE_LINE_UP, EDIT_ACTION_MOVE_LINE_DOWN,
                 EDIT_ACTION_SELECT_CURRENT_LINE, EDIT_ACTION_SELECT_ALL,
+                EDIT_ACTION_ADD_PREFIX, EDIT_ACTION_ADD_SUFFIX,
+                EDIT_ACTION_REMOVE_PREFIX, EDIT_ACTION_REMOVE_SUFFIX,
                 EDIT_ACTION_TOGGLE_COMMENT, EDIT_ACTION_COMPRESS_CODE, EDIT_ACTION_FORMAT_CODE
         };
         int[] labels = {
@@ -2323,6 +2376,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 R.string.insert_line_above, R.string.insert_line_below,
                 R.string.move_line_up, R.string.move_line_down,
                 R.string.select_current_line, R.string.select_all,
+                R.string.add_prefix, R.string.add_suffix,
+                R.string.remove_prefix, R.string.remove_suffix,
                 R.string.toggle_comment, R.string.compress_code, R.string.format_code
         };
         final List<Integer> allIds = new ArrayList<>(actions.length);
