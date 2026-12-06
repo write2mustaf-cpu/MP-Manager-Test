@@ -3070,4 +3070,6 @@
     <string name="split_by_delimiter">تقسيم النص بفاصل</string>
     <string name="delimiter_hint">الفاصل</string>
     <string name="remove_duplicate_lines_ignore_case">إزالة الأسطر المكررة (تجاهل الحالة)</string>
+    <string name="quote_lines">تغليف الأسطر بعلامات اقتباس</string>
+    <string name="unquote_lines">إزالة علامات الاقتباس من الأسطر</string>
 </resources>

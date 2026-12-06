@@ -3143,4 +3143,6 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="split_by_delimiter">Split text by delimiter</string>
     <string name="delimiter_hint">Delimiter</string>
     <string name="remove_duplicate_lines_ignore_case">Remove duplicate lines (ignore case)</string>
+    <string name="quote_lines">Quote lines</string>
+    <string name="unquote_lines">Unquote lines</string>
 </resources>

@@ -35,6 +35,15 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void quotesAndUnquotesLines() {
+        assertEquals("\"a\",\n\"say \\\"hi\\\"\"",
+                EditorTextTools.quoteLines(" a \nsay \"hi\"\n"));
+        assertEquals("a\nsay \"hi\"",
+                EditorTextTools.unquoteLines("\"a\",\n\"say \\\"hi\\\"\""));
+        assertEquals("back\\slash", EditorTextTools.unquoteLines("\"back\\\\slash\""));
+    }
+
+    @Test
     public void removesDuplicateAndBlankLines() {
         assertEquals("a\nb\nc", EditorTextTools.removeDuplicateLines("a\nb\na\nc\nb", false));
         assertEquals("A\nb", EditorTextTools.removeDuplicateLines("A\na\nb\nA", true));

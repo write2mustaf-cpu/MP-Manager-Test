@@ -130,6 +130,40 @@ public final class EditorTextTools {
         return Integer.compare(a.length() - i, b.length() - j);
     }
 
+    public static String quoteLines(String text) {
+        StringBuilder out = new StringBuilder();
+        boolean first = true;
+        for (String line : text.split("\n", -1)) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            if (!first) out.append(",\n");
+            out.append('"')
+                    .append(trimmed.replace("\\", "\\\\").replace("\"", "\\\""))
+                    .append('"');
+            first = false;
+        }
+        return out.toString();
+    }
+
+    public static String unquoteLines(String text) {
+        StringBuilder out = new StringBuilder();
+        boolean first = true;
+        for (String line : text.split("\n", -1)) {
+            String trimmed = line.trim();
+            if (trimmed.endsWith(",")) trimmed = trimmed.substring(0, trimmed.length() - 1).trim();
+            if (trimmed.length() >= 2 && trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+                trimmed = trimmed.substring(1, trimmed.length() - 1)
+                        .replace("\\\"", "\"")
+                        .replace("\\\\", "\\");
+            }
+            if (trimmed.isEmpty()) continue;
+            if (!first) out.append('\n');
+            out.append(trimmed);
+            first = false;
+        }
+        return out.toString();
+    }
+
     public static String removeDuplicateLines(String text, boolean ignoreCase) {
         java.util.Set<String> seen = new java.util.HashSet<>();
         StringBuilder out = new StringBuilder();
