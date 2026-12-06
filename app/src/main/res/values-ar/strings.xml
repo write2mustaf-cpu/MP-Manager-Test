@@ -2993,4 +2993,19 @@
     <string name="clone_studio_delete_all_snapshots_message">سيتم حذف كل اللقطات نهائياً. لن تتأثر نسخة العمل الحالية.</string>
     <string name="clone_studio_delete_all_snapshots_done">تم حذف كل اللقطات</string>
     <string name="clone_studio_delete_all_snapshots_failed">فشل حذف اللقطات</string>
+    <string name="text_tools">أدوات النص</string>
+    <string name="sort_lines_asc">ترتيب الأسطر أبجدياً</string>
+    <string name="sort_lines_desc">ترتيب الأسطر عكسياً</string>
+    <string name="remove_duplicate_lines">إزالة الأسطر المكررة</string>
+    <string name="remove_blank_lines">إزالة الأسطر الفارغة</string>
+    <string name="trim_trailing_spaces">حذف المسافات في نهاية الأسطر</string>
+    <string name="tabs_to_spaces">تحويل التبويبات إلى مسافات</string>
+    <string name="spaces_to_tabs">تحويل المسافات إلى تبويبات</string>
+    <string name="base64_encode">ترميز Base64</string>
+    <string name="base64_decode">فك Base64</string>
+    <string name="text_statistics">إحصائيات النص</string>
+    <string name="text_stats_message">الأسطر: %1$d\nالكلمات: %2$d\nالأحرف: %3$d</string>
+    <string name="text_tools_done">تم تطبيق أداة النص</string>
+    <string name="text_tools_no_change">لا يوجد تغيير</string>
+    <string name="base64_invalid">نص Base64 غير صالح</string>
 </resources>

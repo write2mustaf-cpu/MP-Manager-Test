@@ -3066,4 +3066,19 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="clone_studio_delete_all_snapshots_message">All snapshots will be deleted permanently. The current working APK is not affected.</string>
     <string name="clone_studio_delete_all_snapshots_done">All snapshots deleted</string>
     <string name="clone_studio_delete_all_snapshots_failed">Failed to delete snapshots</string>
+    <string name="text_tools">Text tools</string>
+    <string name="sort_lines_asc">Sort lines A–Z</string>
+    <string name="sort_lines_desc">Sort lines Z–A</string>
+    <string name="remove_duplicate_lines">Remove duplicate lines</string>
+    <string name="remove_blank_lines">Remove blank lines</string>
+    <string name="trim_trailing_spaces">Trim trailing spaces</string>
+    <string name="tabs_to_spaces">Convert tabs to spaces</string>
+    <string name="spaces_to_tabs">Convert spaces to tabs</string>
+    <string name="base64_encode">Base64 encode</string>
+    <string name="base64_decode">Base64 decode</string>
+    <string name="text_statistics">Text statistics</string>
+    <string name="text_stats_message">Lines: %1$d\nWords: %2$d\nCharacters: %3$d</string>
+    <string name="text_tools_done">Text tool applied</string>
+    <string name="text_tools_no_change">No changes needed</string>
+    <string name="base64_invalid">Invalid Base64 text</string>
 </resources>

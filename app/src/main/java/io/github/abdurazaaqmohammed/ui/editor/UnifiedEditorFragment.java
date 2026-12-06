@@ -17,12 +17,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -66,6 +68,10 @@ import java.io.FileWriter;
 import java.io.InputStreamReader;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -1581,6 +1587,17 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         for (int i = 0; i < baseOptions.length; i++) {
             popupMenu.getMenu().add(0, i, 0, baseOptions[i]).setIcon(baseIcons[i]);
         }
+        SubMenu textTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_TEXT_TOOLS, 0, R.string.text_tools);
+        textTools.add(0, EDIT_ACTION_SORT_ASC, 0, R.string.sort_lines_asc);
+        textTools.add(0, EDIT_ACTION_SORT_DESC, 0, R.string.sort_lines_desc);
+        textTools.add(0, EDIT_ACTION_REMOVE_DUPLICATES, 0, R.string.remove_duplicate_lines);
+        textTools.add(0, EDIT_ACTION_REMOVE_BLANK, 0, R.string.remove_blank_lines);
+        textTools.add(0, EDIT_ACTION_TRIM_TRAILING, 0, R.string.trim_trailing_spaces);
+        textTools.add(0, EDIT_ACTION_TABS_TO_SPACES, 0, R.string.tabs_to_spaces);
+        textTools.add(0, EDIT_ACTION_SPACES_TO_TABS, 0, R.string.spaces_to_tabs);
+        textTools.add(0, EDIT_ACTION_BASE64_ENCODE, 0, R.string.base64_encode);
+        textTools.add(0, EDIT_ACTION_BASE64_DECODE, 0, R.string.base64_decode);
+        textTools.add(0, EDIT_ACTION_STATS, 0, R.string.text_statistics);
         popupMenu.getMenu().add(0, EDIT_ACTION_TOGGLE_COMMENT, 0, R.string.toggle_comment).setIcon(R.drawable.ic_hash_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_COMPRESS_CODE, 0, R.string.compress_code).setIcon(R.drawable.ic_compress_code_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_FORMAT_CODE, 0, R.string.format_code).setIcon(R.drawable.ic_format_code_mt);
@@ -1596,6 +1613,17 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_COMPRESS_CODE = 13;
     private static final int EDIT_ACTION_FORMAT_CODE = 14;
     private static final int EDIT_ACTION_CUSTOMIZE = 15;
+    private static final int EDIT_ACTION_TEXT_TOOLS = 16;
+    private static final int EDIT_ACTION_SORT_ASC = 17;
+    private static final int EDIT_ACTION_SORT_DESC = 18;
+    private static final int EDIT_ACTION_REMOVE_DUPLICATES = 19;
+    private static final int EDIT_ACTION_REMOVE_BLANK = 20;
+    private static final int EDIT_ACTION_TRIM_TRAILING = 21;
+    private static final int EDIT_ACTION_TABS_TO_SPACES = 22;
+    private static final int EDIT_ACTION_SPACES_TO_TABS = 23;
+    private static final int EDIT_ACTION_BASE64_ENCODE = 24;
+    private static final int EDIT_ACTION_BASE64_DECODE = 25;
+    private static final int EDIT_ACTION_STATS = 26;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1663,11 +1691,177 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             case EDIT_ACTION_CUSTOMIZE:
                 startActivity(new Intent(requireContext(), EditFloatingMenusActivity.class));
                 break;
+            case EDIT_ACTION_SORT_ASC:
+                transformSelectedLines(lines -> {
+                    Arrays.sort(lines, (a, b) -> a.trim().compareToIgnoreCase(b.trim()));
+                    return joinLines(lines);
+                });
+                break;
+            case EDIT_ACTION_SORT_DESC:
+                transformSelectedLines(lines -> {
+                    Arrays.sort(lines, (a, b) -> b.trim().compareToIgnoreCase(a.trim()));
+                    return joinLines(lines);
+                });
+                break;
+            case EDIT_ACTION_REMOVE_DUPLICATES:
+                transformSelectedLines(lines -> {
+                    Set<String> seen = new LinkedHashSet<>();
+                    for (String ln : lines) seen.add(ln);
+                    return joinLines(seen.toArray(new String[0]));
+                });
+                break;
+            case EDIT_ACTION_REMOVE_BLANK:
+                transformSelectedLines(lines -> {
+                    List<String> kept = new ArrayList<>();
+                    for (String ln : lines) if (!ln.trim().isEmpty()) kept.add(ln);
+                    return joinLines(kept.toArray(new String[0]));
+                });
+                break;
+            case EDIT_ACTION_TRIM_TRAILING:
+                transformSelectedLines(lines -> {
+                    for (int i = 0; i < lines.length; i++) {
+                        lines[i] = lines[i].replaceAll("[ \\t]+$", "");
+                    }
+                    return joinLines(lines);
+                });
+                break;
+            case EDIT_ACTION_TABS_TO_SPACES:
+                transformSelectedLines(lines -> {
+                    for (int i = 0; i < lines.length; i++) lines[i] = tabsToSpaces(lines[i]);
+                    return joinLines(lines);
+                });
+                break;
+            case EDIT_ACTION_SPACES_TO_TABS:
+                transformSelectedLines(lines -> {
+                    for (int i = 0; i < lines.length; i++) lines[i] = spacesToTabs(lines[i]);
+                    return joinLines(lines);
+                });
+                break;
+            case EDIT_ACTION_BASE64_ENCODE:
+                transformSelectionBase64(true);
+                break;
+            case EDIT_ACTION_BASE64_DECODE:
+                transformSelectionBase64(false);
+                break;
+            case EDIT_ACTION_STATS:
+                showTextStatistics();
+                break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
                 else if (which == R.id.format_code) formatCurrentDocument();
                 break;
         }
+    }
+
+    private interface LineTransform {
+        String apply(String[] lines);
+    }
+
+    private void transformSelectedLines(LineTransform transform) {
+        if (editor == null) return;
+        Activity act = getActivity();
+        if (!editor.isEditable()) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.read_only));
+            return;
+        }
+        Content content = editor.getText();
+        Cursor cursor = editor.getCursor();
+        int startLine = cursor.getLeftLine();
+        int endLine = cursor.getRightLine();
+        int endColumn = content.getColumnCount(endLine);
+        String block = content.subContent(startLine, 0, endLine, endColumn).toString();
+        String result = transform.apply(block.split("\n", -1));
+        if (result.equals(block)) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_no_change));
+            return;
+        }
+        content.replace(startLine, 0, endLine, endColumn, result);
+        if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_done));
+    }
+
+    private static String joinLines(String[] lines) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) sb.append('\n');
+            sb.append(lines[i]);
+        }
+        return sb.toString();
+    }
+
+    private static String tabsToSpaces(String line) {
+        int tabs = 0;
+        while (tabs < line.length() && line.charAt(tabs) == '\t') tabs++;
+        if (tabs == 0) return line;
+        StringBuilder sb = new StringBuilder(line.length() + tabs * 3);
+        for (int i = 0; i < tabs * 4; i++) sb.append(' ');
+        return sb.append(line.substring(tabs)).toString();
+    }
+
+    private static String spacesToTabs(String line) {
+        int spaces = 0;
+        while (spaces < line.length() && line.charAt(spaces) == ' ') spaces++;
+        int tabs = spaces / 4;
+        if (tabs == 0) return line;
+        StringBuilder sb = new StringBuilder(line.length() - spaces + tabs);
+        for (int i = 0; i < tabs; i++) sb.append('\t');
+        for (int i = tabs * 4; i < spaces; i++) sb.append(' ');
+        return sb.append(line.substring(spaces)).toString();
+    }
+
+    private void transformSelectionBase64(boolean encode) {
+        if (editor == null) return;
+        Activity act = getActivity();
+        if (!editor.isEditable()) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.read_only));
+            return;
+        }
+        Content content = editor.getText();
+        Cursor cursor = editor.getCursor();
+        int startLine = cursor.getLeftLine();
+        int endLine = cursor.getRightLine();
+        boolean hasSelection = startLine != endLine
+                || cursor.getLeftColumn() != cursor.getRightColumn();
+        int startColumn = hasSelection ? cursor.getLeftColumn() : 0;
+        int endColumn = hasSelection ? cursor.getRightColumn() : content.getColumnCount(endLine);
+        String selected = content.subContent(startLine, startColumn, endLine, endColumn).toString();
+        if (selected.isEmpty()) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_no_change));
+            return;
+        }
+        String result;
+        try {
+            if (encode) {
+                result = Base64.encodeToString(selected.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+            } else {
+                result = new String(Base64.decode(selected.trim(), Base64.DEFAULT), StandardCharsets.UTF_8);
+            }
+        } catch (IllegalArgumentException e) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.base64_invalid));
+            return;
+        }
+        content.replace(startLine, startColumn, endLine, endColumn, result);
+        if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_done));
+    }
+
+    private void showTextStatistics() {
+        if (editor == null) return;
+        Content content = editor.getText();
+        Cursor cursor = editor.getCursor();
+        int startLine = cursor.getLeftLine();
+        int endLine = cursor.getRightLine();
+        boolean hasSelection = startLine != endLine
+                || cursor.getLeftColumn() != cursor.getRightColumn();
+        String text = hasSelection
+                ? content.subContent(startLine, cursor.getLeftColumn(), endLine, cursor.getRightColumn()).toString()
+                : content.toString();
+        int lines = text.isEmpty() ? 0 : text.split("\n", -1).length;
+        String trimmed = text.trim();
+        int words = trimmed.isEmpty() ? 0 : trimmed.split("\\s+").length;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.text_statistics)
+                .setMessage(getString(R.string.text_stats_message, lines, words, text.length()))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     public void formatCurrentDocument() {
