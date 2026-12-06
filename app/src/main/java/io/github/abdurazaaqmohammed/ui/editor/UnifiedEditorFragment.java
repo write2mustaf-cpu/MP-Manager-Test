@@ -1618,6 +1618,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         textTools.add(0, EDIT_ACTION_SPACES_TO_TABS, 0, R.string.spaces_to_tabs);
         textTools.add(0, EDIT_ACTION_BASE64_ENCODE, 0, R.string.base64_encode);
         textTools.add(0, EDIT_ACTION_BASE64_DECODE, 0, R.string.base64_decode);
+        textTools.add(0, EDIT_ACTION_REMOVE_DUPLICATE_LINES, 0, R.string.remove_duplicate_lines);
+        textTools.add(0, EDIT_ACTION_REMOVE_DUPLICATE_LINES_IGNORE_CASE, 0, R.string.remove_duplicate_lines_ignore_case);
+        textTools.add(0, EDIT_ACTION_REMOVE_BLANK_LINES, 0, R.string.remove_blank_lines);
         textTools.add(0, EDIT_ACTION_REVERSE_LINES, 0, R.string.reverse_lines);
         textTools.add(0, EDIT_ACTION_SORT_LENGTH, 0, R.string.sort_lines_by_length);
         textTools.add(0, EDIT_ACTION_NUMBER_LINES, 0, R.string.number_lines);
@@ -1742,6 +1745,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_DECREASE_INDENT = 81;
     private static final int EDIT_ACTION_JOIN_WITH_DELIMITER = 82;
     private static final int EDIT_ACTION_SPLIT_BY_DELIMITER = 83;
+    private static final int EDIT_ACTION_REMOVE_DUPLICATE_LINES = 84;
+    private static final int EDIT_ACTION_REMOVE_DUPLICATE_LINES_IGNORE_CASE = 85;
+    private static final int EDIT_ACTION_REMOVE_BLANK_LINES = 86;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1902,6 +1908,15 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
             case EDIT_ACTION_HTML_TO_TEXT:
                 transformSelection(EditorTextTools::htmlToPlainText);
+                break;
+            case EDIT_ACTION_REMOVE_DUPLICATE_LINES:
+                transformSelectedBlock(text -> EditorTextTools.removeDuplicateLines(text, false));
+                break;
+            case EDIT_ACTION_REMOVE_DUPLICATE_LINES_IGNORE_CASE:
+                transformSelectedBlock(text -> EditorTextTools.removeDuplicateLines(text, true));
+                break;
+            case EDIT_ACTION_REMOVE_BLANK_LINES:
+                transformSelectedBlock(EditorTextTools::removeBlankLines);
                 break;
             case EDIT_ACTION_REVERSE_LINES:
                 transformSelectedBlock(EditorTextTools::reverseLines);
@@ -2416,7 +2431,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_REMOVE_DUPLICATES,
                 EDIT_ACTION_REMOVE_BLANK, EDIT_ACTION_TRIM_TRAILING, EDIT_ACTION_TABS_TO_SPACES,
                 EDIT_ACTION_SPACES_TO_TABS, EDIT_ACTION_BASE64_ENCODE, EDIT_ACTION_BASE64_DECODE,
-                EDIT_ACTION_REVERSE_LINES, EDIT_ACTION_SORT_LENGTH, EDIT_ACTION_NUMBER_LINES,
+                EDIT_ACTION_REMOVE_DUPLICATE_LINES, EDIT_ACTION_REMOVE_DUPLICATE_LINES_IGNORE_CASE,
+                EDIT_ACTION_REMOVE_BLANK_LINES, EDIT_ACTION_REVERSE_LINES,
+                EDIT_ACTION_SORT_LENGTH, EDIT_ACTION_NUMBER_LINES,
                 EDIT_ACTION_JOIN_LINES, EDIT_ACTION_JOIN_WITH_DELIMITER, EDIT_ACTION_SPLIT_BY_DELIMITER,
                 EDIT_ACTION_STATS,
                 EDIT_ACTION_CASE_PASCAL, EDIT_ACTION_CASE_CAMEL, EDIT_ACTION_CASE_SNAKE,
@@ -2445,7 +2462,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 R.string.remove_duplicate_lines,
                 R.string.remove_blank_lines, R.string.trim_trailing_spaces, R.string.tabs_to_spaces,
                 R.string.spaces_to_tabs, R.string.base64_encode, R.string.base64_decode,
-                R.string.reverse_lines, R.string.sort_lines_by_length, R.string.number_lines,
+                R.string.remove_duplicate_lines, R.string.remove_duplicate_lines_ignore_case,
+                R.string.remove_blank_lines, R.string.reverse_lines,
+                R.string.sort_lines_by_length, R.string.number_lines,
                 R.string.join_lines, R.string.join_with_delimiter, R.string.split_by_delimiter,
                 R.string.text_statistics,
                 R.string.case_pascal, R.string.case_camel, R.string.case_snake,

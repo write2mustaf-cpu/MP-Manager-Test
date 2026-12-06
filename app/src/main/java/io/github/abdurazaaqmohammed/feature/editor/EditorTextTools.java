@@ -130,6 +130,32 @@ public final class EditorTextTools {
         return Integer.compare(a.length() - i, b.length() - j);
     }
 
+    public static String removeDuplicateLines(String text, boolean ignoreCase) {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        StringBuilder out = new StringBuilder();
+        boolean first = true;
+        for (String line : text.split("\n", -1)) {
+            String key = ignoreCase ? line.toLowerCase(java.util.Locale.ROOT) : line;
+            if (!seen.add(key)) continue;
+            if (!first) out.append('\n');
+            out.append(line);
+            first = false;
+        }
+        return out.toString();
+    }
+
+    public static String removeBlankLines(String text) {
+        StringBuilder out = new StringBuilder();
+        boolean first = true;
+        for (String line : text.split("\n", -1)) {
+            if (line.trim().isEmpty()) continue;
+            if (!first) out.append('\n');
+            out.append(line);
+            first = false;
+        }
+        return out.toString();
+    }
+
     public static String joinLinesWithDelimiter(String text, String delimiter) {
         String[] lines = text.split("\n", -1);
         StringBuilder out = new StringBuilder();

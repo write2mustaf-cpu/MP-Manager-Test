@@ -35,6 +35,13 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void removesDuplicateAndBlankLines() {
+        assertEquals("a\nb\nc", EditorTextTools.removeDuplicateLines("a\nb\na\nc\nb", false));
+        assertEquals("A\nb", EditorTextTools.removeDuplicateLines("A\na\nb\nA", true));
+        assertEquals("a\n b ", EditorTextTools.removeBlankLines("a\n\n   \n b \n"));
+    }
+
+    @Test
     public void joinsAndSplitsOnDelimiter() {
         assertEquals("a, b, c", EditorTextTools.joinLinesWithDelimiter(" a \n\nb\nc ", ", "));
         assertEquals("a\nb\nc", EditorTextTools.splitByDelimiter(" a , b ,, c ", ","));
