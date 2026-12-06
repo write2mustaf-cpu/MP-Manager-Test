@@ -64,6 +64,36 @@ public final class EditorTextTools {
         return join(lines);
     }
 
+    public static String sortLinesNatural(String text, boolean ascending) {
+        String[] lines = text.split("\n", -1);
+        java.util.Arrays.sort(lines, (a, b) -> (ascending ? 1 : -1) * naturalCompare(a.trim(), b.trim()));
+        return join(lines);
+    }
+
+    private static int naturalCompare(String a, String b) {
+        int i = 0, j = 0;
+        while (i < a.length() && j < b.length()) {
+            char ca = a.charAt(i), cb = b.charAt(j);
+            if (Character.isDigit(ca) && Character.isDigit(cb)) {
+                int startA = i, startB = j;
+                while (i < a.length() && Character.isDigit(a.charAt(i))) i++;
+                while (j < b.length() && Character.isDigit(b.charAt(j))) j++;
+                String na = a.substring(startA, i).replaceFirst("^0+(?!$)", "");
+                String nb = b.substring(startB, j).replaceFirst("^0+(?!$)", "");
+                int cmp = na.length() != nb.length()
+                        ? Integer.compare(na.length(), nb.length())
+                        : na.compareTo(nb);
+                if (cmp != 0) return cmp;
+            } else {
+                int cmp = Character.compare(Character.toLowerCase(ca), Character.toLowerCase(cb));
+                if (cmp != 0) return cmp;
+                i++;
+                j++;
+            }
+        }
+        return Integer.compare(a.length() - i, b.length() - j);
+    }
+
     public static String numberLines(String text) {
         String[] lines = text.split("\n", -1);
         StringBuilder out = new StringBuilder(text.length() + lines.length * 4);

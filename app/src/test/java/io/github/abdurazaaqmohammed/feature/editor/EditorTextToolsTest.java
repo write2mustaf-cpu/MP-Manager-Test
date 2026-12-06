@@ -35,6 +35,12 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void sortsLinesNaturally() {
+        assertEquals("item1\nitem2\nitem10", EditorTextTools.sortLinesNatural("item10\nitem2\nitem1", true));
+        assertEquals("item10\nitem2\nitem1", EditorTextTools.sortLinesNatural("item2\nitem10\nitem1", false));
+    }
+
+    @Test
     public void addsAndRemovesLineAffixes() {
         assertEquals("> a\n> b", EditorTextTools.addPrefix("a\nb", "> "));
         assertEquals("a;\nb;", EditorTextTools.addSuffix("a\nb", ";"));

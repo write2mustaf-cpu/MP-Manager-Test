@@ -1607,6 +1607,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         SubMenu textTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_TEXT_TOOLS, 0, R.string.text_tools);
         textTools.add(0, EDIT_ACTION_SORT_ASC, 0, R.string.sort_lines_asc);
         textTools.add(0, EDIT_ACTION_SORT_DESC, 0, R.string.sort_lines_desc);
+        textTools.add(0, EDIT_ACTION_SORT_NATURAL_ASC, 0, R.string.sort_lines_natural_asc);
+        textTools.add(0, EDIT_ACTION_SORT_NATURAL_DESC, 0, R.string.sort_lines_natural_desc);
         textTools.add(0, EDIT_ACTION_REMOVE_DUPLICATES, 0, R.string.remove_duplicate_lines);
         textTools.add(0, EDIT_ACTION_REMOVE_BLANK, 0, R.string.remove_blank_lines);
         textTools.add(0, EDIT_ACTION_TRIM_TRAILING, 0, R.string.trim_trailing_spaces);
@@ -1728,6 +1730,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_ADD_SUFFIX = 74;
     private static final int EDIT_ACTION_REMOVE_PREFIX = 75;
     private static final int EDIT_ACTION_REMOVE_SUFFIX = 76;
+    private static final int EDIT_ACTION_SORT_NATURAL_ASC = 77;
+    private static final int EDIT_ACTION_SORT_NATURAL_DESC = 78;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1806,6 +1810,12 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                     Arrays.sort(lines, (a, b) -> b.trim().compareToIgnoreCase(a.trim()));
                     return joinLines(lines);
                 });
+                break;
+            case EDIT_ACTION_SORT_NATURAL_ASC:
+                transformSelectedBlock(text -> EditorTextTools.sortLinesNatural(text, true));
+                break;
+            case EDIT_ACTION_SORT_NATURAL_DESC:
+                transformSelectedBlock(text -> EditorTextTools.sortLinesNatural(text, false));
                 break;
             case EDIT_ACTION_REMOVE_DUPLICATES:
                 transformSelectedLines(lines -> {
@@ -2331,7 +2341,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
 
     private void showToolPalette() {
         int[] actions = {
-                EDIT_ACTION_SORT_ASC, EDIT_ACTION_SORT_DESC, EDIT_ACTION_REMOVE_DUPLICATES,
+                EDIT_ACTION_SORT_ASC, EDIT_ACTION_SORT_DESC,
+                EDIT_ACTION_SORT_NATURAL_ASC, EDIT_ACTION_SORT_NATURAL_DESC,
+                EDIT_ACTION_REMOVE_DUPLICATES,
                 EDIT_ACTION_REMOVE_BLANK, EDIT_ACTION_TRIM_TRAILING, EDIT_ACTION_TABS_TO_SPACES,
                 EDIT_ACTION_SPACES_TO_TABS, EDIT_ACTION_BASE64_ENCODE, EDIT_ACTION_BASE64_DECODE,
                 EDIT_ACTION_REVERSE_LINES, EDIT_ACTION_SORT_LENGTH, EDIT_ACTION_NUMBER_LINES,
@@ -2356,7 +2368,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_TOGGLE_COMMENT, EDIT_ACTION_COMPRESS_CODE, EDIT_ACTION_FORMAT_CODE
         };
         int[] labels = {
-                R.string.sort_lines_asc, R.string.sort_lines_desc, R.string.remove_duplicate_lines,
+                R.string.sort_lines_asc, R.string.sort_lines_desc,
+                R.string.sort_lines_natural_asc, R.string.sort_lines_natural_desc,
+                R.string.remove_duplicate_lines,
                 R.string.remove_blank_lines, R.string.trim_trailing_spaces, R.string.tabs_to_spaces,
                 R.string.spaces_to_tabs, R.string.base64_encode, R.string.base64_decode,
                 R.string.reverse_lines, R.string.sort_lines_by_length, R.string.number_lines,

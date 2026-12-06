@@ -3062,4 +3062,6 @@
     <string name="remove_suffix">إزالة لاحقة من الأسطر</string>
     <string name="prefix_hint">أدخل البادئة</string>
     <string name="suffix_hint">أدخل اللاحقة</string>
+    <string name="sort_lines_natural_asc">ترتيب طبيعي تصاعدي</string>
+    <string name="sort_lines_natural_desc">ترتيب طبيعي تنازلي</string>
 </resources>
