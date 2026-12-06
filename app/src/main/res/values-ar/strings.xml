@@ -3048,4 +3048,11 @@
     <string name="normalize_arabic">تطبيع الحروف العربية</string>
     <string name="arabic_digits_to_western">أرقام عربية إلى إنجليزية</string>
     <string name="western_digits_to_arabic">أرقام إنجليزية إلى عربية</string>
+    <string name="line_edit_tools">تحرير الأسطر</string>
+    <string name="insert_line_above">إدراج سطر فارغ فوق</string>
+    <string name="insert_line_below">إدراج سطر فارغ تحت</string>
+    <string name="move_line_up">تحريك لأعلى</string>
+    <string name="move_line_down">تحريك لأسفل</string>
+    <string name="select_current_line">تحديد السطر الحالي</string>
+    <string name="select_all">تحديد الكل</string>
 </resources>

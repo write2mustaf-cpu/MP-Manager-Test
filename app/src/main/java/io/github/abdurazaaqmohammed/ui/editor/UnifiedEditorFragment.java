@@ -1592,6 +1592,13 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             popupMenu.getMenu().add(0, i, 0, baseOptions[i]).setIcon(baseIcons[i]);
         }
         popupMenu.getMenu().add(0, EDIT_ACTION_TOOL_PALETTE, 0, R.string.tool_palette).setIcon(R.drawable.tools_24px);
+        SubMenu lineEditTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_LINE_EDIT_TOOLS, 0, R.string.line_edit_tools);
+        lineEditTools.add(0, EDIT_ACTION_INSERT_LINE_ABOVE, 0, R.string.insert_line_above);
+        lineEditTools.add(0, EDIT_ACTION_INSERT_LINE_BELOW, 0, R.string.insert_line_below);
+        lineEditTools.add(0, EDIT_ACTION_MOVE_LINE_UP, 0, R.string.move_line_up);
+        lineEditTools.add(0, EDIT_ACTION_MOVE_LINE_DOWN, 0, R.string.move_line_down);
+        lineEditTools.add(0, EDIT_ACTION_SELECT_CURRENT_LINE, 0, R.string.select_current_line);
+        lineEditTools.add(0, EDIT_ACTION_SELECT_ALL, 0, R.string.select_all);
         SubMenu textTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_TEXT_TOOLS, 0, R.string.text_tools);
         textTools.add(0, EDIT_ACTION_SORT_ASC, 0, R.string.sort_lines_asc);
         textTools.add(0, EDIT_ACTION_SORT_DESC, 0, R.string.sort_lines_desc);
@@ -1704,6 +1711,13 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_ARABIC_NORMALIZE = 62;
     private static final int EDIT_ACTION_ARABIC_DIGITS_TO_WESTERN = 63;
     private static final int EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC = 64;
+    private static final int EDIT_ACTION_LINE_EDIT_TOOLS = 65;
+    private static final int EDIT_ACTION_INSERT_LINE_ABOVE = 66;
+    private static final int EDIT_ACTION_INSERT_LINE_BELOW = 67;
+    private static final int EDIT_ACTION_MOVE_LINE_UP = 68;
+    private static final int EDIT_ACTION_MOVE_LINE_DOWN = 69;
+    private static final int EDIT_ACTION_SELECT_CURRENT_LINE = 70;
+    private static final int EDIT_ACTION_SELECT_ALL = 71;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1924,6 +1938,24 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
             case EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC:
                 transformSelection(EditorTextTools::westernDigitsToArabic);
+                break;
+            case EDIT_ACTION_INSERT_LINE_ABOVE:
+                insertBlankLine(true);
+                break;
+            case EDIT_ACTION_INSERT_LINE_BELOW:
+                insertBlankLine(false);
+                break;
+            case EDIT_ACTION_MOVE_LINE_UP:
+                moveSelectedLines(true);
+                break;
+            case EDIT_ACTION_MOVE_LINE_DOWN:
+                moveSelectedLines(false);
+                break;
+            case EDIT_ACTION_SELECT_CURRENT_LINE:
+                selectCurrentLine();
+                break;
+            case EDIT_ACTION_SELECT_ALL:
+                selectAllText();
                 break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
@@ -2197,6 +2229,55 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         });
     }
 
+    private void insertBlankLine(boolean above) {
+        Content content = editor.getText();
+        Cursor cursor = editor.getCursor();
+        int line = cursor.getLeftLine();
+        if (above) {
+            content.insert(line, 0, "\n");
+            editor.setSelectionRegion(line, 0, line, 0, 6);
+        } else {
+            content.insert(line, content.getColumnCount(line), "\n");
+            editor.setSelectionRegion(line + 1, 0, line + 1, 0, 6);
+        }
+    }
+
+    private void moveSelectedLines(boolean up) {
+        Content content = editor.getText();
+        Cursor cursor = editor.getCursor();
+        int start = cursor.getLeftLine();
+        int end = cursor.getRightLine();
+        if (up) {
+            if (start == 0) return;
+            String previous = content.getLineString(start - 1);
+            String block = content.subContent(start, 0, end, content.getColumnCount(end)).toString();
+            content.replace(start - 1, 0, end, content.getColumnCount(end), block + "\n" + previous);
+            int newStart = start - 1;
+            int newEnd = end - 1;
+            editor.setSelectionRegion(newStart, 0, newEnd, content.getColumnCount(newEnd), 6);
+        } else {
+            if (end >= content.getLineCount() - 1) return;
+            String next = content.getLineString(end + 1);
+            String block = content.subContent(start, 0, end, content.getColumnCount(end)).toString();
+            content.replace(start, 0, end + 1, content.getColumnCount(end + 1), next + "\n" + block);
+            int newStart = start + 1;
+            int newEnd = end + 1;
+            editor.setSelectionRegion(newStart, 0, newEnd, content.getColumnCount(newEnd), 6);
+        }
+    }
+
+    private void selectCurrentLine() {
+        Content content = editor.getText();
+        int line = editor.getCursor().getLeftLine();
+        editor.setSelectionRegion(line, 0, line, content.getColumnCount(line), 6);
+    }
+
+    private void selectAllText() {
+        Content content = editor.getText();
+        int last = content.getLineCount() - 1;
+        editor.setSelectionRegion(0, 0, last, content.getColumnCount(last), 6);
+    }
+
     private void showToolPalette() {
         int[] actions = {
                 EDIT_ACTION_SORT_ASC, EDIT_ACTION_SORT_DESC, EDIT_ACTION_REMOVE_DUPLICATES,
@@ -2216,6 +2297,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_ARABIC_STRIP_DIACRITICS, EDIT_ACTION_ARABIC_REMOVE_TATWEEL,
                 EDIT_ACTION_ARABIC_NORMALIZE, EDIT_ACTION_ARABIC_DIGITS_TO_WESTERN,
                 EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC,
+                EDIT_ACTION_INSERT_LINE_ABOVE, EDIT_ACTION_INSERT_LINE_BELOW,
+                EDIT_ACTION_MOVE_LINE_UP, EDIT_ACTION_MOVE_LINE_DOWN,
+                EDIT_ACTION_SELECT_CURRENT_LINE, EDIT_ACTION_SELECT_ALL,
                 EDIT_ACTION_TOGGLE_COMMENT, EDIT_ACTION_COMPRESS_CODE, EDIT_ACTION_FORMAT_CODE
         };
         int[] labels = {
@@ -2236,6 +2320,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 R.string.strip_arabic_diacritics, R.string.remove_tatweel,
                 R.string.normalize_arabic, R.string.arabic_digits_to_western,
                 R.string.western_digits_to_arabic,
+                R.string.insert_line_above, R.string.insert_line_below,
+                R.string.move_line_up, R.string.move_line_down,
+                R.string.select_current_line, R.string.select_all,
                 R.string.toggle_comment, R.string.compress_code, R.string.format_code
         };
         final List<Integer> allIds = new ArrayList<>(actions.length);

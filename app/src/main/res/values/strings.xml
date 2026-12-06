@@ -3121,4 +3121,11 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="normalize_arabic">Normalize Arabic letters</string>
     <string name="arabic_digits_to_western">Arabic digits to Western</string>
     <string name="western_digits_to_arabic">Western digits to Arabic</string>
+    <string name="line_edit_tools">Line editing</string>
+    <string name="insert_line_above">Insert blank line above</string>
+    <string name="insert_line_below">Insert blank line below</string>
+    <string name="move_line_up">Move up</string>
+    <string name="move_line_down">Move down</string>
+    <string name="select_current_line">Select current line</string>
+    <string name="select_all">Select all</string>
 </resources>
