@@ -1,5 +1,9 @@
 package io.github.abdurazaaqmohammed.feature.editor;
 
+import java.io.ByteArrayOutputStream;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -108,6 +112,98 @@ public final class EditorTextTools {
         return pair ? text.substring(0, indent) + core.substring(1, core.length() - 1) : text;
     }
 
+    public static String urlEncode(String text) {
+        try {
+            return URLEncoder.encode(text, StandardCharsets.UTF_8.name());
+        } catch (Exception e) {
+            return text;
+        }
+    }
+
+    public static String urlDecode(String text) {
+        try {
+            return URLDecoder.decode(text, StandardCharsets.UTF_8.name());
+        } catch (Exception e) {
+            return text;
+        }
+    }
+
+    public static String hexEncode(String text) {
+        StringBuilder out = new StringBuilder(text.length() * 2);
+        for (byte b : text.getBytes(StandardCharsets.UTF_8)) {
+            out.append(String.format(java.util.Locale.ROOT, "%02x", b & 0xff));
+        }
+        return out.toString();
+    }
+
+    public static String hexDecode(String text) {
+        String clean = text.replaceAll("\\s+", "");
+        if ((clean.length() & 1) != 0) return null;
+        ByteArrayOutputStream out = new ByteArrayOutputStream(clean.length() / 2);
+        try {
+            for (int i = 0; i < clean.length(); i += 2) {
+                out.write(Integer.parseInt(clean.substring(i, i + 2), 16));
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    public static String unicodeEscape(String text) {
+        StringBuilder out = new StringBuilder(text.length() * 6);
+        for (int i = 0; i < text.length(); i++) {
+            out.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) text.charAt(i)));
+        }
+        return out.toString();
+    }
+
+    public static String unicodeUnescape(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\\' && i + 5 < text.length() && text.charAt(i + 1) == 'u') {
+                try {
+                    out.append((char) Integer.parseInt(text.substring(i + 2, i + 6), 16));
+                    i += 5;
+                    continue;
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
+
+    public static String toggleLineComments(String text, String prefix, String suffix) {
+        if (prefix == null || prefix.isEmpty()) return text;
+        String[] lines = text.split("\n", -1);
+        boolean any = false;
+        boolean all = true;
+        for (String line : lines) {
+            if (line.trim().isEmpty()) continue;
+            any = true;
+            if (!isCommented(line, prefix, suffix)) {
+                all = false;
+                break;
+            }
+        }
+        if (!any) return text;
+        StringBuilder out = new StringBuilder(text.length() + lines.length * (prefix.length() + 2));
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) out.append('\n');
+            String line = lines[i];
+            if (line.trim().isEmpty()) {
+                out.append(line);
+            } else if (all) {
+                out.append(removeComment(line, prefix, suffix));
+            } else {
+                out.append(isCommented(line, prefix, suffix) ? line : addComment(line, prefix, suffix));
+            }
+        }
+        return out.toString();
+    }
+
     public static String xmlEscape(String text) {
         return text.replace("&", "&amp;")
                 .replace("<", "&lt;")
@@ -192,6 +288,38 @@ public final class EditorTextTools {
             if (!word.isEmpty()) result.add(word);
         }
         return result;
+    }
+
+    private static boolean isCommented(String line, String prefix, String suffix) {
+        String trimmed = line.trim();
+        return trimmed.startsWith(prefix) && (suffix.isEmpty() || trimmed.endsWith(suffix));
+    }
+
+    private static String addComment(String line, String prefix, String suffix) {
+        int indent = leadingWhitespace(line);
+        String body = line.substring(indent);
+        int end = body.length();
+        while (end > 0 && (body.charAt(end - 1) == ' ' || body.charAt(end - 1) == '\t')) end--;
+        String trailing = body.substring(end);
+        body = body.substring(0, end);
+        String marked = prefix + " " + body + (suffix.isEmpty() ? "" : " " + suffix);
+        return line.substring(0, indent) + marked + trailing;
+    }
+
+    private static String removeComment(String line, String prefix, String suffix) {
+        int indent = leadingWhitespace(line);
+        String body = line.substring(indent);
+        int end = body.length();
+        while (end > 0 && (body.charAt(end - 1) == ' ' || body.charAt(end - 1) == '\t')) end--;
+        String trailing = body.substring(end);
+        body = body.substring(0, end);
+        if (body.startsWith(prefix)) body = body.substring(prefix.length());
+        if (body.startsWith(" ")) body = body.substring(1);
+        if (!suffix.isEmpty() && body.endsWith(suffix)) {
+            body = body.substring(0, body.length() - suffix.length());
+            if (body.endsWith(" ")) body = body.substring(0, body.length() - 1);
+        }
+        return line.substring(0, indent) + body + trailing;
     }
 
     private static String join(String[] lines) {

@@ -3032,4 +3032,12 @@
     <string name="surround_braces">بأقواس معقوفة</string>
     <string name="surround_angles">بأقواس زاوية</string>
     <string name="strip_surround">إزالة الإحاطة</string>
+    <string name="encoding_tools">أدوات الترميز</string>
+    <string name="url_encode">ترميز URL</string>
+    <string name="url_decode">فك ترميز URL</string>
+    <string name="hex_encode">ترميز Hex</string>
+    <string name="hex_decode">فك ترميز Hex</string>
+    <string name="unicode_escape">هروب Unicode</string>
+    <string name="unicode_unescape">فك هروب Unicode</string>
+    <string name="invalid_hex">نص Hex غير صالح</string>
 </resources>

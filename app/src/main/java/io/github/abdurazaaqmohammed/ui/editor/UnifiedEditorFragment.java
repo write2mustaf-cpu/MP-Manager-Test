@@ -1623,6 +1623,13 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         surroundTools.add(0, EDIT_ACTION_SURROUND_BRACE, 0, R.string.surround_braces);
         surroundTools.add(0, EDIT_ACTION_SURROUND_ANGLE, 0, R.string.surround_angles);
         surroundTools.add(0, EDIT_ACTION_STRIP_SURROUND, 0, R.string.strip_surround);
+        SubMenu encodingTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_ENCODING_TOOLS, 0, R.string.encoding_tools);
+        encodingTools.add(0, EDIT_ACTION_URL_ENCODE, 0, R.string.url_encode);
+        encodingTools.add(0, EDIT_ACTION_URL_DECODE, 0, R.string.url_decode);
+        encodingTools.add(0, EDIT_ACTION_HEX_ENCODE, 0, R.string.hex_encode);
+        encodingTools.add(0, EDIT_ACTION_HEX_DECODE, 0, R.string.hex_decode);
+        encodingTools.add(0, EDIT_ACTION_UNICODE_ESCAPE, 0, R.string.unicode_escape);
+        encodingTools.add(0, EDIT_ACTION_UNICODE_UNESCAPE, 0, R.string.unicode_unescape);
         popupMenu.getMenu().add(0, EDIT_ACTION_TOGGLE_COMMENT, 0, R.string.toggle_comment).setIcon(R.drawable.ic_hash_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_COMPRESS_CODE, 0, R.string.compress_code).setIcon(R.drawable.ic_compress_code_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_FORMAT_CODE, 0, R.string.format_code).setIcon(R.drawable.ic_format_code_mt);
@@ -1673,6 +1680,13 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_SURROUND_BRACE = 48;
     private static final int EDIT_ACTION_SURROUND_ANGLE = 49;
     private static final int EDIT_ACTION_STRIP_SURROUND = 50;
+    private static final int EDIT_ACTION_ENCODING_TOOLS = 51;
+    private static final int EDIT_ACTION_URL_ENCODE = 52;
+    private static final int EDIT_ACTION_URL_DECODE = 53;
+    private static final int EDIT_ACTION_HEX_ENCODE = 54;
+    private static final int EDIT_ACTION_HEX_DECODE = 55;
+    private static final int EDIT_ACTION_UNICODE_ESCAPE = 56;
+    private static final int EDIT_ACTION_UNICODE_UNESCAPE = 57;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1858,6 +1872,24 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             case EDIT_ACTION_STRIP_SURROUND:
                 transformSelection(EditorTextTools::stripSurround);
                 break;
+            case EDIT_ACTION_URL_ENCODE:
+                transformSelection(EditorTextTools::urlEncode);
+                break;
+            case EDIT_ACTION_URL_DECODE:
+                transformSelection(EditorTextTools::urlDecode);
+                break;
+            case EDIT_ACTION_HEX_ENCODE:
+                transformSelection(EditorTextTools::hexEncode);
+                break;
+            case EDIT_ACTION_HEX_DECODE:
+                transformSelection(EditorTextTools::hexDecode, R.string.invalid_hex);
+                break;
+            case EDIT_ACTION_UNICODE_ESCAPE:
+                transformSelection(EditorTextTools::unicodeEscape);
+                break;
+            case EDIT_ACTION_UNICODE_UNESCAPE:
+                transformSelection(EditorTextTools::unicodeUnescape);
+                break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
                 else if (which == R.id.format_code) formatCurrentDocument();
@@ -1870,6 +1902,10 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     }
 
     private void transformSelection(TextTransform transform) {
+        transformSelection(transform, 0);
+    }
+
+    private void transformSelection(TextTransform transform, int errorRes) {
         if (editor == null) return;
         Activity act = getActivity();
         if (!editor.isEditable()) {
@@ -1886,6 +1922,10 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         int endColumn = hasSelection ? cursor.getRightColumn() : content.getColumnCount(endLine);
         String selected = content.subContent(startLine, startColumn, endLine, endColumn).toString();
         String result = transform.apply(selected);
+        if (result == null) {
+            if (act != null && errorRes != 0) Extensions.showMessage(act, getString(errorRes));
+            return;
+        }
         if (result.equals(selected)) {
             if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_no_change));
             return;
@@ -2123,41 +2163,30 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     }
 
     private void toggleComment() {
-        Content content = editor.getText();
-        Cursor cursor = editor.getCursor();
-        int line = cursor.getLeftLine();
-        int rightLine = cursor.getRightLine();
-        String commentPrefix = isSmali ? "#" : "//";
-        String targetName = (fileName != null ? fileName : title);
-        if (targetName != null) {
-            String lower = targetName.toLowerCase(Locale.ROOT);
-            if (lower.endsWith(".py") || lower.endsWith(".sh") || lower.endsWith(".smali")
+        String name = fileName != null ? fileName : title;
+        String prefix = "//";
+        String suffix = "";
+        if (name != null) {
+            String lower = name.toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".xml") || lower.endsWith(".html") || lower.endsWith(".htm")
+                    || lower.endsWith(".svg") || lower.endsWith(".xhtml")) {
+                prefix = "<!--";
+                suffix = "-->";
+            } else if (lower.endsWith(".css")) {
+                prefix = "/*";
+                suffix = "*/";
+            } else if (lower.endsWith(".lua") || lower.endsWith(".sql")) {
+                prefix = "--";
+            } else if (lower.endsWith(".py") || lower.endsWith(".sh") || lower.endsWith(".smali")
                     || lower.endsWith(".properties") || lower.endsWith(".prop") || lower.endsWith(".conf")
                     || lower.endsWith(".ini") || lower.endsWith(".yaml") || lower.endsWith(".yml")) {
-                commentPrefix = "#";
+                prefix = "#";
             }
         }
-        content.beginBatchEdit();
-        try {
-            for (int i = line; i <= rightLine; i++) {
-                String lt = content.getLineString(i);
-                String trimmed = lt.trim();
-                if (trimmed.startsWith("#")) {
-                    int idx = lt.indexOf('#');
-                    int delLen = (idx + 1 < lt.length() && lt.charAt(idx + 1) == ' ') ? 2 : 1;
-                    content.delete(i, idx, i, idx + delLen);
-                } else if (trimmed.startsWith("//")) {
-                    int idx = lt.indexOf("//");
-                    int delLen = (idx + 2 < lt.length() && lt.charAt(idx + 2) == ' ') ? 3 : 2;
-                    content.delete(i, idx, i, idx + delLen);
-                } else {
-                    int indent = lt.length() - trimmed.length();
-                    content.insert(i, Math.max(indent, 0), commentPrefix + " ");
-                }
-            }
-        } finally {
-            content.endBatchEdit();
-        }
+        final String commentPrefix = prefix;
+        final String commentSuffix = suffix;
+        transformSelectedBlock(block ->
+                EditorTextTools.toggleLineComments(block, commentPrefix, commentSuffix));
     }
 
     private void decreaseIndent(Content content, int line) {

@@ -35,6 +35,26 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void encodesUrlsHexAndUnicode() {
+        assertEquals("a+b%26c", EditorTextTools.urlEncode("a b&c"));
+        assertEquals("a b&c", EditorTextTools.urlDecode("a+b%26c"));
+        assertEquals("4142c3a9", EditorTextTools.hexEncode("ABé"));
+        assertEquals("ABé", EditorTextTools.hexDecode("4142 c3a9"));
+        assertEquals(null, EditorTextTools.hexDecode("abc"));
+        assertEquals("\\u0041\\u00e9", EditorTextTools.unicodeEscape("Aé"));
+        assertEquals("Aé", EditorTextTools.unicodeUnescape("\\u0041\\u00e9"));
+    }
+
+    @Test
+    public void togglesLineCommentsForLineAndBlockSyntax() {
+        assertEquals("  // a\n  // b", EditorTextTools.toggleLineComments("  a\n  b", "//", ""));
+        assertEquals("  a\n  b", EditorTextTools.toggleLineComments("  // a\n  // b", "//", ""));
+        assertEquals("  <!-- <x> -->", EditorTextTools.toggleLineComments("  <x>", "<!--", "-->"));
+        assertEquals("  <x>", EditorTextTools.toggleLineComments("  <!-- <x> -->", "<!--", "-->"));
+        assertEquals("  /* a */", EditorTextTools.toggleLineComments("  a", "/*", "*/"));
+    }
+
+    @Test
     public void escapesAndUnescapesXml() {
         String raw = "a < b && c > \"d\" 'e'";
         String escaped = EditorTextTools.xmlEscape(raw);
