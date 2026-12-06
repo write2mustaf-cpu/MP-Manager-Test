@@ -1633,6 +1633,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         escapeTools.add(0, EDIT_ACTION_UNESCAPE_XML, 0, R.string.unescape_xml);
         escapeTools.add(0, EDIT_ACTION_ESCAPE_JSON, 0, R.string.escape_json);
         escapeTools.add(0, EDIT_ACTION_UNESCAPE_JSON, 0, R.string.unescape_json);
+        escapeTools.add(0, EDIT_ACTION_HTML_TO_TEXT, 0, R.string.html_to_text);
         SubMenu surroundTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_SURROUND_TOOLS, 0, R.string.surround_tools);
         surroundTools.add(0, EDIT_ACTION_SURROUND_DOUBLE, 0, R.string.surround_double_quotes);
         surroundTools.add(0, EDIT_ACTION_SURROUND_SINGLE, 0, R.string.surround_single_quotes);
@@ -1732,6 +1733,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_REMOVE_SUFFIX = 76;
     private static final int EDIT_ACTION_SORT_NATURAL_ASC = 77;
     private static final int EDIT_ACTION_SORT_NATURAL_DESC = 78;
+    private static final int EDIT_ACTION_HTML_TO_TEXT = 79;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1889,6 +1891,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
             case EDIT_ACTION_UNESCAPE_JSON:
                 transformSelection(EditorTextTools::jsonUnescape);
+                break;
+            case EDIT_ACTION_HTML_TO_TEXT:
+                transformSelection(EditorTextTools::htmlToPlainText);
                 break;
             case EDIT_ACTION_REVERSE_LINES:
                 transformSelectedBlock(EditorTextTools::reverseLines);
@@ -2351,7 +2356,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_CASE_PASCAL, EDIT_ACTION_CASE_CAMEL, EDIT_ACTION_CASE_SNAKE,
                 EDIT_ACTION_CASE_KEBAB, EDIT_ACTION_CASE_CONSTANT, EDIT_ACTION_CASE_DOT,
                 EDIT_ACTION_ESCAPE_XML, EDIT_ACTION_UNESCAPE_XML, EDIT_ACTION_ESCAPE_JSON,
-                EDIT_ACTION_UNESCAPE_JSON,
+                EDIT_ACTION_UNESCAPE_JSON, EDIT_ACTION_HTML_TO_TEXT,
                 EDIT_ACTION_SURROUND_DOUBLE, EDIT_ACTION_SURROUND_SINGLE, EDIT_ACTION_SURROUND_PAREN,
                 EDIT_ACTION_SURROUND_BRACKET, EDIT_ACTION_SURROUND_BRACE, EDIT_ACTION_SURROUND_ANGLE,
                 EDIT_ACTION_STRIP_SURROUND,
@@ -2378,7 +2383,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 R.string.case_pascal, R.string.case_camel, R.string.case_snake,
                 R.string.case_kebab, R.string.case_constant, R.string.case_dot,
                 R.string.escape_xml, R.string.unescape_xml, R.string.escape_json,
-                R.string.unescape_json,
+                R.string.unescape_json, R.string.html_to_text,
                 R.string.surround_double_quotes, R.string.surround_single_quotes, R.string.surround_parentheses,
                 R.string.surround_brackets, R.string.surround_braces, R.string.surround_angles,
                 R.string.strip_surround,

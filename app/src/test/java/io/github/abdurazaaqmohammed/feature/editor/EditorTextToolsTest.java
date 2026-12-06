@@ -35,6 +35,20 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void convertsHtmlToPlainText() {
+        assertEquals("Hello & world",
+                EditorTextTools.htmlToPlainText("<p>Hello &amp; <b>world</b></p>"));
+        assertEquals("a\nb",
+                EditorTextTools.htmlToPlainText("<div>a</div><div>b</div>"));
+        assertEquals("line\nnext",
+                EditorTextTools.htmlToPlainText("line<br/>next"));
+        assertEquals("A \u00e9\u20ac",
+                EditorTextTools.htmlToPlainText("A&nbsp;&#233;&#x20AC;"));
+        assertEquals("visible",
+                EditorTextTools.htmlToPlainText("<style>x{}</style><script>y()</script>visible"));
+    }
+
+    @Test
     public void sortsLinesNaturally() {
         assertEquals("item1\nitem2\nitem10", EditorTextTools.sortLinesNatural("item10\nitem2\nitem1", true));
         assertEquals("item10\nitem2\nitem1", EditorTextTools.sortLinesNatural("item2\nitem10\nitem1", false));

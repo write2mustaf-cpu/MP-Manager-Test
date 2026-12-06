@@ -6,6 +6,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Pure text transformations shared by the code editor and unit tests. */
 public final class EditorTextTools {
@@ -62,6 +64,40 @@ public final class EditorTextTools {
         String[] lines = text.split("\n", -1);
         java.util.Arrays.sort(lines, (a, b) -> Integer.compare(a.length(), b.length()));
         return join(lines);
+    }
+
+    public static String htmlToPlainText(String text) {
+        String out = text.replaceAll("(?is)<(script|style)[^>]*>.*?</\\1>", "");
+        out = out.replaceAll("(?i)<br\\s*/?>", "\n");
+        out = out.replaceAll("(?i)</(p|div|li|tr|h[1-6])>", "\n");
+        out = out.replaceAll("(?s)<[^>]+>", "");
+        out = decodeHtmlEntities(out);
+        out = out.replaceAll("[ \\t]+\n", "\n");
+        out = out.replaceAll("\n{3,}", "\n\n");
+        return out.trim();
+    }
+
+    public static String decodeHtmlEntities(String text) {
+        String out = text.replace("&nbsp;", " ")
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&apos;", "'")
+                .replace("&#39;", "'");
+        Matcher matcher = Pattern.compile("&#(x?)([0-9a-fA-F]+);").matcher(out);
+        StringBuffer sb = new StringBuffer();
+        while (matcher.find()) {
+            try {
+                int codePoint = Integer.parseInt(matcher.group(2), matcher.group(1).isEmpty() ? 10 : 16);
+                matcher.appendReplacement(sb,
+                        Matcher.quoteReplacement(new String(Character.toChars(codePoint))));
+            } catch (RuntimeException e) {
+                matcher.appendReplacement(sb, Matcher.quoteReplacement(matcher.group()));
+            }
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
     }
 
     public static String sortLinesNatural(String text, boolean ascending) {

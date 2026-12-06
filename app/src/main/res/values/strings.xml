@@ -3137,4 +3137,5 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="suffix_hint">Enter suffix</string>
     <string name="sort_lines_natural_asc">Natural sort ascending</string>
     <string name="sort_lines_natural_desc">Natural sort descending</string>
+    <string name="html_to_text">HTML to plain text</string>
 </resources>
