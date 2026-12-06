@@ -1,0 +1,35 @@
+package io.github.abdurazaaqmohammed.feature.editor;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+public class EditorTextToolsTest {
+
+    @Test
+    public void convertsIdentifiersToEveryCaseStyle() {
+        String input = "fooBar baz-qux XMLParser";
+        assertEquals("FooBarBazQuxXmlParser", EditorTextTools.convertCase(input, EditorTextTools.CaseStyle.PASCAL));
+        assertEquals("fooBarBazQuxXmlParser", EditorTextTools.convertCase(input, EditorTextTools.CaseStyle.CAMEL));
+        assertEquals("foo_bar_baz_qux_xml_parser", EditorTextTools.convertCase(input, EditorTextTools.CaseStyle.SNAKE));
+        assertEquals("foo-bar-baz-qux-xml-parser", EditorTextTools.convertCase(input, EditorTextTools.CaseStyle.KEBAB));
+        assertEquals("FOO_BAR_BAZ_QUX_XML_PARSER", EditorTextTools.convertCase(input, EditorTextTools.CaseStyle.CONSTANT));
+        assertEquals("foo.bar.baz.qux.xml.parser", EditorTextTools.convertCase(input, EditorTextTools.CaseStyle.DOT));
+    }
+
+    @Test
+    public void escapesAndUnescapesXml() {
+        String raw = "a < b && c > \"d\" 'e'";
+        String escaped = EditorTextTools.xmlEscape(raw);
+        assertEquals("a &lt; b &amp;&amp; c &gt; &quot;d&quot; &apos;e&apos;", escaped);
+        assertEquals(raw, EditorTextTools.xmlUnescape(escaped));
+    }
+
+    @Test
+    public void escapesAndUnescapesJson() {
+        String raw = "line1\nline2\t\"quoted\" \\ slash";
+        String escaped = EditorTextTools.jsonEscape(raw);
+        assertEquals("line1\\nline2\\t\\\"quoted\\\" \\\\ slash", escaped);
+        assertEquals(raw, EditorTextTools.jsonUnescape(escaped));
+    }
+}

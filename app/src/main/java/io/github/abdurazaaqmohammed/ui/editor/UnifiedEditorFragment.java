@@ -40,6 +40,7 @@ import android.widget.TextView;
 import io.github.abdurazaaqmohammed.feature.editor.ColorPreviewHelper;
 import io.github.abdurazaaqmohammed.feature.editor.ColorPreviewLanguageWrapper;
 import io.github.abdurazaaqmohammed.feature.editor.CustomSyntaxManager;
+import io.github.abdurazaaqmohammed.feature.editor.EditorTextTools;
 import io.github.abdurazaaqmohammed.feature.editor.SyntaxApplyPolicy;
 import io.github.abdurazaaqmohammed.feature.apk.ArscTextActivity;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemePackEditorColors;
@@ -1598,6 +1599,18 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         textTools.add(0, EDIT_ACTION_BASE64_ENCODE, 0, R.string.base64_encode);
         textTools.add(0, EDIT_ACTION_BASE64_DECODE, 0, R.string.base64_decode);
         textTools.add(0, EDIT_ACTION_STATS, 0, R.string.text_statistics);
+        SubMenu caseTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_CASE_TOOLS, 0, R.string.case_tools);
+        caseTools.add(0, EDIT_ACTION_CASE_PASCAL, 0, R.string.case_pascal);
+        caseTools.add(0, EDIT_ACTION_CASE_CAMEL, 0, R.string.case_camel);
+        caseTools.add(0, EDIT_ACTION_CASE_SNAKE, 0, R.string.case_snake);
+        caseTools.add(0, EDIT_ACTION_CASE_KEBAB, 0, R.string.case_kebab);
+        caseTools.add(0, EDIT_ACTION_CASE_CONSTANT, 0, R.string.case_constant);
+        caseTools.add(0, EDIT_ACTION_CASE_DOT, 0, R.string.case_dot);
+        SubMenu escapeTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_ESCAPE_TOOLS, 0, R.string.escape_tools);
+        escapeTools.add(0, EDIT_ACTION_ESCAPE_XML, 0, R.string.escape_xml);
+        escapeTools.add(0, EDIT_ACTION_UNESCAPE_XML, 0, R.string.unescape_xml);
+        escapeTools.add(0, EDIT_ACTION_ESCAPE_JSON, 0, R.string.escape_json);
+        escapeTools.add(0, EDIT_ACTION_UNESCAPE_JSON, 0, R.string.unescape_json);
         popupMenu.getMenu().add(0, EDIT_ACTION_TOGGLE_COMMENT, 0, R.string.toggle_comment).setIcon(R.drawable.ic_hash_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_COMPRESS_CODE, 0, R.string.compress_code).setIcon(R.drawable.ic_compress_code_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_FORMAT_CODE, 0, R.string.format_code).setIcon(R.drawable.ic_format_code_mt);
@@ -1624,6 +1637,18 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_BASE64_ENCODE = 24;
     private static final int EDIT_ACTION_BASE64_DECODE = 25;
     private static final int EDIT_ACTION_STATS = 26;
+    private static final int EDIT_ACTION_CASE_TOOLS = 27;
+    private static final int EDIT_ACTION_CASE_PASCAL = 28;
+    private static final int EDIT_ACTION_CASE_CAMEL = 29;
+    private static final int EDIT_ACTION_CASE_SNAKE = 30;
+    private static final int EDIT_ACTION_CASE_KEBAB = 31;
+    private static final int EDIT_ACTION_CASE_CONSTANT = 32;
+    private static final int EDIT_ACTION_CASE_DOT = 33;
+    private static final int EDIT_ACTION_ESCAPE_TOOLS = 34;
+    private static final int EDIT_ACTION_ESCAPE_XML = 35;
+    private static final int EDIT_ACTION_UNESCAPE_XML = 36;
+    private static final int EDIT_ACTION_ESCAPE_JSON = 37;
+    private static final int EDIT_ACTION_UNESCAPE_JSON = 38;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1746,11 +1771,91 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             case EDIT_ACTION_STATS:
                 showTextStatistics();
                 break;
+            case EDIT_ACTION_CASE_PASCAL:
+                transformCaseSelection(EditorTextTools.CaseStyle.PASCAL);
+                break;
+            case EDIT_ACTION_CASE_CAMEL:
+                transformCaseSelection(EditorTextTools.CaseStyle.CAMEL);
+                break;
+            case EDIT_ACTION_CASE_SNAKE:
+                transformCaseSelection(EditorTextTools.CaseStyle.SNAKE);
+                break;
+            case EDIT_ACTION_CASE_KEBAB:
+                transformCaseSelection(EditorTextTools.CaseStyle.KEBAB);
+                break;
+            case EDIT_ACTION_CASE_CONSTANT:
+                transformCaseSelection(EditorTextTools.CaseStyle.CONSTANT);
+                break;
+            case EDIT_ACTION_CASE_DOT:
+                transformCaseSelection(EditorTextTools.CaseStyle.DOT);
+                break;
+            case EDIT_ACTION_ESCAPE_XML:
+                transformSelection(EditorTextTools::xmlEscape);
+                break;
+            case EDIT_ACTION_UNESCAPE_XML:
+                transformSelection(EditorTextTools::xmlUnescape);
+                break;
+            case EDIT_ACTION_ESCAPE_JSON:
+                transformSelection(EditorTextTools::jsonEscape);
+                break;
+            case EDIT_ACTION_UNESCAPE_JSON:
+                transformSelection(EditorTextTools::jsonUnescape);
+                break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
                 else if (which == R.id.format_code) formatCurrentDocument();
                 break;
         }
+    }
+
+    private interface TextTransform {
+        String apply(String text);
+    }
+
+    private void transformSelection(TextTransform transform) {
+        if (editor == null) return;
+        Activity act = getActivity();
+        if (!editor.isEditable()) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.read_only));
+            return;
+        }
+        Content content = editor.getText();
+        Cursor cursor = editor.getCursor();
+        int startLine = cursor.getLeftLine();
+        int endLine = cursor.getRightLine();
+        boolean hasSelection = startLine != endLine
+                || cursor.getLeftColumn() != cursor.getRightColumn();
+        int startColumn = hasSelection ? cursor.getLeftColumn() : 0;
+        int endColumn = hasSelection ? cursor.getRightColumn() : content.getColumnCount(endLine);
+        String selected = content.subContent(startLine, startColumn, endLine, endColumn).toString();
+        String result = transform.apply(selected);
+        if (result.equals(selected)) {
+            if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_no_change));
+            return;
+        }
+        content.replace(startLine, startColumn, endLine, endColumn, result);
+        if (act != null) Extensions.showMessage(act, getString(R.string.text_tools_done));
+    }
+
+    private void transformCaseSelection(EditorTextTools.CaseStyle style) {
+        transformSelection(text -> convertCaseBlock(text, style));
+    }
+
+    private static String convertCaseBlock(String text, EditorTextTools.CaseStyle style) {
+        String[] lines = text.split("\n", -1);
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) out.append('\n');
+            String line = lines[i];
+            int indent = 0;
+            while (indent < line.length()
+                    && (line.charAt(indent) == ' ' || line.charAt(indent) == '\t')) {
+                indent++;
+            }
+            out.append(line, 0, indent)
+                    .append(EditorTextTools.convertCase(line.substring(indent), style));
+        }
+        return out.toString();
     }
 
     private interface LineTransform {

@@ -3081,4 +3081,16 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="text_tools_done">Text tool applied</string>
     <string name="text_tools_no_change">No changes needed</string>
     <string name="base64_invalid">Invalid Base64 text</string>
+    <string name="case_tools">Case conversion</string>
+    <string name="case_pascal">PascalCase</string>
+    <string name="case_camel">camelCase</string>
+    <string name="case_snake">snake_case</string>
+    <string name="case_kebab">kebab-case</string>
+    <string name="case_constant">CONSTANT_CASE</string>
+    <string name="case_dot">dot.case</string>
+    <string name="escape_tools">Escape text</string>
+    <string name="escape_xml">XML escape</string>
+    <string name="unescape_xml">XML unescape</string>
+    <string name="escape_json">JSON escape</string>
+    <string name="unescape_json">JSON unescape</string>
 </resources>

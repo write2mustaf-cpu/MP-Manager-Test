@@ -3008,4 +3008,16 @@
     <string name="text_tools_done">تم تطبيق أداة النص</string>
     <string name="text_tools_no_change">لا يوجد تغيير</string>
     <string name="base64_invalid">نص Base64 غير صالح</string>
+    <string name="case_tools">تحويل الحالة</string>
+    <string name="case_pascal">PascalCase</string>
+    <string name="case_camel">camelCase</string>
+    <string name="case_snake">snake_case</string>
+    <string name="case_kebab">kebab-case</string>
+    <string name="case_constant">CONSTANT_CASE</string>
+    <string name="case_dot">dot.case</string>
+    <string name="escape_tools">هروب النص</string>
+    <string name="escape_xml">هروب XML</string>
+    <string name="unescape_xml">فك هروب XML</string>
+    <string name="escape_json">هروب JSON</string>
+    <string name="unescape_json">فك هروب JSON</string>
 </resources>
