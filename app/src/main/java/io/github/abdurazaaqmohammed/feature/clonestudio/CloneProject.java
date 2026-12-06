@@ -18,6 +18,9 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 import io.github.abdurazaaqmohammed.feature.apk.ApkCloneOptions;
 
@@ -257,6 +260,85 @@ public final class CloneProject {
 
     public void delete() {
         deleteTree(directory);
+    }
+
+    public File exportZip(File out) throws IOException {
+        if (out == null) throw new IOException("Backup path is missing");
+        File parent = out.getParentFile();
+        if (parent != null) parent.mkdirs();
+        try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(out))) {
+            addToZip(zos, metadataFile, METADATA_NAME);
+            addToZip(zos, originalApk, "original.apk");
+            addToZip(zos, workingApk, "working.apk");
+            for (Snapshot snap : snapshots) {
+                File file = new File(snapshotsDir, snap.file);
+                if (file.isFile()) addToZip(zos, file, "snapshots/" + snap.file);
+            }
+        }
+        return out;
+    }
+
+    private static void copy(InputStream in, OutputStream out) throws IOException {
+        byte[] buffer = new byte[65536];
+        int read;
+        while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+    }
+
+    private static void addToZip(ZipOutputStream zos, File file, String name) throws IOException {
+        if (file == null || !file.isFile()) return;
+        zos.putNextEntry(new ZipEntry(name));
+        try (InputStream in = new FileInputStream(file)) {
+            copy(in, zos);
+        }
+        zos.closeEntry();
+    }
+
+    public static CloneProject importZip(Context context, InputStream in) throws IOException {
+        File root = root(context);
+        if (!root.exists() && !root.mkdirs()) throw new IOException("Cannot create project folder");
+        File dir = new File(root, "import-" + System.currentTimeMillis());
+        if (!dir.mkdirs()) throw new IOException("Cannot create import folder");
+        try (ZipInputStream zis = new ZipInputStream(in)) {
+            byte[] buffer = new byte[65536];
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (entry.isDirectory()) continue;
+                String name = entry.getName().replace('\\', '/');
+                if (name.isEmpty()) continue;
+                if (name.startsWith("/") || name.contains("..")) {
+                    throw new IOException("Unsafe backup entry");
+                }
+                File target = new File(dir, name);
+                String base = dir.getCanonicalPath() + File.separator;
+                if (!target.getCanonicalPath().startsWith(base)) {
+                    throw new IOException("Unsafe backup path");
+                }
+                File parent = target.getParentFile();
+                if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                    throw new IOException("Cannot create backup folder");
+                }
+                try (OutputStream os = new FileOutputStream(target)) {
+                    int read;
+                    while ((read = zis.read(buffer)) != -1) os.write(buffer, 0, read);
+                }
+            }
+        } catch (IOException e) {
+            deleteTree(dir);
+            throw e;
+        }
+        CloneProject project = new CloneProject(dir, null);
+        try {
+            if (!project.metadataFile.isFile() || !project.workingApk.isFile()
+                    || !project.originalApk.isFile()) {
+                throw new IOException("Backup is missing project files");
+            }
+            project.load();
+            project.save();
+            return project;
+        } catch (Exception e) {
+            deleteTree(dir);
+            throw new IOException(e);
+        }
     }
 
     public long totalSize() {

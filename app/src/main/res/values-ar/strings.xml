@@ -2953,4 +2953,13 @@
     <string name="clone_studio_delete_message">حذف «%1$s» وكل لقطاته وبنياته؟</string>
     <string name="clone_studio_delete_done">تم حذف المشروع</string>
     <string name="clone_studio_elements_title">عناصر التخطيط — %1$s</string>
+    <string name="clone_studio_backup">نسخة احتياطية</string>
+    <string name="clone_studio_import">استيراد مشروع</string>
+    <string name="clone_studio_backup_running">جارٍ إنشاء النسخة الاحتياطية…</string>
+    <string name="clone_studio_backup_ready">النسخة الاحتياطية جاهزة: %1$s</string>
+    <string name="clone_studio_backup_failed">فشل إنشاء النسخة الاحتياطية</string>
+    <string name="clone_studio_import_running">جارٍ استيراد المشروع…</string>
+    <string name="clone_studio_import_done">تم استيراد المشروع</string>
+    <string name="clone_studio_import_failed">فشل استيراد المشروع</string>
+    <string name="clone_studio_import_canceled">أُلغي الاستيراد</string>
 </resources>

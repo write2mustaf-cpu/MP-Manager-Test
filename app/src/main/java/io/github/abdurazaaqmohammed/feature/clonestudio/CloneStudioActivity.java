@@ -39,6 +39,7 @@ public class CloneStudioActivity extends BaseActivity {
 
     private static final int REQ_ARSC = 7311;
     private static final int REQ_XML = 7312;
+    private static final int REQ_IMPORT = 7313;
 
     private CloneProject project;
     private CloneStudioEngine.Analysis analysis;
@@ -87,6 +88,8 @@ public class CloneStudioActivity extends BaseActivity {
         findViewById(R.id.studio_undo).setOnClickListener(v -> undo());
         findViewById(R.id.studio_compare).setOnClickListener(v -> compare());
         findViewById(R.id.studio_validate).setOnClickListener(v -> validate());
+        findViewById(R.id.studio_backup).setOnClickListener(v -> exportBackup());
+        findViewById(R.id.studio_import).setOnClickListener(v -> importProject());
         findViewById(R.id.studio_projects).setOnClickListener(v -> openProjects());
         findViewById(R.id.studio_export).setOnClickListener(v -> exportWorking());
         findViewById(R.id.studio_delete).setOnClickListener(v -> deleteProject());
@@ -109,7 +112,8 @@ public class CloneStudioActivity extends BaseActivity {
                 R.id.studio_open_xml, R.id.studio_open_dialogs, R.id.studio_scan_ui,
                 R.id.studio_snapshot, R.id.studio_undo,
                 R.id.studio_compare, R.id.studio_validate, R.id.studio_build,
-                R.id.studio_projects, R.id.studio_export, R.id.studio_delete
+                R.id.studio_projects, R.id.studio_export, R.id.studio_delete,
+                R.id.studio_backup, R.id.studio_import
         };
         for (int id : ids) {
             View v = findViewById(id);
@@ -570,6 +574,14 @@ public class CloneStudioActivity extends BaseActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_IMPORT) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                importBackup(data.getData());
+            } else {
+                status.setText(R.string.clone_studio_import_canceled);
+            }
+            return;
+        }
         if (requestCode != REQ_ARSC && requestCode != REQ_XML) return;
         if (resultCode != 757 || data == null || data.getData() == null) {
             status.setText(R.string.clone_studio_no_result);
@@ -601,6 +613,65 @@ public class CloneStudioActivity extends BaseActivity {
                 });
             } finally {
                 if (temp.isFile()) temp.delete();
+            }
+        });
+    }
+
+    private void exportBackup() {
+        if (project == null || busy) return;
+        busy = true;
+        setEnabled(false);
+        status.setText(R.string.clone_studio_backup_running);
+        AppExecutors.io().execute(() -> {
+            try {
+                File out = new File(project.cacheDir, "backup-" + System.currentTimeMillis() + ".zip");
+                project.exportZip(out);
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(getString(R.string.clone_studio_backup_ready, out.getAbsolutePath()));
+                    share(out, "application/zip");
+                });
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(getString(R.string.clone_studio_backup_failed) + "\n" + e.getMessage());
+                });
+            }
+        });
+    }
+
+    private void importProject() {
+        if (busy) return;
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "application/zip", "application/x-zip-compressed", "application/octet-stream"});
+        startActivityForResult(intent, REQ_IMPORT);
+    }
+
+    private void importBackup(Uri uri) {
+        busy = true;
+        setEnabled(false);
+        status.setText(R.string.clone_studio_import_running);
+        AppExecutors.io().execute(() -> {
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new java.io.IOException("Cannot open backup");
+                CloneProject p = CloneProject.importZip(this, in);
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(R.string.clone_studio_import_done);
+                    openProject(p);
+                });
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    busy = false;
+                    setEnabled(true);
+                    status.setText(getString(R.string.clone_studio_import_failed) + "\n" + e.getMessage());
+                });
             }
         });
     }
@@ -736,10 +807,14 @@ public class CloneStudioActivity extends BaseActivity {
     }
 
     private void share(File file) {
+        share(file, "application/vnd.android.package-archive");
+    }
+
+    private void share(File file, String mime) {
         try {
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".provider", file);
             Intent send = new Intent(Intent.ACTION_SEND)
-                    .setType("application/vnd.android.package-archive")
+                    .setType(mime)
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(send, getString(R.string.clone_studio_share)));
