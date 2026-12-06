@@ -35,6 +35,12 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void indentsAndUnindentsLines() {
+        assertEquals("  a\n\n  b", EditorTextTools.indentLines("a\n\nb", "  "));
+        assertEquals("a\nb\nc", EditorTextTools.unindentLines("    a\n\tb\n c", 4));
+    }
+
+    @Test
     public void convertsHtmlToPlainText() {
         assertEquals("Hello & world",
                 EditorTextTools.htmlToPlainText("<p>Hello &amp; <b>world</b></p>"));

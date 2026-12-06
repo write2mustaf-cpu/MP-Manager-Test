@@ -178,6 +178,31 @@ public final class EditorTextTools {
         return pair ? text.substring(0, indent) + core.substring(1, core.length() - 1) : text;
     }
 
+    public static String indentLines(String text, String indent) {
+        if (indent.isEmpty()) return text;
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (!lines[i].isEmpty()) lines[i] = indent + lines[i];
+        }
+        return join(lines);
+    }
+
+    public static String unindentLines(String text, int width) {
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith("\t")) {
+                lines[i] = lines[i].substring(1);
+                continue;
+            }
+            int removed = 0;
+            while (removed < width && removed < lines[i].length() && lines[i].charAt(removed) == ' ') {
+                removed++;
+            }
+            if (removed > 0) lines[i] = lines[i].substring(removed);
+        }
+        return join(lines);
+    }
+
     public static String addPrefix(String text, String prefix) {
         if (prefix.isEmpty()) return text;
         String[] lines = text.split("\n", -1);

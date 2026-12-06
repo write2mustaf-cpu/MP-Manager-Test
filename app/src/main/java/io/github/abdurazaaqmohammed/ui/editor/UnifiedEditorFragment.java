@@ -1597,6 +1597,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         lineEditTools.add(0, EDIT_ACTION_INSERT_LINE_BELOW, 0, R.string.insert_line_below);
         lineEditTools.add(0, EDIT_ACTION_MOVE_LINE_UP, 0, R.string.move_line_up);
         lineEditTools.add(0, EDIT_ACTION_MOVE_LINE_DOWN, 0, R.string.move_line_down);
+        lineEditTools.add(0, EDIT_ACTION_INCREASE_INDENT, 0, R.string.increase_indent);
+        lineEditTools.add(0, EDIT_ACTION_DECREASE_INDENT, 0, R.string.decrease_indent);
         lineEditTools.add(0, EDIT_ACTION_SELECT_CURRENT_LINE, 0, R.string.select_current_line);
         lineEditTools.add(0, EDIT_ACTION_SELECT_ALL, 0, R.string.select_all);
         SubMenu affixTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_PREFIX_SUFFIX_TOOLS, 0, R.string.prefix_suffix_tools);
@@ -1734,6 +1736,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_SORT_NATURAL_ASC = 77;
     private static final int EDIT_ACTION_SORT_NATURAL_DESC = 78;
     private static final int EDIT_ACTION_HTML_TO_TEXT = 79;
+    private static final int EDIT_ACTION_INCREASE_INDENT = 80;
+    private static final int EDIT_ACTION_DECREASE_INDENT = 81;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1976,6 +1980,18 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             case EDIT_ACTION_MOVE_LINE_DOWN:
                 moveSelectedLines(false);
                 break;
+            case EDIT_ACTION_INCREASE_INDENT: {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < editorTabSize(); i++) sb.append(' ');
+                String indent = sb.toString();
+                transformSelectedBlock(text -> EditorTextTools.indentLines(text, indent));
+                break;
+            }
+            case EDIT_ACTION_DECREASE_INDENT: {
+                int width = editorTabSize();
+                transformSelectedBlock(text -> EditorTextTools.unindentLines(text, width));
+                break;
+            }
             case EDIT_ACTION_SELECT_CURRENT_LINE:
                 selectCurrentLine();
                 break;
@@ -2266,6 +2282,18 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         });
     }
 
+    private int editorTabSize() {
+        int tabSize = 4;
+        Context ctx = getContext();
+        if (ctx != null) {
+            try {
+                tabSize = Integer.parseInt(ctx.getSharedPreferences("editor_prefs", Context.MODE_PRIVATE)
+                        .getString("pref_tab_size", "4"));
+            } catch (Exception ignored) {}
+        }
+        return Math.max(1, Math.min(8, tabSize));
+    }
+
     private void showAffixDialog(boolean prefix, boolean add) {
         EditText input = new EditText(requireContext());
         input.setHint(prefix ? R.string.prefix_hint : R.string.suffix_hint);
@@ -2367,6 +2395,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC,
                 EDIT_ACTION_INSERT_LINE_ABOVE, EDIT_ACTION_INSERT_LINE_BELOW,
                 EDIT_ACTION_MOVE_LINE_UP, EDIT_ACTION_MOVE_LINE_DOWN,
+                EDIT_ACTION_INCREASE_INDENT, EDIT_ACTION_DECREASE_INDENT,
                 EDIT_ACTION_SELECT_CURRENT_LINE, EDIT_ACTION_SELECT_ALL,
                 EDIT_ACTION_ADD_PREFIX, EDIT_ACTION_ADD_SUFFIX,
                 EDIT_ACTION_REMOVE_PREFIX, EDIT_ACTION_REMOVE_SUFFIX,
@@ -2394,6 +2423,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 R.string.western_digits_to_arabic,
                 R.string.insert_line_above, R.string.insert_line_below,
                 R.string.move_line_up, R.string.move_line_down,
+                R.string.increase_indent, R.string.decrease_indent,
                 R.string.select_current_line, R.string.select_all,
                 R.string.add_prefix, R.string.add_suffix,
                 R.string.remove_prefix, R.string.remove_suffix,
