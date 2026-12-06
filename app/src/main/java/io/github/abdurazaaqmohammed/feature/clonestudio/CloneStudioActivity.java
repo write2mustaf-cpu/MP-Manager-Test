@@ -3,10 +3,15 @@ package io.github.abdurazaaqmohammed.feature.clonestudio;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
@@ -15,7 +20,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.feature.apk.ApkCloneOptions;
@@ -749,23 +756,65 @@ public class CloneStudioActivity extends BaseActivity {
         status.setText(R.string.clone_studio_loading);
         AppExecutors.io().execute(() -> {
             List<CloneProject> projects = CloneProject.list(this);
+            long total = 0;
+            for (CloneProject p : projects) total += p.totalSize();
+            final long totalSize = total;
             AppExecutors.runOnUiIfAlive(this, () -> {
                 busy = false;
                 if (projects.isEmpty()) {
                     status.setText(R.string.clone_studio_projects_empty);
                     return;
                 }
-                String[] items = new String[projects.size()];
+                String[] labels = new String[projects.size()];
                 for (int i = 0; i < projects.size(); i++) {
                     CloneProject p = projects.get(i);
-                    items[i] = getString(R.string.clone_studio_project_item, p.getName(),
+                    labels[i] = getString(R.string.clone_studio_project_item, p.getName(),
                             p.getTargetPackage(), CloneStudioEngine.formatSize(p.totalSize()));
                 }
-                new MaterialAlertDialogBuilder(this)
+                View content = getLayoutInflater().inflate(R.layout.dialog_projects, null);
+                TextView summary = content.findViewById(R.id.projects_summary);
+                TextInputEditText search = content.findViewById(R.id.projects_search);
+                ListView list = content.findViewById(R.id.projects_list);
+                TextView empty = content.findViewById(R.id.projects_empty);
+                summary.setText(getString(R.string.clone_studio_projects_summary,
+                        projects.size(), CloneStudioEngine.formatSize(totalSize)));
+                List<CloneProject> filtered = new ArrayList<>();
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                        android.R.layout.simple_list_item_1, new ArrayList<>());
+                list.setAdapter(adapter);
+                Runnable applyFilter = () -> {
+                    String query = search.getText() == null ? ""
+                            : search.getText().toString().trim().toLowerCase(Locale.getDefault());
+                    filtered.clear();
+                    adapter.clear();
+                    for (int i = 0; i < projects.size(); i++) {
+                        if (query.isEmpty() || labels[i].toLowerCase(Locale.getDefault()).contains(query)) {
+                            filtered.add(projects.get(i));
+                            adapter.add(labels[i]);
+                        }
+                    }
+                    adapter.notifyDataSetChanged();
+                    empty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+                    list.setVisibility(filtered.isEmpty() ? View.GONE : View.VISIBLE);
+                };
+                search.addTextChangedListener(new TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                    @Override public void afterTextChanged(Editable s) { applyFilter.run(); }
+                });
+                applyFilter.run();
+                AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.clone_studio_projects_title)
-                        .setItems(items, (d, which) -> openProject(projects.get(which)))
+                        .setView(content)
                         .setNegativeButton(android.R.string.cancel, null)
-                        .show();
+                        .create();
+                list.setOnItemClickListener((parent, view, position, id) -> {
+                    if (position < 0 || position >= filtered.size()) return;
+                    CloneProject selected = filtered.get(position);
+                    dialog.dismiss();
+                    openProject(selected);
+                });
+                dialog.show();
             });
         });
     }

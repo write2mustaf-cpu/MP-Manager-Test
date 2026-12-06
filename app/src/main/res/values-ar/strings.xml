@@ -2973,4 +2973,7 @@
     <string name="clone_studio_duplicate_done">تم نسخ المشروع</string>
     <string name="clone_studio_duplicate_failed">فشل نسخ المشروع</string>
     <string name="clone_studio_copy_name">%1$s (نسخة)</string>
+    <string name="clone_studio_projects_search">بحث بالاسم أو الحزمة</string>
+    <string name="clone_studio_projects_summary">المشاريع: %1$d — الحجم: %2$s</string>
+    <string name="clone_studio_projects_no_match">لا توجد نتائج</string>
 </resources>
