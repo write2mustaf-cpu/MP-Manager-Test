@@ -35,6 +35,19 @@ public class EditorTextToolsTest {
     }
 
     @Test
+    public void cleansAndNormalizesArabicText() {
+        assertEquals("محمد", EditorTextTools.stripArabicDiacritics("مُحَمَّد"));
+        assertEquals("محمد", EditorTextTools.removeTatweel("مـحـمـد"));
+        assertEquals("احمد مصطفي مدرسه", EditorTextTools.normalizeArabic("أحمد مصطفى مدرسة"));
+    }
+
+    @Test
+    public void convertsArabicAndWesternDigits() {
+        assertEquals("123", EditorTextTools.arabicDigitsToWestern("١٢٣"));
+        assertEquals("١٢٣", EditorTextTools.westernDigitsToArabic("123"));
+    }
+
+    @Test
     public void encodesUrlsHexAndUnicode() {
         assertEquals("a+b%26c", EditorTextTools.urlEncode("a b&c"));
         assertEquals("a b&c", EditorTextTools.urlDecode("a+b%26c"));

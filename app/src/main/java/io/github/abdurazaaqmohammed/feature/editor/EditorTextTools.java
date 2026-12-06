@@ -112,6 +112,45 @@ public final class EditorTextTools {
         return pair ? text.substring(0, indent) + core.substring(1, core.length() - 1) : text;
     }
 
+    public static String stripArabicDiacritics(String text) {
+        return text.replaceAll("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]", "");
+    }
+
+    public static String removeTatweel(String text) {
+        return text.replace("\u0640", "");
+    }
+
+    public static String normalizeArabic(String text) {
+        return text.replace('\u0623', '\u0627')
+                .replace('\u0625', '\u0627')
+                .replace('\u0622', '\u0627')
+                .replace('\u0671', '\u0627')
+                .replace('\u0649', '\u064A')
+                .replace('\u0629', '\u0647')
+                .replace('\u0624', '\u0648')
+                .replace('\u0626', '\u064A')
+                .replace('\u06A9', '\u0643')
+                .replace('\u06CC', '\u064A');
+    }
+
+    public static String arabicDigitsToWestern(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            out.append(c >= '\u0660' && c <= '\u0669' ? (char) ('0' + c - '\u0660') : c);
+        }
+        return out.toString();
+    }
+
+    public static String westernDigitsToArabic(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            out.append(c >= '0' && c <= '9' ? (char) ('\u0660' + c - '0') : c);
+        }
+        return out.toString();
+    }
+
     public static String urlEncode(String text) {
         try {
             return URLEncoder.encode(text, StandardCharsets.UTF_8.name());

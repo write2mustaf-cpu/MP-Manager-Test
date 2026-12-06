@@ -3042,4 +3042,10 @@
     <string name="invalid_hex">نص Hex غير صالح</string>
     <string name="tool_palette">لوحة الأدوات</string>
     <string name="tool_palette_hint">ابحث عن أداة...</string>
+    <string name="arabic_tools">أدوات عربية</string>
+    <string name="strip_arabic_diacritics">إزالة التشكيل</string>
+    <string name="remove_tatweel">إزالة التطويل</string>
+    <string name="normalize_arabic">تطبيع الحروف العربية</string>
+    <string name="arabic_digits_to_western">أرقام عربية إلى إنجليزية</string>
+    <string name="western_digits_to_arabic">أرقام إنجليزية إلى عربية</string>
 </resources>

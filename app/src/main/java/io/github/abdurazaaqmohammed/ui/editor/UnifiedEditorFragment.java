@@ -1634,6 +1634,12 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         encodingTools.add(0, EDIT_ACTION_HEX_DECODE, 0, R.string.hex_decode);
         encodingTools.add(0, EDIT_ACTION_UNICODE_ESCAPE, 0, R.string.unicode_escape);
         encodingTools.add(0, EDIT_ACTION_UNICODE_UNESCAPE, 0, R.string.unicode_unescape);
+        SubMenu arabicTools = popupMenu.getMenu().addSubMenu(0, EDIT_ACTION_ARABIC_TOOLS, 0, R.string.arabic_tools);
+        arabicTools.add(0, EDIT_ACTION_ARABIC_STRIP_DIACRITICS, 0, R.string.strip_arabic_diacritics);
+        arabicTools.add(0, EDIT_ACTION_ARABIC_REMOVE_TATWEEL, 0, R.string.remove_tatweel);
+        arabicTools.add(0, EDIT_ACTION_ARABIC_NORMALIZE, 0, R.string.normalize_arabic);
+        arabicTools.add(0, EDIT_ACTION_ARABIC_DIGITS_TO_WESTERN, 0, R.string.arabic_digits_to_western);
+        arabicTools.add(0, EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC, 0, R.string.western_digits_to_arabic);
         popupMenu.getMenu().add(0, EDIT_ACTION_TOGGLE_COMMENT, 0, R.string.toggle_comment).setIcon(R.drawable.ic_hash_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_COMPRESS_CODE, 0, R.string.compress_code).setIcon(R.drawable.ic_compress_code_mt);
         popupMenu.getMenu().add(0, EDIT_ACTION_FORMAT_CODE, 0, R.string.format_code).setIcon(R.drawable.ic_format_code_mt);
@@ -1692,6 +1698,12 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int EDIT_ACTION_UNICODE_ESCAPE = 56;
     private static final int EDIT_ACTION_UNICODE_UNESCAPE = 57;
     private static final int EDIT_ACTION_TOOL_PALETTE = 58;
+    private static final int EDIT_ACTION_ARABIC_TOOLS = 59;
+    private static final int EDIT_ACTION_ARABIC_STRIP_DIACRITICS = 60;
+    private static final int EDIT_ACTION_ARABIC_REMOVE_TATWEEL = 61;
+    private static final int EDIT_ACTION_ARABIC_NORMALIZE = 62;
+    private static final int EDIT_ACTION_ARABIC_DIGITS_TO_WESTERN = 63;
+    private static final int EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC = 64;
 
     private void executeEditAction(int which) {
         Cursor cursor = editor.getCursor();
@@ -1897,6 +1909,21 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
             case EDIT_ACTION_TOOL_PALETTE:
                 showToolPalette();
+                break;
+            case EDIT_ACTION_ARABIC_STRIP_DIACRITICS:
+                transformSelection(EditorTextTools::stripArabicDiacritics);
+                break;
+            case EDIT_ACTION_ARABIC_REMOVE_TATWEEL:
+                transformSelection(EditorTextTools::removeTatweel);
+                break;
+            case EDIT_ACTION_ARABIC_NORMALIZE:
+                transformSelection(EditorTextTools::normalizeArabic);
+                break;
+            case EDIT_ACTION_ARABIC_DIGITS_TO_WESTERN:
+                transformSelection(EditorTextTools::arabicDigitsToWestern);
+                break;
+            case EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC:
+                transformSelection(EditorTextTools::westernDigitsToArabic);
                 break;
             default:
                 if (which == R.id.compress_code) compressCurrentDocument();
@@ -2186,6 +2213,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 EDIT_ACTION_STRIP_SURROUND,
                 EDIT_ACTION_URL_ENCODE, EDIT_ACTION_URL_DECODE, EDIT_ACTION_HEX_ENCODE,
                 EDIT_ACTION_HEX_DECODE, EDIT_ACTION_UNICODE_ESCAPE, EDIT_ACTION_UNICODE_UNESCAPE,
+                EDIT_ACTION_ARABIC_STRIP_DIACRITICS, EDIT_ACTION_ARABIC_REMOVE_TATWEEL,
+                EDIT_ACTION_ARABIC_NORMALIZE, EDIT_ACTION_ARABIC_DIGITS_TO_WESTERN,
+                EDIT_ACTION_WESTERN_DIGITS_TO_ARABIC,
                 EDIT_ACTION_TOGGLE_COMMENT, EDIT_ACTION_COMPRESS_CODE, EDIT_ACTION_FORMAT_CODE
         };
         int[] labels = {
@@ -2203,6 +2233,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 R.string.strip_surround,
                 R.string.url_encode, R.string.url_decode, R.string.hex_encode,
                 R.string.hex_decode, R.string.unicode_escape, R.string.unicode_unescape,
+                R.string.strip_arabic_diacritics, R.string.remove_tatweel,
+                R.string.normalize_arabic, R.string.arabic_digits_to_western,
+                R.string.western_digits_to_arabic,
                 R.string.toggle_comment, R.string.compress_code, R.string.format_code
         };
         final List<Integer> allIds = new ArrayList<>(actions.length);

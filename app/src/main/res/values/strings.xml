@@ -3115,4 +3115,10 @@ Buttons: %2$d · Texts: %3$d · Menu items: %4$d · onClick: %5$d</string>
     <string name="invalid_hex">Invalid hex text</string>
     <string name="tool_palette">Tool palette</string>
     <string name="tool_palette_hint">Search tools...</string>
+    <string name="arabic_tools">Arabic tools</string>
+    <string name="strip_arabic_diacritics">Remove diacritics</string>
+    <string name="remove_tatweel">Remove tatweel</string>
+    <string name="normalize_arabic">Normalize Arabic letters</string>
+    <string name="arabic_digits_to_western">Arabic digits to Western</string>
+    <string name="western_digits_to_arabic">Western digits to Arabic</string>
 </resources>
